@@ -198,6 +198,7 @@ h1 span{
 /* ===== Tabs ===== */
 .tabs{
   display:inline-flex;
+  flex-wrap:wrap;
   gap:6px;
   padding:6px;
   background:rgba(12,6,9,.82);
@@ -213,16 +214,17 @@ h1 span{
   gap:9px;
   border:1px solid transparent;
   border-radius:11px;
-  padding:11px 20px;
+  padding:11px 18px;
   background:transparent;
   color:var(--muted);
   font-weight:800;
-  font-size:13px;
+  font-size:12.5px;
   letter-spacing:.04em;
   text-transform:uppercase;
   transition:all .18s ease;
+  white-space:nowrap;
 }
-.tab svg{width:17px;height:17px}
+.tab svg{width:17px;height:17px;flex:none}
 .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
 .tab.active{
   color:#fff;
@@ -250,7 +252,7 @@ h1 span{
   border-bottom:1px solid var(--line);
   background:linear-gradient(90deg,rgba(229,25,46,.08),transparent 65%);
 }
-.section-title{display:flex;align-items:center;gap:14px}
+.section-title{display:flex;align-items:center;gap:14px;min-width:0}
 .section-icon{
   width:42px;
   height:42px;
@@ -414,6 +416,65 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input::placeholder{color:rgba(255,255,255,.28)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
+/* ===== Panel Actividades (Misiones Hub) ===== */
+.activities-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+  padding:12px 16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+}
+.activities-url{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:650;
+}
+.activities-url code{
+  color:#f2e7f4;
+  background:rgba(0,0,0,.32);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:5px 9px;
+  font-size:11.5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:420px;
+}
+.activities-frame-wrap{
+  position:relative;
+  width:100%;
+  height:min(760px,76vh);
+  min-height:520px;
+  border:1px solid var(--line-strong);
+  border-radius:16px;
+  overflow:hidden;
+  background:#0a0508;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.activities-frame{
+  width:100%;
+  height:100%;
+  border:0;
+  display:block;
+  background:#0a0508;
+}
+.activities-hint{
+  margin-top:12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
 /* ===== Botones y Pie de Panel ===== */
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .actions+.actions{margin-top:10px}
@@ -432,6 +493,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   font-weight:800;
   letter-spacing:.04em;
   text-transform:uppercase;
+  text-decoration:none;
   transition:all .18s ease;
 }
 .btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.09)}
@@ -454,7 +516,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z'/%3E%3Cpath d='M22 2 11 13'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .btn:disabled{opacity:.5;cursor:wait;transform:none}
-.btn svg{width:15px;height:15px}
+.btn svg{width:15px;height:15px;flex:none}
 
 .modified{
   display:flex;
@@ -609,20 +671,24 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .current-user{width:100%;justify-content:space-between}
   .brand-logo{width:48px;height:48px}
   .brand-title{font-size:16px}
-  .tabs{display:flex;width:100%}
-  .tab{flex:1;justify-content:center;padding:11px 12px;font-size:12px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .tab{justify-content:center;padding:10px 8px;font-size:11px;gap:6px}
+  .tab svg{width:15px;height:15px}
   .panel-head{padding:18px 18px 15px}
   .panel-body{padding:18px 18px 22px}
   .edit-tag{display:none}
   thead th,tbody td{padding-left:12px;padding-right:12px}
   .plan-list{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
+  .activities-url code{max-width:210px}
+  .activities-frame-wrap{height:540px;min-height:420px}
   .footer{flex-direction:column}
 }
 @media(max-width:560px){
   .members-list{grid-template-columns:1fr}
   .location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}
   .location-select-wrap select{width:100%}
+  .tabs{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -659,7 +725,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
       <section class="hero">
         <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
         <h1>Panel de <span>precios</span><br>y recuentos</h1>
-        <p>Consultá los precios, actualizá los recuentos y seleccioná responsables desde los miembros de Discord.</p>
+        <p>Consultá los precios, actualizá los recuentos, revisá actividades y seleccioná responsables desde los miembros de Discord.</p>
       </section>
 
       <nav class="tabs" role="tablist" aria-label="Secciones del panel">
@@ -670,6 +736,10 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
         <button class="tab" id="tab-plans" role="tab" aria-selected="false" aria-controls="plans-panel" data-tab="plans">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
           Recuento de planos
+        </button>
+        <button class="tab" id="tab-activities" role="tab" aria-selected="false" aria-controls="activities-panel" data-tab="activities">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Actividades
         </button>
       </nav>
 
@@ -741,6 +811,42 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
             <div class="status" id="status-plans" role="status" aria-live="polite"></div>
           </div>
         </section>
+
+        <section class="panel" id="activities-panel" role="tabpanel" aria-labelledby="tab-activities" hidden>
+          <div class="panel-head">
+            <div class="section-title">
+              <div class="section-icon">⚡</div>
+              <div><h2>Actividades</h2><p>Misiones Hub · Panel integrado de actividades</p></div>
+            </div>
+            <span class="edit-tag">🌐 Misiones Hub</span>
+          </div>
+          <div class="panel-body">
+            <div class="activities-bar">
+              <div class="activities-url">
+                <span>Origen:</span>
+                <code id="activities-url-label">https://peron4thewin.github.io/misiones-hub/</code>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn secondary" id="reload-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Recargar</button>
+                <a class="btn primary" id="open-activities-external" href="https://peron4thewin.github.io/misiones-hub/" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:7px 14px;font-size:11px">
+                  Abrir en pestaña nueva ↗
+                </a>
+              </div>
+            </div>
+            <div class="activities-frame-wrap">
+              <iframe
+                class="activities-frame"
+                id="activities-frame"
+                src="about:blank"
+                data-src="https://peron4thewin.github.io/misiones-hub/"
+                title="Actividades — Misiones Hub"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <p class="activities-hint">Si el sitio externo no carga dentro del marco por restricciones del navegador o de su servidor, usá el botón <strong>Abrir en pestaña nueva</strong>.</p>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -779,6 +885,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
 const STORAGE_KEY = 'gtahub_blood_moon_panel_v3';
 const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
+const ACTIVITIES_URL = 'https://peron4thewin.github.io/misiones-hub/';
 const DISCORD_REFRESH_MS = 30000;
 let discordMembers = [];
 let currentUser = null;
@@ -1142,16 +1249,35 @@ async function sendToDiscord(text,statusId,okMessage,button){
   }catch(error){flashStatus(statusId,error instanceof TypeError?'No se pudo conectar con el servidor.':error.message,true);}
   finally{button.disabled=false;}
 }
-function setTab(tab){
-  const prices=tab==='prices';
-  document.getElementById('prices-panel').hidden=!prices;
-  document.getElementById('plans-panel').hidden=prices;
-  document.getElementById('tab-prices').classList.toggle('active',prices);
-  document.getElementById('tab-plans').classList.toggle('active',!prices);
-  document.getElementById('tab-prices').setAttribute('aria-selected',String(prices));
-  document.getElementById('tab-plans').setAttribute('aria-selected',String(!prices));
+
+function ensureActivitiesLoaded(forceReload){
+  const frame=document.getElementById('activities-frame');
+  if(!frame)return;
+  if(forceReload || frame.getAttribute('src')==='about:blank'){
+    frame.setAttribute('src',ACTIVITIES_URL);
+  }
 }
+
+function setTab(tab){
+  const validTabs=['prices','plans','activities'];
+  const activeTab=validTabs.includes(tab)?tab:'prices';
+  document.getElementById('prices-panel').hidden=activeTab!=='prices';
+  document.getElementById('plans-panel').hidden=activeTab!=='plans';
+  document.getElementById('activities-panel').hidden=activeTab!=='activities';
+
+  document.querySelectorAll('[data-tab]').forEach(btn=>{
+    const isCurrent=btn.dataset.tab===activeTab;
+    btn.classList.toggle('active',isCurrent);
+    btn.setAttribute('aria-selected',String(isCurrent));
+  });
+
+  if(activeTab==='activities'){
+    ensureActivitiesLoaded(false);
+  }
+}
+
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+document.getElementById('reload-activities').addEventListener('click',()=>ensureActivitiesLoaded(true));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
 document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
