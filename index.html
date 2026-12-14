@@ -938,7 +938,7 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
               <div class="section-icon">🖼️</div>
               <div><h2>Galería</h2><p>Imágenes compartidas en el canal de Discord</p></div>
             </div>
-            <span class="edit-tag">Conexión pendiente</span>
+            <span class="edit-tag" id="gallery-connection-state">Iniciá sesión</span>
           </div>
           <div class="panel-body">
             <div class="gallery-toolbar">
@@ -1405,6 +1405,10 @@ let galleryCursor=null;
 let galleryHasMore=false;
 let galleryLoading=false;
 let galleryLoaded=false;
+function gallerySetConnectionState(message){
+  const state=document.getElementById('gallery-connection-state');
+  if(state)state.textContent=message;
+}
 function gallerySetStatus(message,isError=false){
   const status=document.getElementById('gallery-status');
   status.textContent=message||'';
@@ -1453,11 +1457,13 @@ function closeGalleryImage(){
 async function loadDiscordGallery(reset=false){
   if(galleryLoading)return;
   if(!authToken){
+    gallerySetConnectionState('Iniciá sesión');
     gallerySetEmpty('Iniciá sesión con Discord','La galería está protegida. Iniciá sesión con una cuenta que tenga un rol de Blood Moon.');
     gallerySetStatus('');renderDiscordGallery();return;
   }
   if(reset){galleryImages=[];galleryCursor=null;galleryHasMore=false;galleryLoaded=false;}
   galleryLoading=true;
+  gallerySetConnectionState('Conectando…');
   const refresh=document.getElementById('gallery-refresh');
   refresh.disabled=true;refresh.textContent='Cargando…';
   document.getElementById('gallery-load-more').disabled=true;
@@ -1480,11 +1486,13 @@ async function loadDiscordGallery(reset=false){
     galleryCursor=payload.nextBefore||null;
     galleryHasMore=Boolean(payload.hasMore&&galleryCursor);
     galleryLoaded=true;
+    gallerySetConnectionState('Conectada');
     if(payload.channelName)document.getElementById('gallery-channel-name').textContent=payload.channelName;
     gallerySetStatus(galleryImages.length?`Actualizado ${new Date(payload.updatedAt||Date.now()).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`:'');
     if(!galleryImages.length)gallerySetEmpty('No hay imágenes para mostrar','No se encontraron imágenes en los mensajes consultados del canal. Probá actualizar o revisá que el bot tenga permisos para ver el canal y leer su historial.');
     renderDiscordGallery();
   }catch(error){
+    gallerySetConnectionState('Error de conexión');
     gallerySetStatus(error.message,true);
     if(!galleryImages.length)gallerySetEmpty('No se pudo cargar la galería',error.message);
     renderDiscordGallery();
