@@ -17,8 +17,11 @@ const MEMBER_ROLE_ID = process.env.MEMBER_ROLE_ID || '1558166193909538947';
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const SESSION_SECRET = process.env.SESSION_SECRET;
+
 const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://sladestone-gtahub.github.io/').replace(/\/?$/, '/');
+
 const OAUTH_REDIRECT_URI = process.env.OAUTH_REDIRECT_URI || 'https://sladestone-gtahubgithubio-production.up.railway.app/auth/callback';
+
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'https://sladestone-gtahub.github.io')
   .split(',')
   .map(value => value.trim())
@@ -52,7 +55,11 @@ function parseRankRoleMap() {
 
     return value;
   } catch (error) {
-    console.error('RANK_ROLE_MAP inválido; usando valores por defecto:', error.message);
+    console.error(
+      'RANK_ROLE_MAP inválido; usando valores por defecto:',
+      error.message
+    );
+
     return DEFAULT_RANK_ROLE_MAP;
   }
 }
@@ -66,7 +73,9 @@ if (!TOKEN) {
 }
 
 if (!CLIENT_ID || !CLIENT_SECRET || !SESSION_SECRET) {
-  console.error('Faltan DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET o SESSION_SECRET en Railway → Variables.');
+  console.error(
+    'Faltan DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET o SESSION_SECRET en Railway → Variables.'
+  );
   process.exit(1);
 }
 
@@ -185,7 +194,9 @@ async function syncMembers() {
     lastSyncAt = new Date().toISOString();
     syncError = null;
 
-    console.log(`Sincronización completa: ${getMembers().length} miembros Blood Moon.`);
+    console.log(
+      `Sincronización completa: ${getMembers().length} miembros Blood Moon.`
+    );
   } catch (error) {
     syncError = error.message;
     console.error('Error sincronizando miembros:', error);
@@ -214,6 +225,7 @@ function verifySession(token) {
   if (!token || typeof token !== 'string') return null;
 
   const [payload, signature] = token.split('.');
+
   if (!payload || !signature) return null;
 
   const expected = crypto
@@ -241,7 +253,11 @@ function verifySession(token) {
       Buffer.from(payload, 'base64url').toString('utf8')
     );
 
-    if (!data.sub || !data.exp || data.exp < Math.floor(Date.now() / 1000)) {
+    if (
+      !data.sub ||
+      !data.exp ||
+      data.exp < Math.floor(Date.now() / 1000)
+    ) {
       return null;
     }
 
@@ -252,21 +268,57 @@ function verifySession(token) {
 }
 
 function getBearerSession(req) {
-  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const token = String(req.headers.authorization || '')
+    .replace(/^Bearer\s+/i, '');
+
   return verifySession(token);
 }
 
-async function getAuthorizedMember(req) {
+// Comprueba sesión, pertenencia al servidor y rol mínimo Blood Moon.
+async function authorizePanelRequest(req) {
   const session = getBearerSession(req);
-  if (!session || !activeGuild) return null;
 
-  const member = await activeGuild.members.fetch(session.sub).catch(() => null);
-  if (!member || member.user.bot) return null;
+  if (!session) {
+    return {
+      ok: false,
+      status: 401,
+      error: 'Iniciá sesión con Discord para acceder al panel de miembros y a la galería.'
+    };
+  }
 
-  const allowed = member.roles.cache.has(MEMBER_ROLE_ID) ||
-    rankPriority.some(roleId => member.roles.cache.has(roleId));
+  if (!activeGuild) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'El bot todavía no está conectado al servidor de Blood Moon.'
+    };
+  }
 
-  return allowed ? member : null;
+  const member = await activeGuild.members
+    .fetch(session.sub)
+    .catch(() => null);
+
+  if (!member || member.user.bot) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Tu cuenta no pertenece al servidor de Discord de Blood Moon.'
+    };
+  }
+
+  // MEMBER_ROLE_ID es el requisito mínimo para consultar los datos privados.
+  if (!member.roles.cache.has(MEMBER_ROLE_ID)) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Necesitás tener como mínimo el rol Blood Moon para ver la lista de miembros y la galería.'
+    };
+  }
+
+  return {
+    ok: true,
+    member
+  };
 }
 
 function redirectWithError(res, message) {
@@ -294,13 +346,24 @@ app.get('/health', (_req, res) => {
   });
 });
 
-function membersHandler(_req, res) {
-  res.set('Cache-Control', 'no-store');
+// LISTA DE MIEMBROS — PROTEGIDA
+async function membersHandler(req, res) {
+  res.set('Cache-Control', 'private, no-store');
 
   if (!ready || !activeGuild) {
     return res.status(503).json({
       ready: false,
       error: 'El bot todavía no terminó de conectarse con Discord.',
+      members: []
+    });
+  }
+
+  const access = await authorizePanelRequest(req);
+
+  if (!access.ok) {
+    return res.status(access.status).json({
+      ready: false,
+      error: access.error,
       members: []
     });
   }
@@ -320,7 +383,7 @@ function membersHandler(_req, res) {
 app.get('/api/members', membersHandler);
 app.get('/members', membersHandler);
 
-// Galería privada: devuelve imágenes adjuntas a mensajes del canal configurado.
+// GALERÍA DE DISCORD — PROTEGIDA
 app.get('/api/images', async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
 
@@ -331,21 +394,16 @@ app.get('/api/images', async (req, res) => {
     });
   }
 
-  const member = await getAuthorizedMember(req);
+  const access = await authorizePanelRequest(req);
 
-  if (!member) {
-    return res.status(401).json({
-      error: 'Iniciá sesión con una cuenta que tenga un rol de Blood Moon para ver la galería.'
-    });
-  }
-
-  if (!client.options.intents.has(GatewayIntentBits.MessageContent)) {
-    return res.status(503).json({
-      error: 'Message Content Intent no está habilitado en el código del bot.'
+  if (!access.ok) {
+    return res.status(access.status).json({
+      error: access.error
     });
   }
 
   const limitValue = Number.parseInt(String(req.query.limit || '60'), 10);
+
   const limit = Number.isFinite(limitValue)
     ? Math.max(1, Math.min(100, limitValue))
     : 60;
@@ -374,8 +432,11 @@ app.get('/api/images', async (req, res) => {
     }
 
     const permissions = channel.permissionsFor(client.user);
+
     const canView = permissions?.has(PermissionFlagsBits.ViewChannel);
-    const canReadHistory = permissions?.has(PermissionFlagsBits.ReadMessageHistory);
+    const canReadHistory = permissions?.has(
+      PermissionFlagsBits.ReadMessageHistory
+    );
 
     if (!canView || !canReadHistory) {
       return res.status(403).json({
@@ -401,7 +462,13 @@ app.get('/api/images', async (req, res) => {
     function addImage(message, data) {
       const url = data.url;
 
-      if (!url || !/^https:\/\//i.test(url) || seenUrls.has(url)) return;
+      if (
+        !url ||
+        !/^https:\/\//i.test(url) ||
+        seenUrls.has(url)
+      ) {
+        return;
+      }
 
       seenUrls.add(url);
 
@@ -418,7 +485,9 @@ app.get('/api/images', async (req, res) => {
 
     for (const message of messages.values()) {
       for (const attachment of message.attachments.values()) {
-        if (!isImageFile(attachment.name, attachment.contentType)) continue;
+        if (!isImageFile(attachment.name, attachment.contentType)) {
+          continue;
+        }
 
         addImage(message, {
           url: attachment.url,
@@ -440,9 +509,11 @@ app.get('/api/images', async (req, res) => {
       }
     }
 
-    // Discord devuelve los mensajes en orden descendente.
+    // Discord devuelve mensajes en orden descendente.
     // El último es el más antiguo de esta página.
-    const oldestMessage = messages.size ? messages.last() : null;
+    const oldestMessage = messages.size
+      ? messages.last()
+      : null;
 
     return res.json({
       ready: true,
@@ -463,9 +534,14 @@ app.get('/api/images', async (req, res) => {
   }
 });
 
+// INICIO DE SESIÓN CON DISCORD
 app.get('/auth/discord', (_req, res) => {
   const state = crypto.randomBytes(24).toString('hex');
-  oauthStates.set(state, Date.now() + 10 * 60 * 1000);
+
+  oauthStates.set(
+    state,
+    Date.now() + 10 * 60 * 1000
+  );
 
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
@@ -475,71 +551,100 @@ app.get('/auth/discord', (_req, res) => {
     state
   });
 
-  res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
+  res.redirect(
+    `https://discord.com/oauth2/authorize?${params.toString()}`
+  );
 });
 
+// CALLBACK DE DISCORD
 app.get('/auth/callback', async (req, res) => {
   const { code, state, error } = req.query;
 
   if (error) {
-    return redirectWithError(res, 'Discord canceló el inicio de sesión.');
+    return redirectWithError(
+      res,
+      'Discord canceló el inicio de sesión.'
+    );
   }
 
   const expiresAt = oauthStates.get(state);
   oauthStates.delete(state);
 
-  if (!code || !state || !expiresAt || expiresAt < Date.now()) {
-    return redirectWithError(res, 'La autorización venció. Volvé a intentarlo.');
+  if (
+    !code ||
+    !state ||
+    !expiresAt ||
+    expiresAt < Date.now()
+  ) {
+    return redirectWithError(
+      res,
+      'La autorización venció. Volvé a intentarlo.'
+    );
   }
 
   try {
-    const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: new URLSearchParams({
-        client_id: CLIENT_ID,
-        client_secret: CLIENT_SECRET,
-        grant_type: 'authorization_code',
-        code: String(code),
-        redirect_uri: OAUTH_REDIRECT_URI
-      })
-    });
+    const tokenResponse = await fetch(
+      'https://discord.com/api/oauth2/token',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          client_secret: CLIENT_SECRET,
+          grant_type: 'authorization_code',
+          code: String(code),
+          redirect_uri: OAUTH_REDIRECT_URI
+        })
+      }
+    );
 
     const tokenData = await tokenResponse.json();
 
     if (!tokenResponse.ok || !tokenData.access_token) {
-      throw new Error('Discord no pudo validar la autorización.');
+      throw new Error(
+        'Discord no pudo validar la autorización.'
+      );
     }
 
-    const userResponse = await fetch('https://discord.com/api/users/@me', {
-      headers: {
-        Authorization: `Bearer ${tokenData.access_token}`
+    const userResponse = await fetch(
+      'https://discord.com/api/users/@me',
+      {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`
+        }
       }
-    });
+    );
 
     const user = await userResponse.json();
 
     if (!userResponse.ok || !user.id) {
-      throw new Error('No se pudo obtener tu cuenta de Discord.');
+      throw new Error(
+        'No se pudo obtener tu cuenta de Discord.'
+      );
     }
 
     if (!activeGuild) {
-      throw new Error('El bot todavía no está conectado al servidor.');
+      throw new Error(
+        'El bot todavía no está conectado al servidor.'
+      );
     }
 
-    const member = await activeGuild.members.fetch(user.id).catch(() => null);
+    const member = await activeGuild.members
+      .fetch(user.id)
+      .catch(() => null);
 
     if (!member || member.user.bot) {
-      throw new Error('Tu cuenta no pertenece al servidor de Blood Moon.');
+      throw new Error(
+        'Tu cuenta no pertenece al servidor de Blood Moon.'
+      );
     }
 
-    const hasGeneralRole = member.roles.cache.has(MEMBER_ROLE_ID);
-    const hasRankRole = rankPriority.some(id => member.roles.cache.has(id));
-
-    if (!hasGeneralRole && !hasRankRole) {
-      throw new Error('Tu cuenta no tiene un rango o rol de Blood Moon.');
+    if (!member.roles.cache.has(MEMBER_ROLE_ID)) {
+      throw new Error(
+        'Necesitás tener como mínimo el rol Blood Moon para ingresar al panel.'
+      );
     }
 
     const session = signSession(user.id);
@@ -548,7 +653,10 @@ app.get('/auth/callback', async (req, res) => {
       `${FRONTEND_URL}#discord_token=${encodeURIComponent(session)}`
     );
   } catch (err) {
-    console.error('Discord OAuth callback:', err.message);
+    console.error(
+      'Discord OAuth callback:',
+      err.message
+    );
 
     return redirectWithError(
       res,
@@ -557,6 +665,7 @@ app.get('/auth/callback', async (req, res) => {
   }
 });
 
+// VALIDACIÓN DE SESIÓN
 app.get('/api/me', async (req, res) => {
   res.set('Cache-Control', 'no-store');
 
@@ -575,7 +684,9 @@ app.get('/api/me', async (req, res) => {
   }
 
   try {
-    const member = await activeGuild.members.fetch(session.sub).catch(() => null);
+    const member = await activeGuild.members
+      .fetch(session.sub)
+      .catch(() => null);
 
     if (!member || member.user.bot) {
       return res.status(403).json({
@@ -583,12 +694,9 @@ app.get('/api/me', async (req, res) => {
       });
     }
 
-    const hasGeneralRole = member.roles.cache.has(MEMBER_ROLE_ID);
-    const hasRankRole = rankPriority.some(id => member.roles.cache.has(id));
-
-    if (!hasGeneralRole && !hasRankRole) {
+    if (!member.roles.cache.has(MEMBER_ROLE_ID)) {
       return res.status(403).json({
-        error: 'Tu cuenta ya no tiene un rol de Blood Moon.'
+        error: 'Necesitás tener como mínimo el rol Blood Moon para acceder al panel.'
       });
     }
 
@@ -596,7 +704,10 @@ app.get('/api/me', async (req, res) => {
       user: publicMember(member)
     });
   } catch (err) {
-    console.error('Error validando sesión:', err.message);
+    console.error(
+      'Error validando sesión:',
+      err.message
+    );
 
     return res.status(500).json({
       error: 'No se pudo validar tu sesión.'
@@ -604,6 +715,7 @@ app.get('/api/me', async (req, res) => {
   }
 });
 
+// DIVIDIR MENSAJES LARGOS
 function chunkMessage(text, max = 1900) {
   const chunks = [];
   let current = '';
@@ -614,7 +726,9 @@ function chunkMessage(text, max = 1900) {
       current = '';
     }
 
-    current = current ? `${current}\n${line}` : line;
+    current = current
+      ? `${current}\n${line}`
+      : line;
 
     while (current.length > max) {
       chunks.push(current.slice(0, max));
@@ -627,11 +741,14 @@ function chunkMessage(text, max = 1900) {
   return chunks;
 }
 
+// ENVÍO A DISCORD
 async function deliver(parts) {
   let sent = 0;
 
   try {
-    const channel = await client.channels.fetch(WEBHOOK_CHANNEL_ID);
+    const channel = await client.channels.fetch(
+      WEBHOOK_CHANNEL_ID
+    );
 
     if (!channel?.isTextBased()) {
       throw new Error('El canal no es de texto.');
@@ -640,7 +757,9 @@ async function deliver(parts) {
     for (const part of parts) {
       await channel.send({
         content: part,
-        allowedMentions: { parse: [] }
+        allowedMentions: {
+          parse: []
+        }
       });
 
       sent++;
@@ -648,103 +767,139 @@ async function deliver(parts) {
 
     return;
   } catch (error) {
-    console.error('Envío por el canal:', error.message);
+    console.error(
+      'Envío por el canal:',
+      error.message
+    );
 
-    if (sent > 0 || !WEBHOOK_URL) throw error;
+    if (sent > 0 || !WEBHOOK_URL) {
+      throw error;
+    }
   }
 
   for (const part of parts) {
-    const response = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        content: part,
-        username: 'Blood Moon · Panel',
-        allowed_mentions: { parse: [] }
-      })
-    });
+    const response = await fetch(
+      WEBHOOK_URL,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          content: part,
+          username: 'Blood Moon · Panel',
+          allowed_mentions: {
+            parse: []
+          }
+        })
+      }
+    );
 
     if (!response.ok) {
-      throw new Error(`Discord respondió ${response.status}`);
+      throw new Error(
+        `Discord respondió ${response.status}`
+      );
     }
   }
 }
 
-app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
-  res.set('Cache-Control', 'no-store');
+// WEBHOOK DEL PANEL
+app.post(
+  '/api/webhook',
+  express.json({ limit: '32kb' }),
+  async (req, res) => {
+    res.set('Cache-Control', 'no-store');
 
-  const session = getBearerSession(req);
+    const session = getBearerSession(req);
 
-  if (!session) {
-    return res.status(401).json({
-      error: 'Sesión vencida o inválida. Volvé a ingresar con Discord.'
-    });
+    if (!session) {
+      return res.status(401).json({
+        error: 'Sesión vencida o inválida. Volvé a ingresar con Discord.'
+      });
+    }
+
+    if (!activeGuild) {
+      return res.status(503).json({
+        error: 'El bot todavía no está conectado al servidor.'
+      });
+    }
+
+    const member = await activeGuild.members
+      .fetch(session.sub)
+      .catch(() => null);
+
+    const allowed = member &&
+      !member.user.bot &&
+      (
+        member.roles.cache.has(MEMBER_ROLE_ID) ||
+        rankPriority.some(id => member.roles.cache.has(id))
+      );
+
+    if (!allowed) {
+      return res.status(403).json({
+        error: 'Tu cuenta no tiene un rol de Blood Moon.'
+      });
+    }
+
+    const content = typeof req.body?.content === 'string'
+      ? req.body.content.trim()
+      : '';
+
+    if (!content || content.length > 8000) {
+      return res.status(400).json({
+        error: 'El mensaje está vacío o es demasiado largo.'
+      });
+    }
+
+    const wait = WEBHOOK_COOLDOWN_MS - (
+      Date.now() - (lastWebhookSend.get(member.id) || 0)
+    );
+
+    if (wait > 0) {
+      return res.status(429).json({
+        error: `Esperá ${Math.ceil(wait / 1000)} s antes de enviar otra vez.`
+      });
+    }
+
+    lastWebhookSend.set(
+      member.id,
+      Date.now()
+    );
+
+    const sender = publicMember(member);
+
+    const safeName = sender.displayName.replace(
+      /([\\*_~`|])/g,
+      '\\$1'
+    );
+
+    const footer = `-# Enviado desde el panel por ${safeName} · ${sender.rank}`;
+
+    const parts = chunkMessage(
+      `${content}\n${footer}`
+    );
+
+    try {
+      await deliver(parts);
+
+      return res.json({
+        ok: true,
+        messages: parts.length
+      });
+    } catch (err) {
+      console.error(
+        'Envío a Discord:',
+        err.message
+      );
+
+      return res.status(502).json({
+        error: 'No se pudo enviar al canal. Revisá los permisos del bot en ese canal o DISCORD_WEBHOOK_URL.'
+      });
+    }
   }
+);
 
-  if (!activeGuild) {
-    return res.status(503).json({
-      error: 'El bot todavía no está conectado al servidor.'
-    });
-  }
-
-  const member = await activeGuild.members.fetch(session.sub).catch(() => null);
-
-  const allowed = member && !member.user.bot && (
-    member.roles.cache.has(MEMBER_ROLE_ID) ||
-    rankPriority.some(id => member.roles.cache.has(id))
-  );
-
-  if (!allowed) {
-    return res.status(403).json({
-      error: 'Tu cuenta no tiene un rol de Blood Moon.'
-    });
-  }
-
-  const content = typeof req.body?.content === 'string'
-    ? req.body.content.trim()
-    : '';
-
-  if (!content || content.length > 8000) {
-    return res.status(400).json({
-      error: 'El mensaje está vacío o es demasiado largo.'
-    });
-  }
-
-  const wait = WEBHOOK_COOLDOWN_MS - (
-    Date.now() - (lastWebhookSend.get(member.id) || 0)
-  );
-
-  if (wait > 0) {
-    return res.status(429).json({
-      error: `Esperá ${Math.ceil(wait / 1000)} s antes de enviar otra vez.`
-    });
-  }
-
-  lastWebhookSend.set(member.id, Date.now());
-
-  const sender = publicMember(member);
-  const safeName = sender.displayName.replace(/([\\*_~`|])/g, '\\$1');
-  const footer = `-# Enviado desde el panel por ${safeName} · ${sender.rank}`;
-  const parts = chunkMessage(`${content}\n${footer}`);
-
-  try {
-    await deliver(parts);
-
-    return res.json({
-      ok: true,
-      messages: parts.length
-    });
-  } catch (err) {
-    console.error('Envío a Discord:', err.message);
-
-    return res.status(502).json({
-      error: 'No se pudo enviar al canal. Revisá los permisos del bot en ese canal o DISCORD_WEBHOOK_URL.'
-    });
-  }
-});
-
+// MANEJO DE ERRORES
 app.use((error, _req, res, _next) => {
   if (error?.message === 'Origen no autorizado por CORS.') {
     return res.status(403).json({
@@ -765,12 +920,18 @@ app.use((error, _req, res, _next) => {
   });
 });
 
+// INICIAR SERVIDOR
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`API Blood Moon escuchando en ${PORT}.`);
+  console.log(
+    `API Blood Moon escuchando en ${PORT}.`
+  );
 });
 
+// CONEXIÓN CON DISCORD
 client.once(Events.ClientReady, async loggedInClient => {
-  console.log(`Bot conectado como ${loggedInClient.user.tag}.`);
+  console.log(
+    `Bot conectado como ${loggedInClient.user.tag}.`
+  );
 
   try {
     activeGuild = await client.guilds.fetch(GUILD_ID);
@@ -780,7 +941,9 @@ client.once(Events.ClientReady, async loggedInClient => {
 
     await syncMembers();
 
-    console.log(`Servidor conectado: ${activeGuild.name}.`);
+    console.log(
+      `Servidor conectado: ${activeGuild.name}.`
+    );
   } catch (error) {
     syncError = error.message;
 
@@ -792,15 +955,21 @@ client.once(Events.ClientReady, async loggedInClient => {
 });
 
 client.on(Events.GuildMemberAdd, member => {
-  if (member.guild.id === GUILD_ID) syncMembers();
+  if (member.guild.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.GuildMemberRemove, member => {
-  if (member.guild.id === GUILD_ID) syncMembers();
+  if (member.guild.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.GuildMemberUpdate, (_oldMember, newMember) => {
-  if (newMember.guild.id === GUILD_ID) syncMembers();
+  if (newMember.guild.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
@@ -810,9 +979,13 @@ client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
 });
 
 client.on(Events.Error, error => {
-  console.error('Discord client error:', error);
+  console.error(
+    'Discord client error:',
+    error
+  );
 });
 
+// INICIAR SESIÓN DEL BOT
 client.login(TOKEN).catch(error => {
   syncError = error.message;
 
