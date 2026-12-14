@@ -15,6 +15,7 @@ Variables:
 - `RANK_ROLE_MAP={"1575268237090881716":"LÍDER","1575268321421434880":"MANO DERECHA","1578209418112278618":"MIEMBRO","1578209332472979627":"JUNIOR"}`
 - `CORS_ORIGINS=https://sladestone-gtahub.github.io`
 - `DISCORD_WEBHOOK_URL`: URL del webhook del canal (Ajustes del canal → Integraciones → Webhooks). Es secreta: solo va en Railway, nunca en `index.html`.
+- `DISCORD_CHANNEL_ID` (opcional, por defecto `1558167848705073204`): canal al que el bot envía las listas. Si el bot no puede escribir ahí, se usa el webhook.
 
 En Discord Developer Portal deben estar activos Server Members Intent y Presence Intent. El bot debe estar en el servidor.
 

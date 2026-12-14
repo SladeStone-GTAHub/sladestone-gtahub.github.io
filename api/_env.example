@@ -9,3 +9,5 @@ DISCORD_CLIENT_SECRET=
 SESSION_SECRET=
 # URL secreta del webhook del canal donde se envían las listas. Solo en Railway.
 DISCORD_WEBHOOK_URL=
+# Canal donde el bot envía las listas (si no puede escribir ahí, usa el webhook).
+DISCORD_CHANNEL_ID=1558167848705073204

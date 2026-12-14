@@ -18,6 +18,7 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'https://sladestone-gtahub.git
 
 const WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL || '';
 const WEBHOOK_COOLDOWN_MS = 8000;
+const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID || '1558167848705073204';
 
 const DEFAULT_RANK_ROLE_MAP = {
   '1575268237090881716': 'LÍDER',
@@ -456,12 +457,41 @@ function chunkMessage(text, max = 1900) {
   return chunks;
 }
 
+async function deliver(parts) {
+  let sent = 0;
+
+  try {
+    const channel = await client.channels.fetch(CHANNEL_ID);
+    if (!channel?.isTextBased()) throw new Error('El canal no es de texto.');
+
+    for (const part of parts) {
+      await channel.send({ content: part, allowedMentions: { parse: [] } });
+      sent++;
+    }
+
+    return;
+  } catch (error) {
+    console.error('Envío por el canal:', error.message);
+    if (sent > 0 || !WEBHOOK_URL) throw error;
+  }
+
+  for (const part of parts) {
+    const response = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        content: part,
+        username: 'Blood Moon · Panel',
+        allowed_mentions: { parse: [] }
+      })
+    });
+
+    if (!response.ok) throw new Error(`Discord respondió ${response.status}`);
+  }
+}
+
 app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
   res.set('Cache-Control', 'no-store');
-
-  if (!WEBHOOK_URL) {
-    return res.status(503).json({ error: 'Falta configurar DISCORD_WEBHOOK_URL en Railway.' });
-  }
 
   const session = verifySession(
     String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
@@ -502,24 +532,11 @@ app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
   const parts = chunkMessage(`${content}\n${footer}`);
 
   try {
-    for (const part of parts) {
-      const response = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          content: part,
-          username: 'Blood Moon · Panel',
-          allowed_mentions: { parse: [] }
-        })
-      });
-
-      if (!response.ok) throw new Error(`Discord respondió ${response.status}`);
-    }
-
+    await deliver(parts);
     return res.json({ ok: true, messages: parts.length });
   } catch (err) {
-    console.error('Webhook:', err.message);
-    return res.status(502).json({ error: 'Discord rechazó el envío. Revisá DISCORD_WEBHOOK_URL en Railway.' });
+    console.error('Envío a Discord:', err.message);
+    return res.status(502).json({ error: 'No se pudo enviar al canal. Revisá los permisos del bot en ese canal o DISCORD_WEBHOOK_URL.' });
   }
 });
 
