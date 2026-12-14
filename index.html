@@ -35,7 +35,7 @@ body{
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.035) 35px 36px);mask-image:linear-gradient(to bottom,black,transparent 85%)}
 button,input,select{font:inherit}
 button{cursor:pointer}
-.app{width:min(1100px,100%);margin:0 auto;position:relative}
+.app{width:min(1480px,100%);margin:0 auto;position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
 .brand-mark{width:48px;height:48px;flex:none;border:1px solid rgba(255,45,135,.55);border-radius:14px;background:linear-gradient(145deg,rgba(255,45,135,.2),rgba(255,158,44,.1));display:grid;place-items:center;box-shadow:0 0 28px rgba(255,45,135,.13)}
@@ -109,6 +109,51 @@ select:focus{border-color:rgba(255,45,135,.65)}
 .status.show{opacity:1}
 .footer{display:flex;justify-content:space-between;gap:14px;margin:16px 3px 0;color:#766b80;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
 [hidden]{display:none!important}
+
+/* ===== Panel de miembros conectado a Discord ===== */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.workspace-main{min-width:0}
+.workspace-main .tabs{margin-top:24px}
+.members-panel{position:sticky;top:18px;border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(145deg,rgba(20,12,31,.97),rgba(11,7,18,.95));box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden;margin-top:24px}
+.members-head{padding:19px 18px 15px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,45,135,.075),transparent 75%)}
+.members-head-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.members-heading{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}
+.members-heading .section-icon{width:34px;height:34px;font-size:16px}
+.members-count{font-size:10px;font-weight:900;color:var(--green);border:1px solid rgba(141,255,160,.2);background:rgba(141,255,160,.06);border-radius:999px;padding:6px 8px;white-space:nowrap}
+.members-summary{display:flex;justify-content:space-between;gap:8px;margin-top:11px;color:var(--muted);font-size:10px;font-weight:750}
+.members-summary strong{color:#f4eaf6;font-variant-numeric:tabular-nums}
+.members-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.members-connection{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:800;min-width:0}
+.connection-dot{width:7px;height:7px;border-radius:50%;background:#8b7d91;flex:none}
+.connection-dot.ok{background:var(--green);box-shadow:0 0 10px rgba(141,255,160,.55)}
+.connection-dot.error{background:#ff7777;box-shadow:0 0 10px rgba(255,119,119,.35)}
+.refresh-members{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e8dce9;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:850;white-space:nowrap}
+.refresh-members:hover{border-color:rgba(255,45,135,.45);color:white}
+.members-list{padding:8px 10px 12px;display:flex;flex-direction:column;gap:7px;max-height:min(690px,calc(100vh - 285px));overflow:auto}
+.member-card{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.025);min-width:0;transition:background .15s,border-color .15s}
+.member-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15)}
+.member-avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,45,135,.36);background:#21152c}
+.member-avatar-fallback{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid rgba(255,45,135,.36);background:linear-gradient(145deg,rgba(255,45,135,.2),rgba(255,158,44,.12));font-size:15px;font-weight:950;color:#ffe4f0}
+.member-info{min-width:0;flex:1}
+.member-display{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.member-username{margin-top:3px;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-bottom{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px}
+.rank-pill{display:inline-flex;align-items:center;border:1px solid rgba(255,158,44,.23);background:rgba(255,158,44,.07);color:#ffd39c;border-radius:999px;padding:3px 7px;font-size:8px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+.member-presence{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:9px;font-weight:750}
+.presence-dot{width:6px;height:6px;border-radius:50%;background:#766c7b}
+.member-presence.online .presence-dot{background:#43d17b;box-shadow:0 0 7px rgba(67,209,123,.45)}
+.member-presence.idle .presence-dot{background:#f0b94c}
+.member-presence.dnd .presence-dot{background:#f05b68}
+.members-empty{padding:23px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
+.members-empty strong{display:block;color:#eee2f0;margin-bottom:5px}
+.members-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);color:#82758a;font-size:9px;line-height:1.5}
+.members-updated{color:#b7a9bd;font-variant-numeric:tabular-nums}
+.plan-toolbar-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.responsible-select{min-width:235px}
+@media(max-width:1120px){.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.members-panel{margin-top:24px}.members-list{max-height:640px}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.members-panel{position:static;margin-top:18px}.members-list{max-height:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.members-empty{grid-column:1/-1}.workspace-main .tabs{margin-top:20px}}
+@media(max-width:560px){.members-list{grid-template-columns:1fr}.members-head{padding:16px 14px 13px}.members-heading{font-size:12px}.members-count{font-size:9px}.plan-toolbar-left{width:100%}.plan-toolbar-left .location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}.plan-toolbar-left .location-select-wrap select{width:100%}.responsible-select{min-width:0}}
+
 @media(max-width:700px){body{padding:22px 13px 34px}.topbar{align-items:flex-start}.hub-clock{min-width:178px;padding:9px 11px}.hub-clock-time{font-size:22px}.hub-clock-date{font-size:9px}.hub-clock-zone{font-size:8px}.brand-title{font-size:15px}.brand-mark{width:42px;height:42px}.panel-head{padding:18px 16px 15px}.panel-body{padding:16px}.plan-list{grid-template-columns:1fr}.tab{padding:11px 13px;font-size:11px}.tabs{width:100%}.tab{flex:1;justify-content:center}.edit-tag{display:none}.footer{flex-direction:column}}
 @media(max-width:430px){.brand-kicker{font-size:9px}.hub-clock{min-width:0;padding:8px 9px}.hub-clock-label{font-size:7px;letter-spacing:.1em}.hub-clock-time{font-size:18px}.hub-clock-date{font-size:8px}.hub-clock-zone{font-size:7px}.section-title h2{font-size:14px}.location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}.location-select-wrap select{width:100%}.actions .btn{flex:1}}
 </style>
@@ -136,9 +181,11 @@ select:focus{border-color:rgba(255,45,135,.65)}
   <section class="hero">
     <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
     <h1>Panel de <span>precios</span><br>y recuentos</h1>
-    <p>Consultá los precios, actualizá los recuentos y copiá los datos para compartirlos directamente en Discord.</p>
+    <p>Consultá los precios, actualizá los recuentos y seleccioná responsables desde los miembros de Discord.</p>
   </section>
 
+  <div class="workspace">
+    <div class="workspace-main">
   <nav class="tabs" role="tablist" aria-label="Secciones del panel">
     <button class="tab active" id="tab-prices" role="tab" aria-selected="true" aria-controls="prices-panel" data-tab="prices">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><path d="M7.5 7.5h.01"/></svg>
@@ -188,12 +235,19 @@ select:focus{border-color:rgba(255,45,135,.65)}
       </div>
       <div class="panel-body">
         <div class="plan-toolbar">
-          <label class="location-select-wrap" for="location-select">Elegir almacén
-            <select id="location-select">
-              <option value="mesa">📦 ALMACÉN — LA MESA</option>
-              <option value="cypress">📦 ALMACÉN — CYPRESS</option>
-            </select>
-          </label>
+          <div class="plan-toolbar-left">
+            <label class="location-select-wrap" for="location-select">Elegir almacén
+              <select id="location-select">
+                <option value="mesa">📦 ALMACÉN — LA MESA</option>
+                <option value="cypress">📦 ALMACÉN — CYPRESS</option>
+              </select>
+            </label>
+            <label class="location-select-wrap" for="responsible-select">Responsable
+              <select id="responsible-select" class="responsible-select">
+                <option value="">Cargando miembros de Discord…</option>
+              </select>
+            </label>
+          </div>
           <span class="edit-tag" id="location-count">9 tipos de planos</span>
         </div>
         <div class="plan-list" id="plans-list"></div>
@@ -209,6 +263,29 @@ select:focus{border-color:rgba(255,45,135,.65)}
       </div>
     </section>
   </main>
+    </div>
+
+    <aside class="members-panel" aria-label="Miembros de Blood Moon">
+      <div class="members-head">
+        <div class="members-head-top">
+          <div class="members-heading"><span class="section-icon">👥</span> Miembros</div>
+          <span class="members-count" id="members-online-count">0 EN LÍNEA</span>
+        </div>
+        <div class="members-summary">
+          <span>Integrantes: <strong id="members-total-count">—</strong></span>
+          <span>Conectados: <strong id="members-online-number">—</strong></span>
+        </div>
+      </div>
+      <div class="members-toolbar">
+        <div class="members-connection"><span class="connection-dot" id="members-connection-dot"></span><span id="members-connection-text">Discord sin configurar</span></div>
+        <button class="refresh-members" id="refresh-members" type="button">↻ Actualizar</button>
+      </div>
+      <div class="members-list" id="members-list" aria-live="polite">
+        <div class="members-empty"><strong>Conexión pendiente</strong>Configurá el dominio de Railway para cargar los miembros de Discord.</div>
+      </div>
+      <div class="members-foot">Los miembros se consultan desde Discord. <span class="members-updated" id="members-updated">Todavía sin sincronizar.</span></div>
+    </aside>
+  </div>
 
   <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
 </div>
@@ -217,6 +294,14 @@ select:focus{border-color:rgba(255,45,135,.65)}
 'use strict';
 const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
 const STORAGE_KEY = 'gtahub_blood_moon_panel_v2';
+// Pegá acá el dominio público generado por Railway, sin /api/members al final.
+// Ejemplo: https://bloodmoon-discord-bot-production.up.railway.app
+const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
+const DISCORD_REFRESH_MS = 30000;
+let discordMembers = [];
+let discordApiReady = false;
+let discordLastUpdated = null;
+let discordFetchInProgress = false;
 const priceDefaults = [
   {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
   {emoji:'💉',name:'Fentanilo',minorista:'18K',mayorista:'12K'},
@@ -254,11 +339,11 @@ const planDefaults = {
     {name:'Robo a Tienda de Tatuaje',count:'0'}
   ]
 };
-let state = {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+let state = {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED,responsibleId:''};
 let saveTimer = null;
 
 function cloneDefaults(){
-  return {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+  return {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED,responsibleId:''};
 }
 function loadState(){
   try{
@@ -270,7 +355,7 @@ function loadState(){
       const prices=saved.prices.map(item=>item && item.name==='Cargas'
         ? {...item,name:'Cargadores',emoji:'🔫'}
         : item);
-      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED};
+      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED,responsibleId:saved.responsibleId||''};
       // Los precios son fijos: ignorar los valores editados que pudieran quedar guardados de versiones anteriores.
       if(prices.some((item,index)=>item.name!==saved.prices[index]?.name || item.emoji!==saved.prices[index]?.emoji) || saved.prices.some((item,index)=>item.minorista!==priceDefaults[index]?.minorista || item.mayorista!==priceDefaults[index]?.mayorista)) persist();
     }
@@ -350,12 +435,126 @@ function priceText(){
   const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
   return `💰 **LISTA DE PRECIOS**\n\n🛒 **Minorista** · 📦 **Mayorista**\n\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
 }
+function getPlanResponsible(){
+  const member=discordMembers.find(item=>item.id===state.responsibleId);
+  if(member)return {name:member.displayName||member.globalName||member.username||'Miembro',rank:member.rank||'SIN RANGO'};
+  return {name:'No seleccionado',rank:'Sin rango'};
+}
 function planText(location){
   const label=location==='mesa'?'LA MESA':'CYPRESS';
-  const rows=state.plans[location].map(p=>`**(N° ${p.count||''})** ${p.name}.`);
-  return `# RECUENTO DE PLANOS\n\n📦 **ALMACÉN — ${label}**\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+  const responsible=getPlanResponsible();
+  const rows=state.plans[location].map(p=>`**(${Math.max(0,Number.parseInt(p.count,10)||0)})** ${p.name}`);
+  return `# RECUENTO DE PLANOS\n\n👤 **Responsable:** ${responsible.name}\n🏷️ **Rango:** ${responsible.rank}\n\n📦 **ALMACÉN — ${label}**\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
 }
 function bothPlansText(){return `${planText('mesa')}\n\n${planText('cypress')}`;}
+
+function discordApiConfigured(){
+  return /^https:\/\//i.test(DISCORD_API_BASE) && !DISCORD_API_BASE.includes('TU-DOMINIO');
+}
+function formatDiscordUpdate(iso){
+  if(!iso)return 'Todavía sin sincronizar.';
+  const value=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(iso));
+  return `Actualizado ${value} · UTC`;
+}
+function setDiscordConnection(stateName,message){
+  const dot=document.getElementById('members-connection-dot');
+  dot.className='connection-dot'+(stateName==='ok'?' ok':stateName==='error'?' error':'');
+  document.getElementById('members-connection-text').textContent=message;
+}
+function presenceInfo(status){
+  const map={online:['En línea','online'],idle:['Ausente','idle'],dnd:['No molestar','dnd'],offline:['Desconectado','offline']};
+  return map[status]||map.offline;
+}
+function initials(value){
+  const parts=String(value||'?').trim().split(/\s+/).filter(Boolean);
+  return (parts.length>1?parts[0][0]+parts[1][0]:parts[0]?.slice(0,2)||'?').toUpperCase();
+}
+function renderDiscordMembers(){
+  const list=document.getElementById('members-list');
+  list.textContent='';
+  const online=discordMembers.filter(member=>member.status==='online').length;
+  document.getElementById('members-online-count').textContent=`${online} EN LÍNEA`;
+  document.getElementById('members-total-count').textContent=String(discordMembers.length);
+  document.getElementById('members-online-number').textContent=String(online);
+  document.getElementById('members-updated').textContent=formatDiscordUpdate(discordLastUpdated);
+  if(!discordMembers.length){
+    const empty=document.createElement('div');empty.className='members-empty';
+    const title=document.createElement('strong');title.textContent=discordApiReady?'No hay miembros para mostrar':'Discord no disponible';
+    const detail=document.createElement('span');detail.textContent=discordApiReady?'No se encontraron miembros con el rol Blood Moon o sus rangos.':'Comprobá que Railway esté activo y que el bot pueda leer los miembros.';
+    empty.append(title,detail);list.append(empty);return;
+  }
+  discordMembers.forEach(member=>{
+    const card=document.createElement('article');card.className='member-card';
+    const avatar=member.avatarUrl?document.createElement('img'):document.createElement('div');
+    if(avatar.tagName==='IMG'){
+      avatar.className='member-avatar';avatar.alt=`Foto de ${member.displayName||member.username||'miembro'}`;avatar.loading='lazy';avatar.src=member.avatarUrl;
+      avatar.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='member-avatar-fallback';fallback.textContent=initials(member.displayName||member.username);avatar.replaceWith(fallback);},{once:true});
+    }else{avatar.className='member-avatar-fallback';avatar.textContent=initials(member.displayName||member.username);}
+    const info=document.createElement('div');info.className='member-info';
+    const display=document.createElement('div');display.className='member-display';display.textContent=member.displayName||member.globalName||member.username||'Usuario Discord';
+    const username=document.createElement('div');username.className='member-username';username.textContent='@'+(member.username||'usuario');
+    const bottom=document.createElement('div');bottom.className='member-bottom';
+    const rank=document.createElement('span');rank.className='rank-pill';rank.textContent=member.rank||'SIN RANGO';
+    const [presenceLabel,presenceClass]=presenceInfo(member.status);
+    const presence=document.createElement('span');presence.className=`member-presence ${presenceClass}`;
+    const dot=document.createElement('span');dot.className='presence-dot';
+    const label=document.createElement('span');label.textContent=presenceLabel;
+    presence.append(dot,label);bottom.append(rank,presence);info.append(display,username,bottom);card.append(avatar,info);list.append(card);
+  });
+}
+function renderResponsibleSelect(){
+  const select=document.getElementById('responsible-select');
+  const previous=state.responsibleId||select.value;
+  select.textContent='';
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=discordApiReady?'Seleccionar miembro…':'Esperando conexión con Discord…';select.append(placeholder);
+  discordMembers.forEach(member=>{
+    const option=document.createElement('option');option.value=member.id;
+    option.textContent=`${member.displayName||member.username} — ${member.rank||'SIN RANGO'}`;
+    select.append(option);
+  });
+  const stillExists=discordMembers.some(member=>member.id===previous);
+  select.value=stillExists?previous:'';
+  if(!stillExists && state.responsibleId){state.responsibleId='';persist();}
+  select.disabled=!discordApiReady||discordMembers.length===0;
+}
+async function refreshDiscordMembers(){
+  if(discordFetchInProgress)return;
+  if(!discordApiConfigured()){
+    setDiscordConnection('','Falta configurar Railway');
+    document.getElementById('members-list').innerHTML='<div class="members-empty"><strong>Conexión pendiente</strong>En el código de index.html, reemplazá DISCORD_API_BASE por el dominio público de Railway.</div>';
+    document.getElementById('responsible-select').innerHTML='<option value="">Configurar API de Railway primero</option>';
+    document.getElementById('responsible-select').disabled=true;
+    return;
+  }
+  discordFetchInProgress=true;
+  const refresh=document.getElementById('refresh-members');refresh.disabled=true;refresh.textContent='Cargando…';
+  setDiscordConnection('','Conectando con Discord…');
+  try{
+    const base=DISCORD_API_BASE.replace(/\/+$/,'');
+    const response=await fetch(`${base}/api/members`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error(`API respondió ${response.status}`);
+    const payload=await response.json();
+    if(!payload.ready)throw new Error(payload.error||'El bot todavía no está conectado.');
+    discordMembers=Array.isArray(payload.members)?payload.members:[];
+    discordApiReady=true;discordLastUpdated=payload.updatedAt||new Date().toISOString();
+    setDiscordConnection('ok','Discord conectado');
+    renderDiscordMembers();renderResponsibleSelect();
+  }catch(error){
+    discordApiReady=false;
+    setDiscordConnection('error','No se pudo conectar');
+    const list=document.getElementById('members-list');list.textContent='';
+    const empty=document.createElement('div');empty.className='members-empty';
+    const title=document.createElement('strong');title.textContent='No se pudieron cargar los miembros';
+    const detail=document.createElement('span');detail.textContent=`${error.message}. Revisá el dominio Railway, CORS y que el bot esté en línea.`;
+    empty.append(title,detail);list.append(empty);
+    document.getElementById('responsible-select').innerHTML='<option value="">Discord no disponible</option>';
+    document.getElementById('responsible-select').disabled=true;
+    console.warn('Discord API:',error);
+  }finally{
+    discordFetchInProgress=false;refresh.disabled=false;refresh.textContent='↻ Actualizar';
+  }
+}
+
 async function copyText(text,statusId,successMessage){
   const status=document.getElementById(statusId);
   try{
@@ -388,6 +587,8 @@ function setTab(tab){
 }
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
 document.getElementById('location-select').addEventListener('change',renderPlans);
+document.getElementById('responsible-select').addEventListener('change',event=>{state.responsibleId=event.target.value;persist();});
+document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
 document.getElementById('copy-prices').addEventListener('click',()=>copyText(priceText(),'status-prices','✓ Lista de precios copiada. Ya podés pegarla en Discord.'));
 document.getElementById('copy-plans').addEventListener('click',()=>{const loc=document.getElementById('location-select').value;copyText(planText(loc),'status-plans','✓ Recuento del almacén copiado. Ya podés pegarlo en Discord.');});
 document.getElementById('copy-both-plans').addEventListener('click',()=>copyText(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes copiado.'));
@@ -397,6 +598,9 @@ loadState();
 renderPrices();
 renderPlans();
 renderModified();
+renderResponsibleSelect();
+refreshDiscordMembers();
+window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
 </script>
 </body>
 </html>
