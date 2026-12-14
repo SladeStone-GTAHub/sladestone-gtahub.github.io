@@ -23,6 +23,7 @@
   --accent-soft:#ff9aa2;
   --silver:#d6dbe5;
   --green:#7cf59b;
+  --amber:#f5be58;
   --discord:#5865f2;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
 }
@@ -54,7 +55,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
 [hidden]{display:none!important}
 
-.app{width:min(1420px,100%);margin:0 auto;position:relative;z-index:1}
+.app{width:min(1380px,100%);margin:0 auto;position:relative;z-index:1}
 
 /* ===== Topbar ===== */
 .topbar{
@@ -163,16 +164,9 @@ button{cursor:pointer}
 /* ===== Workspace con Panel de Miembros arriba a la derecha ===== */
 .workspace{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 355px;
+  grid-template-columns:minmax(0,1fr) 365px;
   gap:26px;
   align-items:start;
-  transition:grid-template-columns .22s ease;
-}
-.workspace.activities-expanded{
-  grid-template-columns:minmax(0,1fr);
-}
-.workspace.activities-expanded .members-panel{
-  display:none;
 }
 .workspace-main{min-width:0}
 
@@ -354,7 +348,7 @@ tbody tr:hover{background:rgba(229,25,46,.05)}
 .location-select-wrap{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 select{
   appearance:none;
-  min-width:230px;
+  min-width:210px;
   border:1px solid var(--line-strong);
   border-radius:11px;
   color:var(--text);
@@ -423,83 +417,151 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input::placeholder{color:rgba(255,255,255,.28)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
-/* ===== Panel Actividades (Misiones Hub) ===== */
-.activities-panel{
-  border-color:rgba(229,25,46,.32);
-  background:
-    radial-gradient(circle at 85% 0%,rgba(229,25,46,.14),transparent 42%),
-    linear-gradient(155deg,rgba(24,10,16,.92),rgba(10,5,8,.96));
-}
-.activities-bar{
+/* ===== Actividades Solo Grupos ===== */
+.activities-toolbar{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
   flex-wrap:wrap;
-  margin-bottom:16px;
-  padding:12px 16px;
-  border:1px solid rgba(229,25,46,.24);
-  border-radius:14px;
-  background:linear-gradient(90deg,rgba(229,25,46,.09),rgba(255,255,255,.02));
+  margin-bottom:14px;
 }
-.activities-url{
+.activities-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-input{
+  min-width:220px;
+  border:1px solid var(--line-strong);
+  border-radius:11px;
+  background:rgba(0,0,0,.28);
+  color:#fff;
+  padding:9px 13px;
+  font-size:13px;
+  outline:none;
+  transition:border-color .16s,box-shadow .16s;
+}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:var(--accent-bright);box-shadow:0 0 0 3px rgba(229,25,46,.14)}
+
+.group-scope-note{
   display:flex;
   align-items:center;
-  gap:8px;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:10px 14px;
+  margin-bottom:16px;
+  border:1px solid rgba(229,25,46,.24);
+  border-radius:12px;
+  background:rgba(229,25,46,.07);
+  color:#f0e3f2;
+  font-size:12px;
+}
+.group-scope-note strong{color:var(--accent-soft)}
+
+.add-activity-box{
+  margin-bottom:18px;
+  padding:16px;
+  border:1px solid var(--line-strong);
+  border-radius:15px;
+  background:rgba(0,0,0,.24);
+}
+.add-activity-title{
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent-soft);
+  margin-bottom:12px;
+}
+.add-activity-grid{
+  display:grid;
+  grid-template-columns:minmax(180px,1.4fr) repeat(3,minmax(130px,1fr)) auto;
+  gap:10px;
+  align-items:center;
+}
+.add-activity-grid input,.add-activity-grid select{
   min-width:0;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:650;
+  width:100%;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:#150a0f;
+  color:#fff;
+  padding:9px 12px;
+  font-size:13px;
+  outline:none;
 }
-.activities-url code{
-  color:#ffd6da;
-  background:rgba(9,4,7,.72);
-  border:1px solid rgba(229,25,46,.25);
-  border-radius:8px;
-  padding:5px 10px;
-  font-size:11.5px;
+.add-activity-grid input:focus{border-color:var(--accent-bright)}
+
+.activities-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(275px,1fr));
+  gap:12px;
+}
+.activity-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 16px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--surface);
+  transition:all .16s ease;
+}
+.activity-card:hover{background:var(--surface-hover);border-color:rgba(229,25,46,.38);transform:translateY(-1px)}
+.activity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.activity-name{margin:0;font-size:14.5px;font-weight:850;color:#fff}
+.activity-category{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:var(--silver);
   white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:380px;
 }
-.activities-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.activities-frame-shell{
-  position:relative;
-  border:1px solid rgba(229,25,46,.34);
-  border-radius:18px;
-  padding:8px;
-  background:linear-gradient(145deg,rgba(229,25,46,.14),rgba(10,5,8,.92) 45%,rgba(214,219,229,.05));
-  box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 28px rgba(229,25,46,.08);
+.activity-desc{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.activity-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.065);
+  font-size:11.5px;
 }
-.activities-frame-wrap{
-  position:relative;
-  width:100%;
-  height:min(880px,84vh);
-  min-height:660px;
+.activity-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-weight:800;
+  cursor:pointer;
+  border:1px solid transparent;
+  background:transparent;
+  padding:4px 8px;
+  border-radius:8px;
+  transition:background .15s;
+}
+.activity-status:hover{background:rgba(255,255,255,.06)}
+.activity-status.activa{color:var(--green)}
+.activity-status.rotacion{color:var(--amber)}
+.activity-status.pausada{color:#ff9aa2}
+.activity-reward{color:#e7dce9;font-weight:800;font-variant-numeric:tabular-nums}
+.activity-delete{
   border:1px solid rgba(255,255,255,.1);
-  border-radius:13px;
-  overflow:hidden;
-  background:#090407;
-  transition:height .22s ease,min-height .22s ease;
-}
-.activities-frame-wrap.is-large{
-  height:min(1080px,92vh);
-  min-height:820px;
-}
-.activities-frame{
-  width:100%;
-  height:100%;
-  border:0;
-  display:block;
-  background:#090407;
-}
-.activities-hint{
-  margin-top:12px;
+  background:transparent;
   color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
+  border-radius:8px;
+  padding:4px 8px;
+  font-size:11px;
+  font-weight:750;
 }
+.activity-delete:hover{color:#ff9aa2;border-color:rgba(255,107,122,.4);background:rgba(229,25,46,.12)}
 
 /* ===== Botones y Pie de Panel ===== */
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
@@ -519,7 +581,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   font-weight:800;
   letter-spacing:.04em;
   text-transform:uppercase;
-  text-decoration:none;
   transition:all .18s ease;
 }
 .btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.09)}
@@ -682,6 +743,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 /* ===== Responsive ===== */
 @media(max-width:1080px){
   .workspace{grid-template-columns:minmax(0,1fr) 325px;gap:20px}
+  .add-activity-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:920px){
   .workspace{grid-template-columns:1fr}
@@ -704,16 +766,15 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .panel-body{padding:18px 18px 22px}
   .edit-tag{display:none}
   thead th,tbody td{padding-left:12px;padding-right:12px}
-  .plan-list{grid-template-columns:1fr}
+  .plan-list,.activities-grid{grid-template-columns:1fr}
+  .add-activity-grid{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
-  .activities-url code{max-width:210px}
-  .activities-frame-wrap,.activities-frame-wrap.is-large{height:680px;min-height:540px}
   .footer{flex-direction:column}
 }
 @media(max-width:560px){
   .members-list{grid-template-columns:1fr}
   .location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}
-  .location-select-wrap select{width:100%}
+  .location-select-wrap select,.search-input{width:100%}
   .tabs{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -746,12 +807,12 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
     </div>
   </header>
 
-  <div class="workspace" id="workspace">
+  <div class="workspace">
     <div class="workspace-main">
       <section class="hero">
         <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
         <h1>Panel de <span>precios</span><br>y recuentos</h1>
-        <p>Consultá los precios, actualizá los recuentos, revisá actividades y seleccioná responsables desde los miembros de Discord.</p>
+        <p>Consultá los precios, actualizá los recuentos, gestioná actividades exclusivas para grupos y enviá reportes a Discord.</p>
       </section>
 
       <nav class="tabs" role="tablist" aria-label="Secciones del panel">
@@ -838,42 +899,58 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
           </div>
         </section>
 
-        <section class="panel activities-panel" id="activities-panel" role="tabpanel" aria-labelledby="tab-activities" hidden>
+        <section class="panel" id="activities-panel" role="tabpanel" aria-labelledby="tab-activities" hidden>
           <div class="panel-head">
             <div class="section-title">
               <div class="section-icon">⚡</div>
-              <div><h2>Actividades</h2><p>Misiones Hub · Integrado con la estética de Blood Moon</p></div>
+              <div><h2>Actividades</h2><p>Operaciones exclusivas de grupos · Sin pandillas ni MC</p></div>
             </div>
-            <span class="edit-tag">★ Misiones Hub</span>
+            <span class="edit-tag" id="activities-count">0 actividades</span>
           </div>
           <div class="panel-body">
-            <div class="activities-bar">
-              <div class="activities-url">
-                <span>Hub:</span>
-                <code id="activities-url-label">https://peron4thewin.github.io/misiones-hub/</code>
-              </div>
-              <div class="activities-actions">
-                <button class="btn secondary" id="toggle-activities-size" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">⤢ Modo ancho</button>
-                <button class="btn secondary" id="reload-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Recargar</button>
-                <a class="btn primary" id="open-activities-external" href="https://peron4thewin.github.io/misiones-hub/" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:7px 14px;font-size:11px">
-                  Abrir en pestaña nueva ↗
-                </a>
-              </div>
+            <div class="group-scope-note">
+              <span><strong>Alcance exclusivo de grupos:</strong> este módulo filtra y registra únicamente actividades de grupos (sin contenido de pandillas ni clubes de motociclistas / MC). Hacé clic en el estado de una tarjeta para alternarlo.</span>
             </div>
-            <div class="activities-frame-shell">
-              <div class="activities-frame-wrap" id="activities-frame-wrap">
-                <iframe
-                  class="activities-frame"
-                  id="activities-frame"
-                  src="about:blank"
-                  data-src="https://peron4thewin.github.io/misiones-hub/"
-                  title="Actividades — Misiones Hub"
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                ></iframe>
+
+            <div class="activities-toolbar">
+              <div class="activities-filters">
+                <input class="search-input" id="activity-search" type="search" placeholder="Buscar actividad de grupo…" aria-label="Buscar actividad de grupo">
+                <select id="activity-filter" aria-label="Filtrar actividades de grupo">
+                  <option value="all">Todas las actividades de grupo</option>
+                  <option value="activa">Solo activas</option>
+                  <option value="rotacion">En rotación</option>
+                  <option value="pausada">Pausadas</option>
+                </select>
               </div>
+              <button class="btn secondary" id="reset-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Restaurar base</button>
             </div>
-            <p class="activities-hint">Usá <strong>Modo ancho</strong> para ocultar la barra lateral de miembros y darle todo el ancho de la pantalla al panel de actividades.</p>
+
+            <form class="add-activity-box" id="add-activity-form">
+              <div class="add-activity-title">+ Agregar actividad de grupo</div>
+              <div class="add-activity-grid">
+                <input type="text" id="new-activity-name" placeholder="Nombre de la actividad" required>
+                <input type="text" id="new-activity-desc" placeholder="Detalle o requisito de grupo" required>
+                <input type="text" id="new-activity-reward" placeholder="Recompensa / pago (ej. 35K)">
+                <select id="new-activity-status" aria-label="Estado inicial">
+                  <option value="activa">Activa</option>
+                  <option value="rotacion">En rotación</option>
+                  <option value="pausada">Pausada</option>
+                </select>
+                <button class="btn primary" type="submit" style="min-height:38px;padding:8px 14px;font-size:11px">Añadir</button>
+              </div>
+            </form>
+
+            <div class="activities-grid" id="activities-list"></div>
+
+            <div class="actions">
+              <button class="btn primary" id="copy-activities" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                Copiar actividades de grupo
+              </button>
+              <button class="btn webhook" id="send-activities" type="button">Enviar a Discord</button>
+            </div>
+            <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-activities">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+            <div class="status" id="status-activities" role="status" aria-live="polite"></div>
           </div>
         </section>
       </main>
@@ -912,9 +989,8 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 <script>
 'use strict';
 const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
-const STORAGE_KEY = 'gtahub_blood_moon_panel_v3';
+const STORAGE_KEY = 'gtahub_blood_moon_panel_v4_groups';
 const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
-const ACTIVITIES_URL = 'https://peron4thewin.github.io/misiones-hub/';
 const DISCORD_REFRESH_MS = 30000;
 let discordMembers = [];
 let currentUser = null;
@@ -922,7 +998,6 @@ let authToken = sessionStorage.getItem('bloodmoon_discord_token') || '';
 let discordApiReady = false;
 let discordLastUpdated = null;
 let discordFetchInProgress = false;
-let activitiesLargeMode = false;
 
 const priceDefaults = [
   {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
@@ -963,12 +1038,31 @@ const planDefaults = {
   ]
 };
 
+// Actividades exclusivas para grupos (nunca pandillas ni MC)
+const groupActivityDefaults = [
+  {id:'g1',name:'Cultivo y cosecha en grupo',desc:'Producción coordinada de insumos y lotes en zona de grupo.',reward:'Insumos + Venta',status:'activa'},
+  {id:'g2',name:'Logística y reparto mayorista',desc:'Traslado de cargas y entregas pactadas con compradores.',reward:'Pago por lote',status:'activa'},
+  {id:'g3',name:'Abastecimiento de planos y almacén',desc:'Recolección de planos para La Mesa y Cypress.',reward:'Stock de grupo',status:'activa'},
+  {id:'g4',name:'Golpe / atraco coordinado de grupo',desc:'Operación táctica con roles definidos y vía de escape.',reward:'Botín grupal',status:'rotacion'},
+  {id:'g5',name:'Contrabando nocturno en coordinación',desc:'Movimiento discreto durante ventana nocturna del HUB.',reward:'Margen extra',status:'rotacion'},
+  {id:'g6',name:'Apoyo mecánico y cobertura en ruta',desc:'Asistencia técnica y escolta entre integrantes del grupo.',reward:'Cobertura / Bonus',status:'pausada'}
+];
+
+const EXCLUDED_KEYWORDS = /\b(pandilla|pandillas|gang|gangs|mc|motoclub|moto\s*club|club\s*de\s*motociclistas)\b/i;
+
+function isGroupOnlyActivity(item){
+  if(!item || typeof item.name !== 'string') return false;
+  const text = `${item.name} ${item.desc || ''}`;
+  return !EXCLUDED_KEYWORDS.test(text);
+}
+
 let state = {
   prices: priceDefaults.map(x => ({...x})),
   plans: {
     mesa: planDefaults.mesa.map(x => ({...x})),
     cypress: planDefaults.cypress.map(x => ({...x}))
   },
+  activities: groupActivityDefaults.map(x => ({...x})),
   modified: INITIAL_MODIFIED
 };
 
@@ -978,15 +1072,20 @@ function isConnectedMember(member) {
 
 function loadState(){
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);
+    const raw=localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gtahub_blood_moon_panel_v3');
     if(!raw)return;
     const saved=JSON.parse(raw);
     if(saved && Array.isArray(saved.prices) && saved.plans && Array.isArray(saved.plans.mesa) && Array.isArray(saved.plans.cypress)){
-      const prices=saved.prices.map(item=>item && item.name==='Cargas'
-        ? {...item,name:'Cargadores',emoji:'🔫'}
-        : item);
-      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED};
-      if(prices.some((item,index)=>item.name!==saved.prices[index]?.name || item.emoji!==saved.prices[index]?.emoji) || saved.prices.some((item,index)=>item.minorista!==priceDefaults[index]?.minorista || item.mayorista!==priceDefaults[index]?.mayorista)) persist();
+      const cleanActivities = Array.isArray(saved.activities)
+        ? saved.activities.filter(isGroupOnlyActivity)
+        : groupActivityDefaults.map(x => ({...x}));
+      state={
+        prices:priceDefaults.map(x=>({...x})),
+        plans:saved.plans,
+        activities: cleanActivities.length ? cleanActivities : groupActivityDefaults.map(x => ({...x})),
+        modified:saved.modified||INITIAL_MODIFIED
+      };
+      persist();
     }
   }catch(err){console.warn('No se pudo recuperar el panel guardado:',err);}
 }
@@ -1016,6 +1115,7 @@ function renderModified(){
   const value=formatHubDate(state.modified);
   document.getElementById('modified-prices').textContent=value;
   document.getElementById('modified-plans').textContent=value;
+  document.getElementById('modified-activities').textContent=value;
 }
 function makeInput(value,attrs,classes){
   const input=document.createElement('input');
@@ -1067,6 +1167,125 @@ function clearCurrentPlans(){
   updateModified();
   flashStatus('status-plans','✓ Lista de planos vaciada.');
 }
+
+/* ===== Render y lógica de Actividades de Grupo ===== */
+const STATUS_CYCLE = ['activa', 'rotacion', 'pausada'];
+const STATUS_LABELS = {
+  activa: '● Activa',
+  rotacion: '◐ En rotación',
+  pausada: '○ Pausada'
+};
+
+function filteredGroupActivities(){
+  const q = (document.getElementById('activity-search')?.value || '').trim().toLowerCase();
+  const filter = document.getElementById('activity-filter')?.value || 'all';
+  return state.activities.filter(act => {
+    if (!isGroupOnlyActivity(act)) return false;
+    if (filter !== 'all' && act.status !== filter) return false;
+    if (q) {
+      const hay = `${act.name} ${act.desc} ${act.reward || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderActivities(){
+  const list = document.getElementById('activities-list');
+  if (!list) return;
+  list.textContent = '';
+  const items = filteredGroupActivities();
+  const totalGroup = state.activities.filter(isGroupOnlyActivity).length;
+  document.getElementById('activities-count').textContent = `${totalGroup} de grupo`;
+
+  if (!items.length){
+    const empty = document.createElement('div');
+    empty.className = 'members-empty';
+    empty.style.gridColumn = '1 / -1';
+    empty.innerHTML = '<strong>Sin actividades que coincidan</strong>Probá otro filtro o agregá una nueva actividad de grupo.';
+    list.append(empty);
+    return;
+  }
+
+  items.forEach(act => {
+    const card = document.createElement('article');
+    card.className = 'activity-card';
+
+    const top = document.createElement('div');
+    top.className = 'activity-top';
+
+    const titleWrap = document.createElement('div');
+    const h3 = document.createElement('h3');
+    h3.className = 'activity-name';
+    h3.textContent = act.name;
+    const p = document.createElement('p');
+    p.className = 'activity-desc';
+    p.textContent = act.desc;
+    titleWrap.append(h3, p);
+
+    const badge = document.createElement('span');
+    badge.className = 'activity-category';
+    badge.textContent = 'GRUPO';
+
+    top.append(titleWrap, badge);
+
+    const meta = document.createElement('div');
+    meta.className = 'activity-meta';
+
+    const statusBtn = document.createElement('button');
+    statusBtn.type = 'button';
+    const st = STATUS_LABELS[act.status] ? act.status : 'activa';
+    statusBtn.className = `activity-status ${st}`;
+    statusBtn.textContent = STATUS_LABELS[st];
+    statusBtn.title = 'Clic para cambiar estado';
+    statusBtn.addEventListener('click', () => {
+      const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(st) + 1) % STATUS_CYCLE.length];
+      act.status = next;
+      renderActivities();
+      updateModified();
+    });
+
+    const rightMeta = document.createElement('div');
+    rightMeta.style.display = 'flex';
+    rightMeta.style.alignItems = 'center';
+    rightMeta.style.gap = '8px';
+
+    if (act.reward){
+      const reward = document.createElement('span');
+      reward.className = 'activity-reward';
+      reward.textContent = act.reward;
+      rightMeta.append(reward);
+    }
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'activity-delete';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Eliminar actividad';
+    delBtn.addEventListener('click', () => {
+      state.activities = state.activities.filter(x => x.id !== act.id);
+      renderActivities();
+      updateModified();
+      flashStatus('status-activities', '✓ Actividad eliminada.');
+    });
+    rightMeta.append(delBtn);
+
+    meta.append(statusBtn, rightMeta);
+    card.append(top, meta);
+    list.append(card);
+  });
+}
+
+function activitiesText(){
+  const items = filteredGroupActivities();
+  if (!items.length) return '';
+  const lines = items.map(a => {
+    const st = a.status === 'activa' ? '🟢 Activa' : a.status === 'rotacion' ? '🟡 En rotación' : '🔴 Pausada';
+    return `• **${a.name}** (${st}) — ${a.desc}${a.reward ? ` _[${a.reward}]_` : ''}`;
+  });
+  return `# ⚡ ACTIVIDADES DE GRUPO — BLOOD MOON\n\n${lines.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+}
+
 function priceText(){
   const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
   return `💰 **LISTA DE PRECIOS**\n\n🛒 **Minorista** · 📦 **Mayorista**\n\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
@@ -1280,22 +1499,6 @@ async function sendToDiscord(text,statusId,okMessage,button){
   finally{button.disabled=false;}
 }
 
-function ensureActivitiesLoaded(forceReload){
-  const frame=document.getElementById('activities-frame');
-  if(!frame)return;
-  if(forceReload || frame.getAttribute('src')==='about:blank'){
-    frame.setAttribute('src',ACTIVITIES_URL);
-  }
-}
-
-function toggleActivitiesLargeMode(){
-  activitiesLargeMode=!activitiesLargeMode;
-  document.getElementById('workspace').classList.toggle('activities-expanded',activitiesLargeMode);
-  document.getElementById('activities-frame-wrap').classList.toggle('is-large',activitiesLargeMode);
-  const btn=document.getElementById('toggle-activities-size');
-  btn.textContent=activitiesLargeMode?'⤡ Tamaño normal':'⤢ Modo ancho';
-}
-
 function setTab(tab){
   const validTabs=['prices','plans','activities'];
   const activeTab=validTabs.includes(tab)?tab:'prices';
@@ -1303,39 +1506,72 @@ function setTab(tab){
   document.getElementById('plans-panel').hidden=activeTab!=='plans';
   document.getElementById('activities-panel').hidden=activeTab!=='activities';
 
-  if(activeTab!=='activities' && activitiesLargeMode){
-    activitiesLargeMode=false;
-    document.getElementById('workspace').classList.remove('activities-expanded');
-    document.getElementById('activities-frame-wrap').classList.remove('is-large');
-    document.getElementById('toggle-activities-size').textContent='⤢ Modo ancho';
-  }
-
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     const isCurrent=btn.dataset.tab===activeTab;
     btn.classList.toggle('active',isCurrent);
     btn.setAttribute('aria-selected',String(isCurrent));
   });
-
-  if(activeTab==='activities'){
-    ensureActivitiesLoaded(false);
-  }
 }
 
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
-document.getElementById('toggle-activities-size').addEventListener('click',toggleActivitiesLargeMode);
-document.getElementById('reload-activities').addEventListener('click',()=>ensureActivitiesLoaded(true));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
+document.getElementById('activity-search').addEventListener('input',renderActivities);
+document.getElementById('activity-filter').addEventListener('change',renderActivities);
+document.getElementById('reset-activities').addEventListener('click',()=>{
+  state.activities = groupActivityDefaults.map(x => ({...x}));
+  renderActivities();
+  updateModified();
+  flashStatus('status-activities', '✓ Actividades de grupo restauradas.');
+});
+document.getElementById('add-activity-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const nameEl = document.getElementById('new-activity-name');
+  const descEl = document.getElementById('new-activity-desc');
+  const rewardEl = document.getElementById('new-activity-reward');
+  const statusEl = document.getElementById('new-activity-status');
+
+  const name = nameEl.value.trim();
+  const desc = descEl.value.trim();
+  const reward = rewardEl.value.trim();
+
+  if (!name || !desc) return;
+  if (!isGroupOnlyActivity({ name, desc })) {
+    flashStatus('status-activities', 'Solo se permiten actividades de grupo (sin pandillas ni MC).', true);
+    return;
+  }
+
+  state.activities.unshift({
+    id: `grp_${Date.now()}`,
+    name,
+    desc,
+    reward,
+    status: statusEl.value || 'activa'
+  });
+  nameEl.value = '';
+  descEl.value = '';
+  rewardEl.value = '';
+  renderActivities();
+  updateModified();
+  flashStatus('status-activities', '✓ Actividad de grupo agregada.');
+});
+
 document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
 document.getElementById('discord-login').addEventListener('click',()=>{if(document.getElementById('discord-login').dataset.action==='logout')logoutDiscord();else startDiscordLogin();});
 document.getElementById('copy-prices').addEventListener('click',()=>copyText(priceText(),'status-prices','✓ Lista de precios copiada. Ya podés pegarla en Discord.'));
 document.getElementById('copy-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}const loc=document.getElementById('location-select').value;copyText(planText(loc),'status-plans','✓ Recuento del almacén copiado. Ya podés pegarlo en Discord.');});
 document.getElementById('copy-both-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}copyText(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes copiado.');});
+document.getElementById('copy-activities').addEventListener('click',()=>{
+  const text = activitiesText();
+  if(!text) return flashStatus('status-activities','No hay actividades para copiar.',true);
+  copyText(text,'status-activities','✓ Actividades de grupo copiadas.');
+});
 const onClick=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
 const currentLocation=()=>document.getElementById('location-select').value;
 onClick('send-prices',e=>sendToDiscord(priceText(),'status-prices','✓ Lista de precios enviada a Discord.',e.currentTarget));
 onClick('send-plans',e=>sendToDiscord(planText(currentLocation()),'status-plans','✓ Recuento del almacén enviado a Discord.',e.currentTarget));
 onClick('send-both-plans',e=>sendToDiscord(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes enviado a Discord.',e.currentTarget));
+onClick('send-activities',e=>sendToDiscord(activitiesText(),'status-activities','✓ Actividades de grupo enviadas a Discord.',e.currentTarget));
 onClick('copy-members',()=>{const text=membersText();if(text)copyText(text,'status-members','✓ Lista de miembros copiada.');else flashStatus('status-members','No hay miembros para copiar.',true);});
 onClick('send-members',e=>sendToDiscord(membersText(),'status-members','✓ Lista de miembros enviada a Discord.',e.currentTarget));
 document.getElementById('only-online').addEventListener('change',renderDiscordMembers);
@@ -1346,6 +1582,7 @@ loadCurrentUser();
 loadState();
 renderPrices();
 renderPlans();
+renderActivities();
 renderModified();
 refreshDiscordMembers();
 window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
