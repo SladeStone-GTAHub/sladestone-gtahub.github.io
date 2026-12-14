@@ -1,8 +1,8 @@
 {
   "name": "bloodmoon-discord-api",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "API de miembros, rangos y galería privada de imágenes de Blood Moon para el panel GTAHUB.",
+  "description": "API de miembros, galería Discord y pedidos compartidos de Blood Moon para GTAHUB.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,6 +14,7 @@
   "dependencies": {
     "cors": "^2.8.5",
     "discord.js": "^14.28.1",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.13.1"
   }
 }
