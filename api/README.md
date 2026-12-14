@@ -14,6 +14,7 @@ Variables:
 - `MEMBER_ROLE_ID=1558166193909538947`
 - `RANK_ROLE_MAP={"1575268237090881716":"LÍDER","1575268321421434880":"MANO DERECHA","1578209418112278618":"MIEMBRO","1578209332472979627":"JUNIOR"}`
 - `CORS_ORIGINS=https://sladestone-gtahub.github.io`
+- `DISCORD_WEBHOOK_URL`: URL del webhook del canal (Ajustes del canal → Integraciones → Webhooks). Es secreta: solo va en Railway, nunca en `index.html`.
 
 En Discord Developer Portal deben estar activos Server Members Intent y Presence Intent. El bot debe estar en el servidor.
 
@@ -22,5 +23,6 @@ En Discord Developer Portal deben estar activos Server Members Intent y Presence
 - `/health` estado del bot
 - `/api/members` lista de miembros
 - `/members` alias de la lista
+- `POST /api/webhook` envía una lista al webhook de Discord. Requiere sesión de Discord con rol Blood Moon, sin menciones y con espera de 8 s entre envíos.
 
 La API expone datos básicos de miembros y presencia públicamente. CORS no es autenticación; agregar OAuth2 antes de tratar los datos como privados.

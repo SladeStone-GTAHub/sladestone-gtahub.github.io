@@ -1,10 +1,8 @@
-
 'use strict';
 
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
-const path = require('path');
 const { Client, GatewayIntentBits, Events } = require('discord.js');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -14,20 +12,12 @@ const MEMBER_ROLE_ID = process.env.MEMBER_ROLE_ID || '1558166193909538947';
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const SESSION_SECRET = process.env.SESSION_SECRET;
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://sladestone-gtahub.github.io/').replace(/\/?$/, '/');
+const OAUTH_REDIRECT_URI = process.env.OAUTH_REDIRECT_URI || 'https://sladestone-gtahubgithubio-production.up.railway.app/auth/callback';
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'https://sladestone-gtahub.github.io').split(',').map(v => v.trim()).filter(Boolean);
 
-const FRONTEND_URL = (
-  process.env.FRONTEND_URL ||
-  'https://sladestone-gtahub.github.io/'
-).replace(/\/?$/, '/');
-
-const OAUTH_REDIRECT_URI =
-  process.env.OAUTH_REDIRECT_URI ||
-  'https://sladestone-gtahubgithubio-production.up.railway.app/auth/callback';
-
-const CORS_ORIGINS = (
-  process.env.CORS_ORIGINS ||
-  'https://sladestone-gtahub.github.io'
-).split(',').map(v => v.trim()).filter(Boolean);
+const WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL || '';
+const WEBHOOK_COOLDOWN_MS = 8000;
 
 const DEFAULT_RANK_ROLE_MAP = {
   '1575268237090881716': 'LÍDER',
@@ -37,9 +27,7 @@ const DEFAULT_RANK_ROLE_MAP = {
 };
 
 function parseRankRoleMap() {
-  if (!process.env.RANK_ROLE_MAP) {
-    return DEFAULT_RANK_ROLE_MAP;
-  }
+  if (!process.env.RANK_ROLE_MAP) return DEFAULT_RANK_ROLE_MAP;
 
   try {
     const value = JSON.parse(process.env.RANK_ROLE_MAP);
@@ -50,11 +38,7 @@ function parseRankRoleMap() {
 
     return value;
   } catch (error) {
-    console.error(
-      'RANK_ROLE_MAP inválido; usando valores por defecto:',
-      error.message
-    );
-
+    console.error('RANK_ROLE_MAP inválido; usando valores por defecto:', error.message);
     return DEFAULT_RANK_ROLE_MAP;
   }
 }
@@ -63,14 +47,12 @@ const RANK_ROLE_MAP = parseRankRoleMap();
 const rankPriority = Object.keys(RANK_ROLE_MAP);
 
 if (!TOKEN) {
-  console.error('Falta DISCORD_TOKEN en Railway.');
+  console.error('Falta DISCORD_TOKEN. Configuralo en Railway → Variables.');
   process.exit(1);
 }
 
 if (!CLIENT_ID || !CLIENT_SECRET || !SESSION_SECRET) {
-  console.error(
-    'Faltan DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET o SESSION_SECRET.'
-  );
+  console.error('Faltan DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET o SESSION_SECRET en Railway → Variables.');
   process.exit(1);
 }
 
@@ -79,17 +61,13 @@ app.disable('x-powered-by');
 
 app.use(cors({
   origin(origin, callback) {
-    if (
-      !origin ||
-      CORS_ORIGINS.includes('*') ||
-      CORS_ORIGINS.includes(origin)
-    ) {
+    if (!origin || CORS_ORIGINS.includes('*') || CORS_ORIGINS.includes(origin)) {
       return callback(null, true);
     }
 
     return callback(new Error('Origen no autorizado por CORS.'));
   },
-  methods: ['GET', 'OPTIONS'],
+  methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Accept', 'Content-Type', 'Authorization']
 }));
 
@@ -108,6 +86,7 @@ let syncError = null;
 let syncing = false;
 
 const oauthStates = new Map();
+const lastWebhookSend = new Map();
 
 function memberRank(member) {
   for (const roleId of rankPriority) {
@@ -140,9 +119,7 @@ function publicMember(member) {
     }),
     rank: rank.name,
     rankRoleId: rank.roleId,
-    status: ['online', 'idle', 'dnd', 'offline'].includes(
-      member.presence?.status
-    )
+    status: ['online', 'idle', 'dnd', 'offline'].includes(member.presence?.status)
       ? member.presence.status
       : 'offline'
   };
@@ -155,13 +132,9 @@ function getMembers() {
 
   for (const member of activeGuild.members.cache.values()) {
     const hasGeneralRole = member.roles.cache.has(MEMBER_ROLE_ID);
-    const hasRankRole = rankPriority.some(
-      id => member.roles.cache.has(id)
-    );
+    const hasRankRole = rankPriority.some(id => member.roles.cache.has(id));
 
-    if ((!hasGeneralRole && !hasRankRole) || member.user.bot) {
-      continue;
-    }
+    if ((!hasGeneralRole && !hasRankRole) || member.user.bot) continue;
 
     members.push(publicMember(member));
   }
@@ -179,8 +152,7 @@ function getMembers() {
 
   members.sort((a, b) =>
     statusOrder[a.status] - statusOrder[b.status] ||
-    (rankOrder.get(a.rank) ?? 999) -
-      (rankOrder.get(b.rank) ?? 999) ||
+    (rankOrder.get(a.rank) ?? 999) - (rankOrder.get(b.rank) ?? 999) ||
     a.displayName.localeCompare(b.displayName, 'es')
   );
 
@@ -198,9 +170,7 @@ async function syncMembers() {
     lastSyncAt = new Date().toISOString();
     syncError = null;
 
-    console.log(
-      `Sincronización completa: ${getMembers().length} miembros Blood Moon.`
-    );
+    console.log(`Sincronización completa: ${getMembers().length} miembros Blood Moon.`);
   } catch (error) {
     syncError = error.message;
     console.error('Error sincronizando miembros:', error);
@@ -257,11 +227,7 @@ function verifySession(token) {
       Buffer.from(payload, 'base64url').toString('utf8')
     );
 
-    if (
-      !data.sub ||
-      !data.exp ||
-      data.exp < Math.floor(Date.now() / 1000)
-    ) {
+    if (!data.sub || !data.exp || data.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
 
@@ -277,32 +243,11 @@ function redirectWithError(res, message) {
   );
 }
 
-/* =========================================
-   PÁGINA PRINCIPAL
-   ========================================= */
-
 app.get('/', (_req, res) => {
-  res.set('Cache-Control', 'no-store');
-
-  res.sendFile(
-    path.join(__dirname, 'index.html'),
-    error => {
-      if (error) {
-        console.error('No se pudo cargar index.html:', error);
-
-        if (!res.headersSent) {
-          res.status(500).send(
-            'No se encontró index.html dentro de la carpeta api.'
-          );
-        }
-      }
-    }
+  res.type('text').send(
+    'Blood Moon Discord API activa. Rutas: /health, /api/members, /members, /auth/discord, /auth/callback, /api/me, POST /api/webhook.'
   );
 });
-
-/* =========================================
-   ESTADO DE LA API
-   ========================================= */
 
 app.get('/health', (_req, res) => {
   res.set('Cache-Control', 'no-store').json({
@@ -311,13 +256,10 @@ app.get('/health', (_req, res) => {
     guildLoaded: Boolean(activeGuild),
     lastSyncAt,
     syncError,
+    webhookConfigured: Boolean(WEBHOOK_URL),
     memberCount: getMembers().length
   });
 });
-
-/* =========================================
-   MIEMBROS DE DISCORD
-   ========================================= */
 
 function membersHandler(_req, res) {
   res.set('Cache-Control', 'no-store');
@@ -345,10 +287,6 @@ function membersHandler(_req, res) {
 app.get('/api/members', membersHandler);
 app.get('/members', membersHandler);
 
-/* =========================================
-   INICIO DE SESIÓN CON DISCORD
-   ========================================= */
-
 app.get('/auth/discord', (_req, res) => {
   const state = crypto.randomBytes(24).toString('hex');
 
@@ -362,103 +300,71 @@ app.get('/auth/discord', (_req, res) => {
     state
   });
 
-  res.redirect(
-    `https://discord.com/oauth2/authorize?${params.toString()}`
-  );
+  res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
 });
-
-/* =========================================
-   RESPUESTA DE DISCORD
-   ========================================= */
 
 app.get('/auth/callback', async (req, res) => {
   const { code, state, error } = req.query;
 
   if (error) {
-    return redirectWithError(
-      res,
-      'Discord canceló el inicio de sesión.'
-    );
+    return redirectWithError(res, 'Discord canceló el inicio de sesión.');
   }
 
   const expiresAt = oauthStates.get(state);
   oauthStates.delete(state);
 
   if (!code || !state || !expiresAt || expiresAt < Date.now()) {
-    return redirectWithError(
-      res,
-      'La autorización venció. Volvé a intentarlo.'
-    );
+    return redirectWithError(res, 'La autorización venció. Volvé a intentarlo.');
   }
 
   try {
-    const tokenResponse = await fetch(
-      'https://discord.com/api/oauth2/token',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({
-          client_id: CLIENT_ID,
-          client_secret: CLIENT_SECRET,
-          grant_type: 'authorization_code',
-          code: String(code),
-          redirect_uri: OAUTH_REDIRECT_URI
-        })
-      }
-    );
+    const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        client_id: CLIENT_ID,
+        client_secret: CLIENT_SECRET,
+        grant_type: 'authorization_code',
+        code: String(code),
+        redirect_uri: OAUTH_REDIRECT_URI
+      })
+    });
 
     const tokenData = await tokenResponse.json();
 
     if (!tokenResponse.ok || !tokenData.access_token) {
-      throw new Error(
-        'Discord no pudo validar la autorización.'
-      );
+      throw new Error('Discord no pudo validar la autorización.');
     }
 
-    const userResponse = await fetch(
-      'https://discord.com/api/users/@me',
-      {
-        headers: {
-          Authorization: `Bearer ${tokenData.access_token}`
-        }
+    const userResponse = await fetch('https://discord.com/api/users/@me', {
+      headers: {
+        Authorization: `Bearer ${tokenData.access_token}`
       }
-    );
+    });
 
     const user = await userResponse.json();
 
     if (!userResponse.ok || !user.id) {
-      throw new Error(
-        'No se pudo obtener tu cuenta de Discord.'
-      );
+      throw new Error('No se pudo obtener tu cuenta de Discord.');
     }
 
     if (!activeGuild) {
-      throw new Error(
-        'El bot todavía no está conectado al servidor.'
-      );
+      throw new Error('El bot todavía no está conectado al servidor.');
     }
 
-    const member = await activeGuild.members
-      .fetch(user.id)
-      .catch(() => null);
+    const member = await activeGuild.members.fetch(user.id).catch(() => null);
 
     if (!member || member.user.bot) {
-      throw new Error(
-        'Tu cuenta no pertenece al servidor de Blood Moon.'
-      );
+      throw new Error('Tu cuenta no pertenece al servidor de Blood Moon.');
     }
 
     const hasGeneralRole = member.roles.cache.has(MEMBER_ROLE_ID);
-    const hasRankRole = rankPriority.some(
-      id => member.roles.cache.has(id)
-    );
+    const hasRankRole = rankPriority.some(id => member.roles.cache.has(id));
 
     if (!hasGeneralRole && !hasRankRole) {
-      throw new Error(
-        'Tu cuenta no tiene un rango o rol de Blood Moon.'
-      );
+      throw new Error('Tu cuenta no tiene un rango o rol de Blood Moon.');
     }
 
     const session = signSession(user.id);
@@ -467,10 +373,7 @@ app.get('/auth/callback', async (req, res) => {
       `${FRONTEND_URL}#discord_token=${encodeURIComponent(session)}`
     );
   } catch (err) {
-    console.error(
-      'Discord OAuth callback:',
-      err.message
-    );
+    console.error('Discord OAuth callback:', err.message);
 
     return redirectWithError(
       res,
@@ -478,10 +381,6 @@ app.get('/auth/callback', async (req, res) => {
     );
   }
 });
-
-/* =========================================
-   USUARIO CONECTADO
-   ========================================= */
 
 app.get('/api/me', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -515,9 +414,7 @@ app.get('/api/me', async (req, res) => {
     }
 
     const hasGeneralRole = member.roles.cache.has(MEMBER_ROLE_ID);
-    const hasRankRole = rankPriority.some(
-      id => member.roles.cache.has(id)
-    );
+    const hasRankRole = rankPriority.some(id => member.roles.cache.has(id));
 
     if (!hasGeneralRole && !hasRankRole) {
       return res.status(403).json({
@@ -529,10 +426,7 @@ app.get('/api/me', async (req, res) => {
       user: publicMember(member)
     });
   } catch (err) {
-    console.error(
-      'Error validando sesión:',
-      err.message
-    );
+    console.error('Error validando sesión:', err.message);
 
     return res.status(500).json({
       error: 'No se pudo validar tu sesión.'
@@ -540,15 +434,104 @@ app.get('/api/me', async (req, res) => {
   }
 });
 
-/* =========================================
-   MANEJO DE ERRORES
-   ========================================= */
+function chunkMessage(text, max = 1900) {
+  const chunks = [];
+  let current = '';
+
+  for (const line of text.split('\n')) {
+    if (current && current.length + line.length + 1 > max) {
+      chunks.push(current);
+      current = '';
+    }
+
+    current = current ? `${current}\n${line}` : line;
+
+    while (current.length > max) {
+      chunks.push(current.slice(0, max));
+      current = current.slice(max);
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  if (!WEBHOOK_URL) {
+    return res.status(503).json({ error: 'Falta configurar DISCORD_WEBHOOK_URL en Railway.' });
+  }
+
+  const session = verifySession(
+    String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
+  );
+
+  if (!session) {
+    return res.status(401).json({ error: 'Sesión vencida o inválida. Volvé a ingresar con Discord.' });
+  }
+
+  if (!activeGuild) {
+    return res.status(503).json({ error: 'El bot todavía no está conectado al servidor.' });
+  }
+
+  const member = await activeGuild.members.fetch(session.sub).catch(() => null);
+  const allowed = member && !member.user.bot &&
+    (member.roles.cache.has(MEMBER_ROLE_ID) || rankPriority.some(id => member.roles.cache.has(id)));
+
+  if (!allowed) {
+    return res.status(403).json({ error: 'Tu cuenta no tiene un rol de Blood Moon.' });
+  }
+
+  const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+
+  if (!content || content.length > 8000) {
+    return res.status(400).json({ error: 'El mensaje está vacío o es demasiado largo.' });
+  }
+
+  const wait = WEBHOOK_COOLDOWN_MS - (Date.now() - (lastWebhookSend.get(member.id) || 0));
+
+  if (wait > 0) {
+    return res.status(429).json({ error: `Esperá ${Math.ceil(wait / 1000)} s antes de enviar otra vez.` });
+  }
+
+  lastWebhookSend.set(member.id, Date.now());
+
+  const sender = publicMember(member);
+  const footer = `-# Enviado desde el panel por ${sender.displayName.replace(/([\\*_~`|])/g, '\\$1')} · ${sender.rank}`;
+  const parts = chunkMessage(`${content}\n${footer}`);
+
+  try {
+    for (const part of parts) {
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: part,
+          username: 'Blood Moon · Panel',
+          allowed_mentions: { parse: [] }
+        })
+      });
+
+      if (!response.ok) throw new Error(`Discord respondió ${response.status}`);
+    }
+
+    return res.json({ ok: true, messages: parts.length });
+  } catch (err) {
+    console.error('Webhook:', err.message);
+    return res.status(502).json({ error: 'Discord rechazó el envío. Revisá DISCORD_WEBHOOK_URL en Railway.' });
+  }
+});
 
 app.use((error, _req, res, _next) => {
   if (error?.message === 'Origen no autorizado por CORS.') {
     return res.status(403).json({
       error: error.message
     });
+  }
+
+  if (error?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'El mensaje es demasiado largo.' });
   }
 
   console.error('API error:', error);
@@ -558,22 +541,12 @@ app.use((error, _req, res, _next) => {
   });
 });
 
-/* =========================================
-   INICIAR SERVIDOR
-   ========================================= */
-
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`API Blood Moon escuchando en ${PORT}.`);
 });
 
-/* =========================================
-   CONEXIÓN DEL BOT
-   ========================================= */
-
 client.once(Events.ClientReady, async loggedInClient => {
-  console.log(
-    `Bot conectado como ${loggedInClient.user.tag}.`
-  );
+  console.log(`Bot conectado como ${loggedInClient.user.tag}.`);
 
   try {
     activeGuild = await client.guilds.fetch(GUILD_ID);
@@ -583,9 +556,7 @@ client.once(Events.ClientReady, async loggedInClient => {
 
     await syncMembers();
 
-    console.log(
-      `Servidor conectado: ${activeGuild.name}.`
-    );
+    console.log(`Servidor conectado: ${activeGuild.name}.`);
   } catch (error) {
     syncError = error.message;
 
@@ -597,21 +568,15 @@ client.once(Events.ClientReady, async loggedInClient => {
 });
 
 client.on(Events.GuildMemberAdd, member => {
-  if (member.guild.id === GUILD_ID) {
-    syncMembers();
-  }
+  if (member.guild.id === GUILD_ID) syncMembers();
 });
 
 client.on(Events.GuildMemberRemove, member => {
-  if (member.guild.id === GUILD_ID) {
-    syncMembers();
-  }
+  if (member.guild.id === GUILD_ID) syncMembers();
 });
 
 client.on(Events.GuildMemberUpdate, (_oldMember, newMember) => {
-  if (newMember.guild.id === GUILD_ID) {
-    syncMembers();
-  }
+  if (newMember.guild.id === GUILD_ID) syncMembers();
 });
 
 client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
@@ -623,5 +588,3 @@ client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
 client.on(Events.Error, error => {
   console.error('Discord client error:', error);
 });
-
-client.login(TOKEN);
