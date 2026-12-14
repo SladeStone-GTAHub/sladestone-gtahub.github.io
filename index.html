@@ -418,6 +418,27 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
 /* ===== Actividades Solo Grupos ===== */
+.activities-summary{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+.act-stat{
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:rgba(0,0,0,.22);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.act-stat-label{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.act-stat-val{font-size:18px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.act-stat-val.is-live{color:var(--green)}
+.act-stat-val.is-accent{color:var(--accent-soft)}
+
 .activities-toolbar{
   display:flex;
   align-items:center;
@@ -441,127 +462,201 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .search-input::placeholder{color:var(--muted)}
 .search-input:focus{border-color:var(--accent-bright);box-shadow:0 0 0 3px rgba(229,25,46,.14)}
 
-.group-scope-note{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:10px 14px;
-  margin-bottom:16px;
-  border:1px solid rgba(229,25,46,.24);
-  border-radius:12px;
-  background:rgba(229,25,46,.07);
-  color:#f0e3f2;
-  font-size:12px;
-}
-.group-scope-note strong{color:var(--accent-soft)}
-
-.add-activity-box{
-  margin-bottom:18px;
-  padding:16px;
+.tz-pill-group{
+  display:inline-flex;
+  padding:3px;
+  border-radius:11px;
   border:1px solid var(--line-strong);
-  border-radius:15px;
-  background:rgba(0,0,0,.24);
+  background:rgba(0,0,0,.32);
+  gap:3px;
 }
-.add-activity-title{
+.tz-pill{
+  border:0;
+  background:transparent;
+  color:var(--muted);
   font-size:11px;
-  font-weight:900;
-  letter-spacing:.14em;
+  font-weight:800;
+  letter-spacing:.05em;
   text-transform:uppercase;
-  color:var(--accent-soft);
-  margin-bottom:12px;
+  padding:7px 11px;
+  border-radius:8px;
+  transition:all .16s ease;
 }
-.add-activity-grid{
-  display:grid;
-  grid-template-columns:minmax(180px,1.4fr) repeat(3,minmax(130px,1fr)) auto;
-  gap:10px;
-  align-items:center;
-}
-.add-activity-grid input,.add-activity-grid select{
-  min-width:0;
-  width:100%;
-  border:1px solid var(--line-strong);
-  border-radius:10px;
-  background:#150a0f;
+.tz-pill.active{
+  background:linear-gradient(120deg,#b81120,#e5192e);
   color:#fff;
-  padding:9px 12px;
-  font-size:13px;
-  outline:none;
 }
-.add-activity-grid input:focus{border-color:var(--accent-bright)}
 
 .activities-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(275px,1fr));
-  gap:12px;
+  grid-template-columns:repeat(auto-fill,minmax(285px,1fr));
+  gap:14px;
 }
-.activity-card{
+.group-act-card{
   display:flex;
   flex-direction:column;
-  justify-content:space-between;
-  gap:12px;
-  padding:15px 16px;
   border:1px solid var(--line);
-  border-radius:15px;
+  border-radius:16px;
+  overflow:hidden;
   background:var(--surface);
-  transition:all .16s ease;
+  cursor:pointer;
+  transition:all .18s ease;
 }
-.activity-card:hover{background:var(--surface-hover);border-color:rgba(229,25,46,.38);transform:translateY(-1px)}
-.activity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.activity-name{margin:0;font-size:14.5px;font-weight:850;color:#fff}
-.activity-category{
-  display:inline-flex;
-  align-items:center;
-  padding:4px 9px;
+.group-act-card:hover{
+  background:var(--surface-hover);
+  border-color:rgba(229,25,46,.45);
+  transform:translateY(-2px);
+}
+.group-act-card.is-now{
+  border-color:rgba(124,245,155,.55);
+  box-shadow:0 0 24px rgba(124,245,155,.1);
+}
+.group-act-banner{
+  position:relative;
+  height:112px;
+  background:#12070b;
+  overflow:hidden;
+}
+.group-act-banner img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.group-act-banner:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(11,5,8,.18) 0%,rgba(17,7,12,.92) 100%);
+}
+.act-badge{
+  position:absolute;
+  top:10px;
+  right:10px;
+  z-index:2;
+  padding:4px 10px;
   border-radius:999px;
   font-size:10px;
   font-weight:900;
-  letter-spacing:.08em;
+  letter-spacing:.07em;
   text-transform:uppercase;
-  border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.05);
-  color:var(--silver);
-  white-space:nowrap;
+  backdrop-filter:blur(8px);
 }
-.activity-desc{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
-.activity-meta{
+.act-badge.now{
+  background:rgba(36,155,78,.9);
+  color:#fff;
+  box-shadow:0 0 14px rgba(124,245,155,.35);
+}
+.act-badge.today{
+  background:rgba(229,25,46,.88);
+  color:#fff;
+}
+.act-badge.later{
+  background:rgba(15,7,11,.85);
+  color:var(--muted);
+  border:1px solid var(--line-strong);
+}
+.act-pts-chip{
+  position:absolute;
+  bottom:10px;
+  left:12px;
+  z-index:2;
+  padding:3px 9px;
+  border-radius:7px;
+  font-size:10.5px;
+  font-weight:800;
+  background:rgba(229,25,46,.25);
+  border:1px solid rgba(255,154,162,.35);
+  color:#ffd6da;
+}
+.group-act-body{
+  padding:14px 15px 16px;
   display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap;
+  flex-direction:column;
+  gap:10px;
+  flex:1;
+}
+.group-act-title{margin:0;font-size:14.5px;font-weight:850;color:#fff;line-height:1.3}
+.group-act-req{
+  padding:8px 10px;
+  border-radius:9px;
+  border:1px dashed rgba(255,154,162,.26);
+  background:rgba(0,0,0,.22);
+  color:#ffd0d5;
+  font-size:11.5px;
+  line-height:1.4;
+}
+.group-act-meta{
+  margin-top:auto;
   padding-top:10px;
   border-top:1px solid rgba(255,255,255,.065);
+  display:flex;
+  flex-direction:column;
+  gap:5px;
   font-size:11.5px;
 }
-.activity-status{
-  display:inline-flex;
+.group-act-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.group-act-lbl{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;flex:none}
+.group-act-val{color:#efe5f2;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+.group-act-val.live-slot{color:var(--green);font-weight:900}
+
+/* ===== Modal de Detalles ===== */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:rgba(4,2,3,.78);
+  backdrop-filter:blur(6px);
+  display:flex;
   align-items:center;
-  gap:6px;
+  justify-content:center;
+  padding:20px;
+}
+.modal-card{
+  position:relative;
+  width:min(580px,100%);
+  max-height:86vh;
+  overflow:auto;
+  border:1px solid var(--line-strong);
+  border-radius:20px;
+  background:linear-gradient(155deg,rgba(25,11,18,.96),rgba(10,5,8,.98));
+  padding:22px;
+  box-shadow:0 28px 70px rgba(0,0,0,.75);
+}
+.modal-close{
+  position:absolute;
+  top:14px;
+  right:14px;
+  z-index:3;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  border:1px solid var(--line-strong);
+  background:rgba(12,6,9,.88);
+  color:#fff;
+  font-size:14px;
   font-weight:800;
-  cursor:pointer;
-  border:1px solid transparent;
-  background:transparent;
-  padding:4px 8px;
-  border-radius:8px;
-  transition:background .15s;
 }
-.activity-status:hover{background:rgba(255,255,255,.06)}
-.activity-status.activa{color:var(--green)}
-.activity-status.rotacion{color:var(--amber)}
-.activity-status.pausada{color:#ff9aa2}
-.activity-reward{color:#e7dce9;font-weight:800;font-variant-numeric:tabular-nums}
-.activity-delete{
-  border:1px solid rgba(255,255,255,.1);
-  background:transparent;
-  color:var(--muted);
-  border-radius:8px;
-  padding:4px 8px;
-  font-size:11px;
-  font-weight:750;
+.modal-banner{
+  height:165px;
+  border-radius:13px;
+  overflow:hidden;
+  margin-bottom:14px;
+  border:1px solid var(--line);
 }
-.activity-delete:hover{color:#ff9aa2;border-color:rgba(255,107,122,.4);background:rgba(229,25,46,.12)}
+.modal-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-title{margin:0 0 8px;font-size:19px;font-weight:900;color:#fff}
+.modal-desc{margin:0 0 14px;color:#d8cedb;font-size:13px;line-height:1.5}
+.loot-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.loot-chip{
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#f2e8f5;
+  font-size:11.5px;
+  font-weight:650;
+}
 
 /* ===== Botones y Pie de Panel ===== */
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
@@ -743,7 +838,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 /* ===== Responsive ===== */
 @media(max-width:1080px){
   .workspace{grid-template-columns:minmax(0,1fr) 325px;gap:20px}
-  .add-activity-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:920px){
   .workspace{grid-template-columns:1fr}
@@ -766,8 +860,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .panel-body{padding:18px 18px 22px}
   .edit-tag{display:none}
   thead th,tbody td{padding-left:12px;padding-right:12px}
-  .plan-list,.activities-grid{grid-template-columns:1fr}
-  .add-activity-grid{grid-template-columns:1fr}
+  .plan-list,.activities-grid,.activities-summary{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
   .footer{flex-direction:column}
 }
@@ -812,7 +905,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
       <section class="hero">
         <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
         <h1>Panel de <span>precios</span><br>y recuentos</h1>
-        <p>Consultá los precios, actualizá los recuentos, gestioná actividades exclusivas para grupos y enviá reportes a Discord.</p>
+        <p>Consultá los precios, actualizá los recuentos, revisá actividades de grupos y enviá reportes a Discord.</p>
       </section>
 
       <nav class="tabs" role="tablist" aria-label="Secciones del panel">
@@ -903,53 +996,53 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
           <div class="panel-head">
             <div class="section-title">
               <div class="section-icon">⚡</div>
-              <div><h2>Actividades</h2><p>Operaciones exclusivas de grupos · Sin pandillas ni MC</p></div>
+              <div><h2>Actividades</h2><p>Solo actividades de grupo · Sin pandillas ni MC</p></div>
             </div>
-            <span class="edit-tag" id="activities-count">0 actividades</span>
+            <span class="edit-tag" id="act-tz-badge">GMT+0</span>
           </div>
           <div class="panel-body">
-            <div class="group-scope-note">
-              <span><strong>Alcance exclusivo de grupos:</strong> este módulo filtra y registra únicamente actividades de grupos (sin contenido de pandillas ni clubes de motociclistas / MC). Hacé clic en el estado de una tarjeta para alternarlo.</span>
+            <div class="activities-summary">
+              <div class="act-stat"><span class="act-stat-label">Activas ahora</span><span class="act-stat-val is-live" id="act-stat-now">0</span></div>
+              <div class="act-stat"><span class="act-stat-label">Abren hoy</span><span class="act-stat-val is-accent" id="act-stat-today">0</span></div>
+              <div class="act-stat"><span class="act-stat-label">Total grupo</span><span class="act-stat-val" id="act-stat-total">0</span></div>
             </div>
 
             <div class="activities-toolbar">
               <div class="activities-filters">
-                <input class="search-input" id="activity-search" type="search" placeholder="Buscar actividad de grupo…" aria-label="Buscar actividad de grupo">
-                <select id="activity-filter" aria-label="Filtrar actividades de grupo">
-                  <option value="all">Todas las actividades de grupo</option>
-                  <option value="activa">Solo activas</option>
-                  <option value="rotacion">En rotación</option>
-                  <option value="pausada">Pausadas</option>
+                <input class="search-input" id="act-search" type="search" placeholder="Buscar actividad, requisito o botín…" aria-label="Buscar actividad">
+                <select id="act-status-filter" aria-label="Filtrar por disponibilidad">
+                  <option value="all">Todas las de grupo</option>
+                  <option value="now">Activas ahora</option>
+                  <option value="today">Abren hoy</option>
+                </select>
+                <select id="act-day-filter" aria-label="Filtrar por día">
+                  <option value="all">Todos los días</option>
+                  <option value="today">Hoy</option>
+                  <option value="lun">Lunes</option>
+                  <option value="mar">Martes</option>
+                  <option value="mie">Miércoles</option>
+                  <option value="jue">Jueves</option>
+                  <option value="vie">Viernes</option>
+                  <option value="sab">Sábado</option>
+                  <option value="dom">Domingo</option>
                 </select>
               </div>
-              <button class="btn secondary" id="reset-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Restaurar base</button>
+
+              <div class="tz-pill-group" role="group" aria-label="Zona horaria de actividades">
+                <button class="tz-pill active" id="act-tz-local" type="button">Local</button>
+                <button class="tz-pill" id="act-tz-utc" type="button">HUB (UTC)</button>
+              </div>
             </div>
 
-            <form class="add-activity-box" id="add-activity-form">
-              <div class="add-activity-title">+ Agregar actividad de grupo</div>
-              <div class="add-activity-grid">
-                <input type="text" id="new-activity-name" placeholder="Nombre de la actividad" required>
-                <input type="text" id="new-activity-desc" placeholder="Detalle o requisito de grupo" required>
-                <input type="text" id="new-activity-reward" placeholder="Recompensa / pago (ej. 35K)">
-                <select id="new-activity-status" aria-label="Estado inicial">
-                  <option value="activa">Activa</option>
-                  <option value="rotacion">En rotación</option>
-                  <option value="pausada">Pausada</option>
-                </select>
-                <button class="btn primary" type="submit" style="min-height:38px;padding:8px 14px;font-size:11px">Añadir</button>
-              </div>
-            </form>
-
-            <div class="activities-grid" id="activities-list"></div>
+            <div class="activities-grid" id="group-activities-grid"></div>
 
             <div class="actions">
-              <button class="btn primary" id="copy-activities" type="button">
+              <button class="btn primary" id="copy-group-activities" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
                 Copiar actividades de grupo
               </button>
-              <button class="btn webhook" id="send-activities" type="button">Enviar a Discord</button>
+              <button class="btn webhook" id="send-group-activities" type="button">Enviar a Discord</button>
             </div>
-            <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-activities">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
             <div class="status" id="status-activities" role="status" aria-live="polite"></div>
           </div>
         </section>
@@ -986,10 +1079,14 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
 </div>
 
+<div class="modal-backdrop" id="activity-modal" hidden>
+  <div class="modal-card" id="activity-modal-card" role="dialog" aria-modal="true"></div>
+</div>
+
 <script>
 'use strict';
 const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
-const STORAGE_KEY = 'gtahub_blood_moon_panel_v4_groups';
+const STORAGE_KEY = 'gtahub_blood_moon_panel_v3';
 const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
 const DISCORD_REFRESH_MS = 30000;
 let discordMembers = [];
@@ -998,6 +1095,7 @@ let authToken = sessionStorage.getItem('bloodmoon_discord_token') || '';
 let discordApiReady = false;
 let discordLastUpdated = null;
 let discordFetchInProgress = false;
+let actTimeMode = 'local';
 
 const priceDefaults = [
   {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
@@ -1038,22 +1136,330 @@ const planDefaults = {
   ]
 };
 
-// Actividades exclusivas para grupos (nunca pandillas ni MC)
-const groupActivityDefaults = [
-  {id:'g1',name:'Cultivo y cosecha en grupo',desc:'Producción coordinada de insumos y lotes en zona de grupo.',reward:'Insumos + Venta',status:'activa'},
-  {id:'g2',name:'Logística y reparto mayorista',desc:'Traslado de cargas y entregas pactadas con compradores.',reward:'Pago por lote',status:'activa'},
-  {id:'g3',name:'Abastecimiento de planos y almacén',desc:'Recolección de planos para La Mesa y Cypress.',reward:'Stock de grupo',status:'activa'},
-  {id:'g4',name:'Golpe / atraco coordinado de grupo',desc:'Operación táctica con roles definidos y vía de escape.',reward:'Botín grupal',status:'rotacion'},
-  {id:'g5',name:'Contrabando nocturno en coordinación',desc:'Movimiento discreto durante ventana nocturna del HUB.',reward:'Margen extra',status:'rotacion'},
-  {id:'g6',name:'Apoyo mecánico y cobertura en ruta',desc:'Asistencia técnica y escolta entre integrantes del grupo.',reward:'Cobertura / Bonus',status:'pausada'}
-];
+// Datos esenciales extraídos de actividades.csv y index_2.html — EXCLUSIVAMENTE de tipo "grupo"
+const GROUP_CSV_ROWS = ["Roba un vehiculo;15-17,17-19,19-21;mar,mie;grupo", "Mision de trafico ilegal;9-12,17-20,22-23;lun,jue,sab;grupo", "Robo a negocio;0-11,12-23;lun,mie,vie,dom;grupo", "Lancha encallada;2-4,16-18,18-20,20-22;lun,mar,vie,dom;grupo", "Elaboracion de metanfetamina (dia 1);7-23;lun;grupo", "Elaboracion de metanfetamina (dia 2);7-23;mie;grupo", "Elaboracion de metanfetamina (dia 3);7-23;vie;grupo", "Dia de la recompensa;7-23;dom;grupo", "Reparto aereo;9-12,17-20,22-23;mar,vie;grupo", "Busqueda de contenedores;2-4,18-20,20-22,22-23;mar,mie,vie,sab;grupo"];
+const GROUP_META_DB = {"roba un vehiculo|grupo": {"img": "https://cdn.gtahub.gg/mission-robv.jpg", "pts": 6, "req": "Ninguno", "desc": "Deberás ir en búsqueda de un vehículo para robarlo y luego entregarlo a un contacto de venta rápida.", "loot": ["$2,000", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador"]}, "mision de trafico ilegal|grupo": {"img": "https://cdn.gtahub.gg/mission-meta.png", "pts": 2, "req": "Ninguno", "desc": "Deberás ir en búsqueda de la carga, encontrarla lo más rápido para tomarla, llevarla a salvo hasta su punto de entrega y luego reclamar la recompensa que lleve dentro.", "loot": ["Balas de Pistola", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Fósforo", "Gas butano", "Kit de pintura", "Linterna táctica", "Mira compacta", "Peróxido de hidrógeno", "Pistola de combate", "Pseudoefedrina", "Silenciador", "Yodo"]}, "robo a negocio|grupo": {"img": "https://cdn.gtahub.gg/missions/robbusiness.png", "pts": 7, "req": "Tablet + Martillo + Plano arquitectónico", "desc": "Dirígete a un negocio al cual puedes ingresar para robar, lo que encuentres de valor en su interior puedes venderlo y obtener ganancias.", "loot": ["Caja con ropa", "Caja de Redwood", "Caja de Sinsimito", "Caja de auriculares", "Caja de champagne", "Caja de laptop", "Caja de televisión", "Caja de teléfono", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Maletín con joyería", "Mira compacta", "Mostrador de anillos", "Mostrador de brazaletes", "Pendrive", "Silenciador"]}, "lancha encallada|grupo": {"img": "https://cdn.gtahub.gg/missions/searchboat.png", "pts": 5, "req": "Ninguno", "desc": "Deberás ir en búsqueda de unos botes, estos han encallado, pero puedes tener suerte y encontrar una gran recompensa en uno de estos.", "loot": ["Acetona", "Balas de Pistola", "Bismuto", "Bolsa de Éxtasis", "Cargador ampliado", "Cargador de tambor", "Disolvente industrial", "Empuñadura", "Jeringa de Heroína", "Kit de pintura", "Linterna táctica", "Mira compacta", "Pistola vintage", "Silenciador"]}, "elaboracion de metanfetamina (dia 1)|grupo": {"img": "https://cdn.gtahub.gg/missions/methcarestage1.png", "pts": 31, "req": "Guardar bien la fotografía obtenida (Sin esta NO podrás reclamar tu recompensa)", "desc": "En el primer día, tendrás que documentar tu llegada al establecimiento y tomar los químicos que dejaremos dentro de un gran tambo para prepararlos para la siguiente etapa.", "loot": ["Foto meta Día #1", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador"]}, "elaboracion de metanfetamina (dia 2)|grupo": {"img": "https://cdn.gtahub.gg/missions/methcarestage2.png", "pts": 32, "req": "Guardar bien la fotografía obtenida (Sin esta NO podrás reclamar tu recompensa)", "desc": "En el segundo día, tendrás que documentar tu llegada al establecimiento y dejar la mezcla de químicos en bandejas que se guardarán dentro de los refrigeradores.", "loot": ["Foto meta Día #2", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador"]}, "elaboracion de metanfetamina (dia 3)|grupo": {"img": "https://cdn.gtahub.gg/missions/methcarestage3.png", "pts": 31, "req": "Un martillo (Guardar bien la fotografía obtenida)", "desc": "En el tercer día, tendrás que documentar tu llegada al establecimiento y tomar las bandejas de los refrigeradores para moler el producto y dejarlo listo para su distribución.", "loot": ["Foto meta Día #3", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador"]}, "dia de la recompensa|grupo": {"img": "https://cdn.gtahub.gg/missions/methcarereward.png", "pts": 100, "req": "Llevar las tres fotografías de los días anteriores (Día 1, 2 y 3)", "desc": "En este último día, presentarás las fotos que tomaste de tu progreso en las tres etapas anteriores para recibir tu gran recompensa.", "loot": ["$16,000", "Bolsa de Meta rebajada", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador"]}, "reparto aereo|grupo": {"img": "https://cdn.gtahub.gg/missions/searchdropbox.png", "pts": 7, "req": "Un taladro", "desc": "Deberás ir en búsqueda de unos importantes productos que han sido lanzados directos de unos aviones hacia la tierra, sé rápido y encuentra el paquete correcto.", "loot": ["Acetona", "Balas de Pistola", "Bismuto", "Cargador ampliado", "Cargador de tambor", "Empuñadura", "Kit de pintura", "Linterna táctica", "Mira compacta", "Pistola vintage", "Silenciador", "Tolueno"]}, "busqueda de contenedores|grupo": {"img": "https://cdn.gtahub.gg/missions/searchcontainer.png", "pts": 10, "req": "Un taladro", "desc": "Deberás ir en búsqueda de mercancía camuflada entre contenedores para no levantar sospechas, hazte con su contenido lo antes posible.", "loot": ["Balas de Pistola", "Bolsa de Extasis", "Cargador ampliado", "Cargador de tambor", "Disolvente industrial", "Empuñadura", "Jeringa de Heroina", "Kit de pintura", "Linterna táctica", "Mira compacta", "Silenciador", "Tolueno"]}};
 
-const EXCLUDED_KEYWORDS = /\b(pandilla|pandillas|gang|gangs|mc|motoclub|moto\s*club|club\s*de\s*motociclistas)\b/i;
+const DAY_NAMES = { lun:'Lunes', mar:'Martes', mie:'Miércoles', jue:'Jueves', vie:'Viernes', sab:'Sábado', dom:'Domingo' };
+const DAY_KEYS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
 
-function isGroupOnlyActivity(item){
-  if(!item || typeof item.name !== 'string') return false;
-  const text = `${item.name} ${item.desc || ''}`;
-  return !EXCLUDED_KEYWORDS.test(text);
+function normalizeText(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+function formatMissionTitle(raw){
+  return String(raw||'').trim().replace(/^mision/i,'Misión').replace(/trafico/i,'tráfico').replace(/aereo/i,'aéreo');
+}
+function getGroupMeta(name){
+  const key = `${normalizeText(name)}|grupo`;
+  return GROUP_META_DB[key] || {
+    img:'https://cdn.gtahub.gg/ui/maletin.png',
+    pts:5,
+    req:'Ninguno',
+    desc:'Actividad oficial de grupo en GTAHUB.',
+    loot:[]
+  };
+}
+function parseGroupMissions(){
+  return GROUP_CSV_ROWS.map(line=>{
+    const parts = line.split(';');
+    if(parts.length < 4) return null;
+    const [rawName, timesStr, daysStr, grp] = parts;
+    if(grp.trim().toLowerCase() !== 'grupo') return null;
+    const times = timesStr.split(',').map(slot=>{
+      const [start, end] = slot.split('-').map(Number);
+      return {start, end};
+    }).filter(x=>!Number.isNaN(x.start) && !Number.isNaN(x.end));
+    const days = daysStr.split(',').map(d=>d.trim().toLowerCase()).filter(Boolean);
+    return {
+      name: formatMissionTitle(rawName),
+      times,
+      days,
+      group: 'grupo',
+      meta: getGroupMeta(rawName)
+    };
+  }).filter(Boolean);
+}
+
+const GROUP_MISSIONS = parseGroupMissions();
+
+function localOffsetMinutes(){ return -new Date().getTimezoneOffset(); }
+function localGmtLabel(){
+  const mins = localOffsetMinutes();
+  const sign = mins >= 0 ? '+' : '-';
+  const abs = Math.abs(mins);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return m === 0 ? `GMT${sign}${h}` : `GMT${sign}${h}:${String(m).padStart(2,'0')}`;
+}
+
+function getMissionSchedule(mission){
+  if(actTimeMode === 'utc'){
+    const slots = mission.times.map(t=>({
+      label: `${String(t.start).padStart(2,'0')}-${String(t.end).padStart(2,'0')}hs`,
+      originalSlot: t
+    }));
+    const daysText = mission.days.includes('todos') ? 'Todos los días' : mission.days.map(d=>DAY_NAMES[d]||d).join(', ');
+    return { slots, daysText, dayKeysList: mission.days };
+  }
+  const offset = localOffsetMinutes();
+  const dayShifted = new Set();
+  const slots = mission.times.map(t=>{
+    const startTotal = t.start * 60 + offset;
+    const endTotal = t.end * 60 + offset;
+    const sNorm = ((startTotal % 1440) + 1440) % 1440;
+    const eNorm = ((endTotal % 1440) + 1440) % 1440;
+    const sH = Math.floor(sNorm / 60);
+    const sM = sNorm % 60;
+    const eH = Math.floor(eNorm / 60);
+    const eM = eNorm % 60;
+    const shift = Math.floor(startTotal / 1440);
+    const label = (sM === 0 && eM === 0)
+      ? `${String(sH).padStart(2,'0')}-${String(eH).padStart(2,'0')}hs`
+      : `${String(sH).padStart(2,'0')}:${String(sM).padStart(2,'0')}-${String(eH).padStart(2,'0')}:${String(eM).padStart(2,'0')}hs`;
+    if(!mission.days.includes('todos')){
+      mission.days.forEach(d=>{
+        const idx = DAY_KEYS.indexOf(d);
+        if(idx !== -1){
+          const newIdx = ((idx + shift) % 7 + 7) % 7;
+          dayShifted.add(DAY_KEYS[newIdx]);
+        }
+      });
+    }
+    return { label, originalSlot: t };
+  });
+  const dayKeysList = mission.days.includes('todos') ? ['todos'] : DAY_KEYS.filter(d=>dayShifted.has(d));
+  const daysText = mission.days.includes('todos') ? 'Todos los días' : dayKeysList.map(d=>DAY_NAMES[d]||d).join(', ');
+  return { slots, daysText, dayKeysList };
+}
+
+function getMissionStatus(mission){
+  const now = new Date();
+  const utcH = now.getUTCHours();
+  const utcM = now.getUTCMinutes();
+  const utcDayKey = DAY_KEYS[(now.getUTCDay() + 6) % 7];
+  const localDayKey = DAY_KEYS[(now.getDay() + 6) % 7];
+  const schedule = getMissionSchedule(mission);
+  const utcDayMatch = mission.days.includes('todos') || mission.days.includes(utcDayKey);
+
+  let isNow = false;
+  let activeSlot = null;
+  let badgeText = '';
+
+  if(utcDayMatch){
+    for(const t of mission.times){
+      if(utcH >= t.start && utcH < t.end){
+        isNow = true;
+        activeSlot = t;
+        const left = (t.end - utcH) * 60 - utcM;
+        badgeText = `Activa · ${Math.floor(left/60)>0?Math.floor(left/60)+'h ':''}${left%60}m`;
+        break;
+      }
+    }
+  }
+
+  const isToday = actTimeMode === 'local'
+    ? (schedule.dayKeysList.includes('todos') || schedule.dayKeysList.includes(localDayKey))
+    : utcDayMatch;
+
+  if(!isNow){
+    if(utcDayMatch){
+      const nextSlot = mission.times.filter(t=>t.start > utcH).sort((a,b)=>a.start-b.start)[0];
+      if(nextSlot){
+        const toGo = (nextSlot.start - utcH) * 60 - utcM;
+        badgeText = `Abre en ${Math.floor(toGo/60)>0?Math.floor(toGo/60)+'h ':''}${toGo%60}m`;
+      }else{
+        badgeText = isToday ? 'Finalizó hoy' : schedule.daysText;
+      }
+    }else{
+      badgeText = isToday ? 'Hoy' : schedule.daysText;
+    }
+  }
+
+  return { isNow, isToday, badgeText, activeSlot, schedule };
+}
+
+function renderGroupActivities(){
+  const grid = document.getElementById('group-activities-grid');
+  if(!grid) return;
+  grid.textContent = '';
+
+  const tzLabel = actTimeMode === 'local' ? localGmtLabel() : 'UTC';
+  document.getElementById('act-tz-badge').textContent = tzLabel;
+
+  const q = normalizeText(document.getElementById('act-search').value);
+  const statusFilter = document.getElementById('act-status-filter').value;
+  const dayFilter = document.getElementById('act-day-filter').value;
+
+  const now = new Date();
+  const currentDayKey = actTimeMode === 'local'
+    ? DAY_KEYS[(now.getDay() + 6) % 7]
+    : DAY_KEYS[(now.getUTCDay() + 6) % 7];
+
+  let nowCount = 0;
+  let todayCount = 0;
+
+  GROUP_MISSIONS.forEach(m=>{
+    const st = getMissionStatus(m);
+    if(st.isNow) nowCount++;
+    if(st.isToday) todayCount++;
+  });
+
+  document.getElementById('act-stat-now').textContent = String(nowCount);
+  document.getElementById('act-stat-today').textContent = String(todayCount);
+  document.getElementById('act-stat-total').textContent = String(GROUP_MISSIONS.length);
+
+  const visible = GROUP_MISSIONS.filter(m=>{
+    const st = getMissionStatus(m);
+    if(statusFilter === 'now' && !st.isNow) return false;
+    if(statusFilter === 'today' && !st.isToday) return false;
+    if(dayFilter !== 'all'){
+      const target = dayFilter === 'today' ? currentDayKey : dayFilter;
+      if(!st.schedule.dayKeysList.includes('todos') && !st.schedule.dayKeysList.includes(target)) return false;
+    }
+    if(q){
+      const matchName = normalizeText(m.name).includes(q);
+      const matchReq = normalizeText(m.meta.req).includes(q);
+      const matchDesc = normalizeText(m.meta.desc).includes(q);
+      const matchLoot = Array.isArray(m.meta.loot) && m.meta.loot.some(x=>normalizeText(x).includes(q));
+      if(!matchName && !matchReq && !matchDesc && !matchLoot) return false;
+    }
+    return true;
+  });
+
+  if(!visible.length){
+    const empty = document.createElement('div');
+    empty.className = 'members-empty';
+    empty.style.gridColumn = '1 / -1';
+    empty.innerHTML = '<strong>Sin resultados</strong>No hay actividades de grupo con esos filtros.';
+    grid.append(empty);
+    return;
+  }
+
+  visible.forEach(m=>{
+    const st = getMissionStatus(m);
+    const card = document.createElement('article');
+    card.className = 'group-act-card' + (st.isNow ? ' is-now' : '');
+    card.addEventListener('click', ()=>openActivityModal(m));
+
+    const banner = document.createElement('div');
+    banner.className = 'group-act-banner';
+    const img = document.createElement('img');
+    img.src = m.meta.img;
+    img.alt = m.name;
+    img.loading = 'lazy';
+    img.addEventListener('error', ()=>{ img.src = 'https://cdn.gtahub.gg/ui/maletin.png'; }, { once:true });
+
+    const badge = document.createElement('span');
+    badge.className = 'act-badge ' + (st.isNow ? 'now' : (st.isToday ? 'today' : 'later'));
+    badge.textContent = st.badgeText;
+
+    const pts = document.createElement('span');
+    pts.className = 'act-pts-chip';
+    pts.textContent = `+${m.meta.pts} PTS · GRUPO`;
+
+    banner.append(img, badge, pts);
+
+    const body = document.createElement('div');
+    body.className = 'group-act-body';
+
+    const title = document.createElement('h3');
+    title.className = 'group-act-title';
+    title.textContent = m.name;
+
+    const req = document.createElement('div');
+    req.className = 'group-act-req';
+    req.innerHTML = `<strong>Req:</strong> ${escapeHtml(m.meta.req)}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'group-act-meta';
+
+    const r1 = document.createElement('div');
+    r1.className = 'group-act-row';
+    const l1 = document.createElement('span');
+    l1.className = 'group-act-lbl';
+    l1.textContent = `Horarios (${tzLabel})`;
+    const v1 = document.createElement('span');
+    v1.className = 'group-act-val';
+    st.schedule.slots.forEach((slot, idx)=>{
+      const span = document.createElement('span');
+      if(st.isNow && st.activeSlot === slot.originalSlot) span.className = 'live-slot';
+      span.textContent = (idx ? ', ' : '') + slot.label;
+      v1.append(span);
+    });
+    r1.append(l1, v1);
+
+    const r2 = document.createElement('div');
+    r2.className = 'group-act-row';
+    const l2 = document.createElement('span');
+    l2.className = 'group-act-lbl';
+    l2.textContent = 'Días';
+    const v2 = document.createElement('span');
+    v2.className = 'group-act-val';
+    v2.textContent = st.schedule.daysText;
+    r2.append(l2, v2);
+
+    meta.append(r1, r2);
+    body.append(title, req, meta);
+    card.append(banner, body);
+    grid.append(card);
+  });
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function openActivityModal(m){
+  const backdrop = document.getElementById('activity-modal');
+  const card = document.getElementById('activity-modal-card');
+  const st = getMissionStatus(m);
+  const tzLabel = actTimeMode === 'local' ? localGmtLabel() : 'UTC';
+  const slotsText = st.schedule.slots.map(s=>s.label).join(', ');
+  const lootChips = (m.meta.loot||[]).map(item=>`<span class="loot-chip">${escapeHtml(item)}</span>`).join('');
+
+  card.innerHTML = `
+    <button class="modal-close" type="button" id="close-activity-modal" aria-label="Cerrar">✕</button>
+    <div class="modal-banner"><img src="${escapeHtml(m.meta.img)}" alt="${escapeHtml(m.name)}" onerror="this.src='https://cdn.gtahub.gg/ui/maletin.png'"></div>
+    <h3 class="modal-title">${escapeHtml(m.name)}</h3>
+    <p class="modal-desc">${escapeHtml(m.meta.desc)}</p>
+    <div class="group-act-req" style="margin-bottom:14px"><strong>Requisitos:</strong> ${escapeHtml(m.meta.req)}</div>
+    <div class="group-act-meta" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:0">
+      <div class="group-act-row"><span class="group-act-lbl">Puntos</span><span class="group-act-val">+${m.meta.pts} Pts</span></div>
+      <div class="group-act-row"><span class="group-act-lbl">Horarios (${escapeHtml(tzLabel)})</span><span class="group-act-val">${escapeHtml(slotsText)}</span></div>
+      <div class="group-act-row"><span class="group-act-lbl">Días</span><span class="group-act-val">${escapeHtml(st.schedule.daysText)}</span></div>
+    </div>
+    <div>
+      <div class="group-act-lbl" style="margin-bottom:4px">Recompensas posibles (${(m.meta.loot||[]).length})</div>
+      <div class="loot-list">${lootChips || '<span class="loot-chip">Sin ítems listados</span>'}</div>
+    </div>
+  `;
+  backdrop.hidden = false;
+  document.getElementById('close-activity-modal').addEventListener('click', ()=>{ backdrop.hidden = true; });
+}
+
+function groupActivitiesDiscordText(){
+  const tzLabel = actTimeMode === 'local' ? localGmtLabel() : 'UTC';
+  const lines = GROUP_MISSIONS.map(m=>{
+    const st = getMissionStatus(m);
+    const slotsText = st.schedule.slots.map(s=>s.label).join(', ');
+    const mark = st.isNow ? '🟢 ACTIVA' : '•';
+    return `${mark} **${m.name}** (+${m.meta.pts} pts) — ${st.schedule.daysText} | ${slotsText} (${tzLabel})`;
+  });
+  return `# ⚡ ACTIVIDADES DE GRUPO — BLOOD MOON
+
+${lines.join('
+')}`;
+}
+
+function setActTimeMode(mode){
+  actTimeMode = mode === 'utc' ? 'utc' : 'local';
+  document.getElementById('act-tz-local').classList.toggle('active', actTimeMode === 'local');
+  document.getElementById('act-tz-utc').classList.toggle('active', actTimeMode === 'utc');
+  renderGroupActivities();
+}
+
+function isConnectedMember(member) {
+  return Boolean(member && member.status && member.status !== 'offline');
 }
 
 let state = {
@@ -1062,30 +1468,16 @@ let state = {
     mesa: planDefaults.mesa.map(x => ({...x})),
     cypress: planDefaults.cypress.map(x => ({...x}))
   },
-  activities: groupActivityDefaults.map(x => ({...x})),
   modified: INITIAL_MODIFIED
 };
 
-function isConnectedMember(member) {
-  return Boolean(member && member.status && member.status !== 'offline');
-}
-
 function loadState(){
   try{
-    const raw=localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gtahub_blood_moon_panel_v3');
+    const raw=localStorage.getItem(STORAGE_KEY);
     if(!raw)return;
     const saved=JSON.parse(raw);
     if(saved && Array.isArray(saved.prices) && saved.plans && Array.isArray(saved.plans.mesa) && Array.isArray(saved.plans.cypress)){
-      const cleanActivities = Array.isArray(saved.activities)
-        ? saved.activities.filter(isGroupOnlyActivity)
-        : groupActivityDefaults.map(x => ({...x}));
-      state={
-        prices:priceDefaults.map(x=>({...x})),
-        plans:saved.plans,
-        activities: cleanActivities.length ? cleanActivities : groupActivityDefaults.map(x => ({...x})),
-        modified:saved.modified||INITIAL_MODIFIED
-      };
-      persist();
+      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED};
     }
   }catch(err){console.warn('No se pudo recuperar el panel guardado:',err);}
 }
@@ -1115,7 +1507,6 @@ function renderModified(){
   const value=formatHubDate(state.modified);
   document.getElementById('modified-prices').textContent=value;
   document.getElementById('modified-plans').textContent=value;
-  document.getElementById('modified-activities').textContent=value;
 }
 function makeInput(value,attrs,classes){
   const input=document.createElement('input');
@@ -1167,128 +1558,16 @@ function clearCurrentPlans(){
   updateModified();
   flashStatus('status-plans','✓ Lista de planos vaciada.');
 }
-
-/* ===== Render y lógica de Actividades de Grupo ===== */
-const STATUS_CYCLE = ['activa', 'rotacion', 'pausada'];
-const STATUS_LABELS = {
-  activa: '● Activa',
-  rotacion: '◐ En rotación',
-  pausada: '○ Pausada'
-};
-
-function filteredGroupActivities(){
-  const q = (document.getElementById('activity-search')?.value || '').trim().toLowerCase();
-  const filter = document.getElementById('activity-filter')?.value || 'all';
-  return state.activities.filter(act => {
-    if (!isGroupOnlyActivity(act)) return false;
-    if (filter !== 'all' && act.status !== filter) return false;
-    if (q) {
-      const hay = `${act.name} ${act.desc} ${act.reward || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-function renderActivities(){
-  const list = document.getElementById('activities-list');
-  if (!list) return;
-  list.textContent = '';
-  const items = filteredGroupActivities();
-  const totalGroup = state.activities.filter(isGroupOnlyActivity).length;
-  document.getElementById('activities-count').textContent = `${totalGroup} de grupo`;
-
-  if (!items.length){
-    const empty = document.createElement('div');
-    empty.className = 'members-empty';
-    empty.style.gridColumn = '1 / -1';
-    empty.innerHTML = '<strong>Sin actividades que coincidan</strong>Probá otro filtro o agregá una nueva actividad de grupo.';
-    list.append(empty);
-    return;
-  }
-
-  items.forEach(act => {
-    const card = document.createElement('article');
-    card.className = 'activity-card';
-
-    const top = document.createElement('div');
-    top.className = 'activity-top';
-
-    const titleWrap = document.createElement('div');
-    const h3 = document.createElement('h3');
-    h3.className = 'activity-name';
-    h3.textContent = act.name;
-    const p = document.createElement('p');
-    p.className = 'activity-desc';
-    p.textContent = act.desc;
-    titleWrap.append(h3, p);
-
-    const badge = document.createElement('span');
-    badge.className = 'activity-category';
-    badge.textContent = 'GRUPO';
-
-    top.append(titleWrap, badge);
-
-    const meta = document.createElement('div');
-    meta.className = 'activity-meta';
-
-    const statusBtn = document.createElement('button');
-    statusBtn.type = 'button';
-    const st = STATUS_LABELS[act.status] ? act.status : 'activa';
-    statusBtn.className = `activity-status ${st}`;
-    statusBtn.textContent = STATUS_LABELS[st];
-    statusBtn.title = 'Clic para cambiar estado';
-    statusBtn.addEventListener('click', () => {
-      const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(st) + 1) % STATUS_CYCLE.length];
-      act.status = next;
-      renderActivities();
-      updateModified();
-    });
-
-    const rightMeta = document.createElement('div');
-    rightMeta.style.display = 'flex';
-    rightMeta.style.alignItems = 'center';
-    rightMeta.style.gap = '8px';
-
-    if (act.reward){
-      const reward = document.createElement('span');
-      reward.className = 'activity-reward';
-      reward.textContent = act.reward;
-      rightMeta.append(reward);
-    }
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'activity-delete';
-    delBtn.textContent = '✕';
-    delBtn.title = 'Eliminar actividad';
-    delBtn.addEventListener('click', () => {
-      state.activities = state.activities.filter(x => x.id !== act.id);
-      renderActivities();
-      updateModified();
-      flashStatus('status-activities', '✓ Actividad eliminada.');
-    });
-    rightMeta.append(delBtn);
-
-    meta.append(statusBtn, rightMeta);
-    card.append(top, meta);
-    list.append(card);
-  });
-}
-
-function activitiesText(){
-  const items = filteredGroupActivities();
-  if (!items.length) return '';
-  const lines = items.map(a => {
-    const st = a.status === 'activa' ? '🟢 Activa' : a.status === 'rotacion' ? '🟡 En rotación' : '🔴 Pausada';
-    return `• **${a.name}** (${st}) — ${a.desc}${a.reward ? ` _[${a.reward}]_` : ''}`;
-  });
-  return `# ⚡ ACTIVIDADES DE GRUPO — BLOOD MOON\n\n${lines.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
-}
-
 function priceText(){
   const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
-  return `💰 **LISTA DE PRECIOS**\n\n🛒 **Minorista** · 📦 **Mayorista**\n\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+  return `💰 **LISTA DE PRECIOS**
+
+🛒 **Minorista** · 📦 **Mayorista**
+
+${rows.join('
+')}
+
+🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
 }
 function getPlanResponsible(){
   if(currentUser)return {name:currentUser.displayName||currentUser.username||'Miembro',rank:currentUser.rank||'SIN RANGO'};
@@ -1298,9 +1577,20 @@ function planText(location){
   const label=location==='mesa'?'LA MESA':'CYPRESS';
   const responsible=getPlanResponsible();
   const rows=state.plans[location].map(p=>`**(${Math.max(0,Number.parseInt(p.count,10)||0)})** ${p.name}`);
-  return `# RECUENTO DE PLANOS\n\n👤 **Responsable:** ${responsible.name}\n🏷️ **Rango:** ${responsible.rank}\n\n📦 **ALMACÉN — ${label}**\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+  return `# RECUENTO DE PLANOS
+
+👤 **Responsable:** ${responsible.name}
+🏷️ **Rango:** ${responsible.rank}
+
+📦 **ALMACÉN — ${label}**
+${rows.join('
+')}
+
+🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
 }
-function bothPlansText(){return `${planText('mesa')}\n\n${planText('cypress')}`;}
+function bothPlansText(){return `${planText('mesa')}
+
+${planText('cypress')}`;}
 
 function discordApiConfigured(){
   return /^https:\/\//i.test(DISCORD_API_BASE) && !DISCORD_API_BASE.includes('TU-DOMINIO');
@@ -1340,11 +1630,20 @@ function membersText(){
   if(!shown.length)return '';
   const connected=discordMembers.filter(isConnectedMember).length;
   const icons={online:'🟢',idle:'🌙',dnd:'⛔',offline:'⚫'};
-  const esc=value=>String(value).replace(/([\\*_~`|])/g,'\\$1');
+  const esc=value=>String(value).replace(/([\*_~`|])/g,'\$1');
   const {groups,orderedRanks}=groupMembers(shown);
-  const sections=orderedRanks.map(rank=>`## ${rank} (${groups.get(rank).length})\n${groups.get(rank).map(m=>`${icons[m.status]||icons.offline} ${esc(m.displayName||m.username)} (@${esc(m.username)})`).join('\n')}`);
+  const sections=orderedRanks.map(rank=>`## ${rank} (${groups.get(rank).length})
+${groups.get(rank).map(m=>`${icons[m.status]||icons.offline} ${esc(m.displayName||m.username)} (@${esc(m.username)})`).join('
+')}`);
   const filter=document.getElementById('only-online').checked?' · _solo conectados_':'';
-  return `# 👥 MIEMBROS — BLOOD MOON\n**Integrantes:** ${discordMembers.length} · **En línea:** ${connected}${filter}\n\n${sections.join('\n\n')}\n\n🕒 **Sincronizado:** ${formatDiscordUpdate(discordLastUpdated).replace('Actualizado ','')}`;
+  return `# 👥 MIEMBROS — BLOOD MOON
+**Integrantes:** ${discordMembers.length} · **En línea:** ${connected}${filter}
+
+${sections.join('
+
+')}
+
+🕒 **Sincronizado:** ${formatDiscordUpdate(discordLastUpdated).replace('Actualizado ','')}`;
 }
 function renderDiscordMembers(){
   const list=document.getElementById('members-list');
@@ -1511,78 +1810,48 @@ function setTab(tab){
     btn.classList.toggle('active',isCurrent);
     btn.setAttribute('aria-selected',String(isCurrent));
   });
+
+  if(activeTab==='activities'){
+    renderGroupActivities();
+  }
 }
 
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
-document.getElementById('activity-search').addEventListener('input',renderActivities);
-document.getElementById('activity-filter').addEventListener('change',renderActivities);
-document.getElementById('reset-activities').addEventListener('click',()=>{
-  state.activities = groupActivityDefaults.map(x => ({...x}));
-  renderActivities();
-  updateModified();
-  flashStatus('status-activities', '✓ Actividades de grupo restauradas.');
+document.getElementById('act-search').addEventListener('input',renderGroupActivities);
+document.getElementById('act-status-filter').addEventListener('change',renderGroupActivities);
+document.getElementById('act-day-filter').addEventListener('change',renderGroupActivities);
+document.getElementById('act-tz-local').addEventListener('click',()=>setActTimeMode('local'));
+document.getElementById('act-tz-utc').addEventListener('click',()=>setActTimeMode('utc'));
+document.getElementById('activity-modal').addEventListener('click',e=>{
+  if(e.target.id === 'activity-modal') e.currentTarget.hidden = true;
 });
-document.getElementById('add-activity-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const nameEl = document.getElementById('new-activity-name');
-  const descEl = document.getElementById('new-activity-desc');
-  const rewardEl = document.getElementById('new-activity-reward');
-  const statusEl = document.getElementById('new-activity-status');
-
-  const name = nameEl.value.trim();
-  const desc = descEl.value.trim();
-  const reward = rewardEl.value.trim();
-
-  if (!name || !desc) return;
-  if (!isGroupOnlyActivity({ name, desc })) {
-    flashStatus('status-activities', 'Solo se permiten actividades de grupo (sin pandillas ni MC).', true);
-    return;
-  }
-
-  state.activities.unshift({
-    id: `grp_${Date.now()}`,
-    name,
-    desc,
-    reward,
-    status: statusEl.value || 'activa'
-  });
-  nameEl.value = '';
-  descEl.value = '';
-  rewardEl.value = '';
-  renderActivities();
-  updateModified();
-  flashStatus('status-activities', '✓ Actividad de grupo agregada.');
-});
+document.getElementById('copy-group-activities').addEventListener('click',()=>copyText(groupActivitiesDiscordText(),'status-activities','✓ Actividades de grupo copiadas.'));
 
 document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
 document.getElementById('discord-login').addEventListener('click',()=>{if(document.getElementById('discord-login').dataset.action==='logout')logoutDiscord();else startDiscordLogin();});
 document.getElementById('copy-prices').addEventListener('click',()=>copyText(priceText(),'status-prices','✓ Lista de precios copiada. Ya podés pegarla en Discord.'));
 document.getElementById('copy-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}const loc=document.getElementById('location-select').value;copyText(planText(loc),'status-plans','✓ Recuento del almacén copiado. Ya podés pegarlo en Discord.');});
 document.getElementById('copy-both-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}copyText(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes copiado.');});
-document.getElementById('copy-activities').addEventListener('click',()=>{
-  const text = activitiesText();
-  if(!text) return flashStatus('status-activities','No hay actividades para copiar.',true);
-  copyText(text,'status-activities','✓ Actividades de grupo copiadas.');
-});
 const onClick=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
 const currentLocation=()=>document.getElementById('location-select').value;
 onClick('send-prices',e=>sendToDiscord(priceText(),'status-prices','✓ Lista de precios enviada a Discord.',e.currentTarget));
 onClick('send-plans',e=>sendToDiscord(planText(currentLocation()),'status-plans','✓ Recuento del almacén enviado a Discord.',e.currentTarget));
 onClick('send-both-plans',e=>sendToDiscord(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes enviado a Discord.',e.currentTarget));
-onClick('send-activities',e=>sendToDiscord(activitiesText(),'status-activities','✓ Actividades de grupo enviadas a Discord.',e.currentTarget));
+onClick('send-group-activities',e=>sendToDiscord(groupActivitiesDiscordText(),'status-activities','✓ Actividades de grupo enviadas a Discord.',e.currentTarget));
 onClick('copy-members',()=>{const text=membersText();if(text)copyText(text,'status-members','✓ Lista de miembros copiada.');else flashStatus('status-members','No hay miembros para copiar.',true);});
 onClick('send-members',e=>sendToDiscord(membersText(),'status-members','✓ Lista de miembros enviada a Discord.',e.currentTarget));
 document.getElementById('only-online').addEventListener('change',renderDiscordMembers);
 renderHubClock();
 window.setInterval(renderHubClock,1000);
+window.setInterval(renderGroupActivities,30000);
 handleAuthRedirect();
 loadCurrentUser();
 loadState();
 renderPrices();
 renderPlans();
-renderActivities();
+renderGroupActivities();
 renderModified();
 refreshDiscordMembers();
 window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
