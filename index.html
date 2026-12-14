@@ -293,7 +293,7 @@ select:focus{border-color:rgba(255,45,135,.65)}
 <script>
 'use strict';
 const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
-const STORAGE_KEY = 'gtahub_blood_moon_panel_v2';
+const STORAGE_KEY = 'gtahub_blood_moon_panel_v3';
 // Pegá acá el dominio público generado por Railway, sin /api/members al final.
 // Ejemplo: https://bloodmoon-discord-bot-production.up.railway.app
 const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
@@ -532,7 +532,10 @@ async function refreshDiscordMembers(){
   try{
     const base=DISCORD_API_BASE.replace(/\/+$/,'');
     const response=await fetch(`${base}/api/members`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
-    if(!response.ok)throw new Error(`API respondió ${response.status}`);
+    if(!response.ok){
+      if(response.status===404)throw new Error('La ruta /api/members no existe en Railway. Actualizá el servicio con el ZIP del bot corregido y redeployá.');
+      throw new Error(`API respondió ${response.status}`);
+    }
     const payload=await response.json();
     if(!payload.ready)throw new Error(payload.error||'El bot todavía no está conectado.');
     discordMembers=Array.isArray(payload.members)?payload.members:[];
@@ -545,7 +548,7 @@ async function refreshDiscordMembers(){
     const list=document.getElementById('members-list');list.textContent='';
     const empty=document.createElement('div');empty.className='members-empty';
     const title=document.createElement('strong');title.textContent='No se pudieron cargar los miembros';
-    const detail=document.createElement('span');detail.textContent=`${error.message}. Revisá el dominio Railway, CORS y que el bot esté en línea.`;
+    const detail=document.createElement('span');detail.textContent=`${error.message}. Revisá que Railway tenga desplegada la versión del bot con /api/members, CORS y que el bot esté en línea.`;
     empty.append(title,detail);list.append(empty);
     document.getElementById('responsible-select').innerHTML='<option value="">Discord no disponible</option>';
     document.getElementById('responsible-select').disabled=true;
