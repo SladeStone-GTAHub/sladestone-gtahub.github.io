@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090611">
+<title>GTAHUB | Blood Moon — Panel de datos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23090611'/%3E%3Cpath d='M42 8a23 23 0 1 0 14 40A25 25 0 0 1 42 8Z' fill='%23ff2d87'/%3E%3Cpath d='M13 48 32 14l19 34H13Z' fill='none' stroke='%23ff9e2c' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08050f;
+  --panel:rgba(18,10,29,.88);
+  --panel-2:rgba(27,15,41,.88);
+  --line:rgba(255,255,255,.12);
+  --line-strong:rgba(255,255,255,.2);
+  --text:#f8f4fb;
+  --muted:#a99caf;
+  --pink:#ff2d87;
+  --pink-soft:#ff9ac6;
+  --orange:#ff9e2c;
+  --green:#8dffa0;
+  --u:1;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,45,135,.16),transparent 35%),
+    radial-gradient(ellipse at 88% 92%,rgba(255,158,44,.10),transparent 34%),
+    linear-gradient(135deg,#08050f 0%,#10091a 50%,#08050f 100%);
+  min-height:100vh;padding:34px 20px 48px;overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.035) 35px 36px);mask-image:linear-gradient(to bottom,black,transparent 85%)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(1480px,100%);margin:0 auto;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{width:48px;height:48px;flex:none;border:1px solid rgba(255,45,135,.55);border-radius:14px;background:linear-gradient(145deg,rgba(255,45,135,.2),rgba(255,158,44,.1));display:grid;place-items:center;box-shadow:0 0 28px rgba(255,45,135,.13)}
+.brand-mark svg{width:28px;height:28px}
+.brand-kicker{color:var(--pink-soft);font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
+.brand-title{margin-top:4px;font-size:19px;font-weight:900;letter-spacing:.045em;text-transform:uppercase}
+.top-tag{border:1px solid var(--line);background:rgba(10,6,18,.65);border-radius:999px;padding:9px 13px;color:var(--muted);font-size:11px;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.hub-clock{min-width:220px;padding:12px 16px;border:1px solid rgba(255,45,135,.28);border-radius:15px;background:linear-gradient(135deg,rgba(255,45,135,.10),rgba(255,158,44,.055)),rgba(10,6,18,.78);box-shadow:0 10px 30px rgba(0,0,0,.22),inset 0 0 22px rgba(255,45,135,.035);text-align:right}
+.hub-clock-label{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--pink-soft);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.hub-clock-label .live-dot{width:6px;height:6px}
+.hub-clock-time{margin-top:3px;color:#fff;font-size:27px;font-weight:950;line-height:1.1;letter-spacing:.055em;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(255,45,135,.2)}
+.hub-clock-date{margin-top:4px;color:#d8cddd;font-size:10px;font-weight:750;text-transform:capitalize;font-variant-numeric:tabular-nums}
+.hub-clock-zone{margin-top:4px;color:var(--orange);font-size:9px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.hero{margin-bottom:22px}
+.hero-eyebrow{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.live-dot{height:8px;width:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+h1{font-size:clamp(30px,5vw,52px);line-height:.98;margin:13px 0 9px;font-weight:950;letter-spacing:-.04em;text-transform:uppercase}
+h1 span{color:var(--pink);text-shadow:0 5px 24px rgba(255,45,135,.28)}
+.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.tabs{display:flex;gap:8px;padding:7px;background:rgba(8,5,15,.72);border:1px solid var(--line);border-radius:16px;width:fit-content;margin:24px 0 16px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.tab{display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:11px;padding:12px 17px;background:transparent;color:var(--muted);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transition:.18s}
+.tab svg{width:17px;height:17px}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.045)}
+.tab.active{color:white;background:linear-gradient(110deg,rgba(255,45,135,.2),rgba(255,158,44,.09));border-color:rgba(255,45,135,.35);box-shadow:inset 0 0 20px rgba(255,45,135,.06)}
+.tab.active svg{color:var(--pink)}
+.panel{border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(145deg,rgba(20,12,31,.96),rgba(11,7,18,.94));box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:23px 25px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,45,135,.065),transparent 58%)}
+.section-title{display:flex;align-items:center;gap:12px}
+.section-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,45,135,.12);border:1px solid rgba(255,45,135,.22);font-size:19px}
+.section-title h2{font-size:17px;margin:0;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.section-title p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.edit-tag{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(255,158,44,.25);background:rgba(255,158,44,.07);border-radius:999px;padding:7px 10px;white-space:nowrap}
+.panel-body{padding:20px 25px 24px}
+.legend{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.legend span{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:8px;color:#d9d0de;font-size:11px;font-weight:800;letter-spacing:.05em}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+thead th{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);text-align:left;padding:13px 15px;background:rgba(255,255,255,.035);border-bottom:1px solid var(--line)}
+thead th:not(:first-child){text-align:right}
+tbody td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,.065);font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+.item-name{display:flex;align-items:center;gap:11px;font-weight:750}
+.item-emoji{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.055);font-size:17px;flex:none}
+.price-cell{text-align:right}
+.price-value{display:inline-block;min-width:98px;max-width:100%;text-align:right;border:1px solid transparent;background:rgba(255,255,255,.035);color:var(--text);font-weight:850;font-variant-numeric:tabular-nums;border-radius:8px;padding:8px 9px;white-space:nowrap;user-select:text}
+.plan-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+.location-select-wrap{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+select{appearance:none;min-width:210px;border:1px solid var(--line-strong);border-radius:10px;color:var(--text);background:#171020;padding:11px 36px 11px 13px;font-weight:800;font-size:13px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ff9ac6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:rgba(255,45,135,.65)}
+.plan-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid rgba(255,255,255,.09);border-radius:11px;background:rgba(255,255,255,.025);min-width:0}
+.plan-row:hover{background:rgba(255,255,255,.045)}
+.plan-name{font-size:13px;font-weight:700;line-height:1.3;min-width:0}
+.count-wrap{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;flex:none}
+.count-input{width:54px;text-align:center;border:1px solid rgba(255,158,44,.24);background:rgba(255,158,44,.07);color:#ffd39c;border-radius:8px;padding:7px 4px;font-size:14px;font-weight:900;outline:none;font-variant-numeric:tabular-nums}
+.count-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,158,44,.1)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line-strong);border-radius:11px;padding:12px 16px;background:rgba(255,255,255,.045);color:var(--text);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;transition:.16s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(105deg,#d91f70,#fa7438);border-color:transparent;box-shadow:0 8px 22px rgba(255,45,135,.18)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.secondary{color:#ffcf9b;border-color:rgba(255,158,44,.28);background:rgba(255,158,44,.07)}
+.btn svg{width:16px;height:16px}
+.modified{display:flex;align-items:flex-start;gap:11px;margin-top:18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.17)}
+.modified .clock{font-size:17px;line-height:1.2}
+.modified-label{font-size:10px;color:var(--muted);font-weight:900;letter-spacing:.17em;text-transform:uppercase;margin-bottom:5px}
+.modified-value{font-size:12px;font-weight:800;line-height:1.45;color:#e7dce9;font-variant-numeric:tabular-nums}
+.hub-note{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.status{min-height:18px;margin-top:12px;color:var(--green);font-size:12px;font-weight:700;opacity:0;transition:opacity .2s}
+.status.show{opacity:1}
+.footer{display:flex;justify-content:space-between;gap:14px;margin:16px 3px 0;color:#766b80;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+[hidden]{display:none!important}
+
+/* ===== Panel de miembros conectado a Discord ===== */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.workspace-main{min-width:0}
+.workspace-main .tabs{margin-top:24px}
+.members-panel{position:sticky;top:18px;border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(145deg,rgba(20,12,31,.97),rgba(11,7,18,.95));box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden;margin-top:24px}
+.members-head{padding:19px 18px 15px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,45,135,.075),transparent 75%)}
+.members-head-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.members-heading{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}
+.members-heading .section-icon{width:34px;height:34px;font-size:16px}
+.members-count{font-size:10px;font-weight:900;color:var(--green);border:1px solid rgba(141,255,160,.2);background:rgba(141,255,160,.06);border-radius:999px;padding:6px 8px;white-space:nowrap}
+.members-summary{display:flex;justify-content:space-between;gap:8px;margin-top:11px;color:var(--muted);font-size:10px;font-weight:750}
+.members-summary strong{color:#f4eaf6;font-variant-numeric:tabular-nums}
+.members-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.members-connection{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:800;min-width:0}
+.connection-dot{width:7px;height:7px;border-radius:50%;background:#8b7d91;flex:none}
+.connection-dot.ok{background:var(--green);box-shadow:0 0 10px rgba(141,255,160,.55)}
+.connection-dot.error{background:#ff7777;box-shadow:0 0 10px rgba(255,119,119,.35)}
+.refresh-members{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#e8dce9;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:850;white-space:nowrap}
+.refresh-members:hover{border-color:rgba(255,45,135,.45);color:white}
+.members-list{padding:8px 10px 12px;display:flex;flex-direction:column;gap:7px;max-height:min(690px,calc(100vh - 285px));overflow:auto}
+.member-card{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid rgba(255,255,255,.075);border-radius:12px;background:rgba(255,255,255,.025);min-width:0;transition:background .15s,border-color .15s}
+.member-card:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15)}
+.member-avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,45,135,.36);background:#21152c}
+.member-avatar-fallback{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid rgba(255,45,135,.36);background:linear-gradient(145deg,rgba(255,45,135,.2),rgba(255,158,44,.12));font-size:15px;font-weight:950;color:#ffe4f0}
+.member-info{min-width:0;flex:1}
+.member-display{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.member-username{margin-top:3px;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-bottom{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px}
+.rank-pill{display:inline-flex;align-items:center;border:1px solid rgba(255,158,44,.23);background:rgba(255,158,44,.07);color:#ffd39c;border-radius:999px;padding:3px 7px;font-size:8px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+.member-presence{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:9px;font-weight:750}
+.presence-dot{width:6px;height:6px;border-radius:50%;background:#766c7b}
+.member-presence.online .presence-dot{background:#43d17b;box-shadow:0 0 7px rgba(67,209,123,.45)}
+.member-presence.idle .presence-dot{background:#f0b94c}
+.member-presence.dnd .presence-dot{background:#f05b68}
+.members-empty{padding:23px 15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
+.members-empty strong{display:block;color:#eee2f0;margin-bottom:5px}
+.members-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);color:#82758a;font-size:9px;line-height:1.5}
+.members-updated{color:#b7a9bd;font-variant-numeric:tabular-nums}
+
+.current-user{display:flex;align-items:center;gap:9px;margin-left:auto;padding:7px 10px;border:1px solid rgba(255,45,135,.28);border-radius:12px;background:rgba(10,6,18,.72);min-width:0}
+.current-user img,.current-user-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#21152c;border:1px solid rgba(255,45,135,.4);flex:none}
+.current-user-meta{min-width:0}
+.current-user-name{font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.current-user-rank{margin-top:3px;color:var(--orange);font-size:8px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.auth-button{border:1px solid rgba(255,45,135,.38);border-radius:9px;padding:9px 11px;background:rgba(255,45,135,.1);color:#ffe5f0;font-size:10px;font-weight:900;white-space:nowrap}
+.auth-button:hover{background:rgba(255,45,135,.2)}
+.rank-group{display:flex;flex-direction:column;gap:6px}
+.rank-group-title{display:flex;justify-content:space-between;align-items:center;padding:9px 7px 4px;color:var(--orange);font-size:9px;font-weight:950;letter-spacing:.16em;text-transform:uppercase}
+.rank-group-title span:last-child{color:var(--muted)}
+
+.plan-toolbar-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media(max-width:1120px){.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.members-panel{margin-top:24px}.members-list{max-height:640px}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.members-panel{position:static;margin-top:18px}.members-list{max-height:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.members-empty{grid-column:1/-1}.workspace-main .tabs{margin-top:20px}}
+@media(max-width:560px){.members-list{grid-template-columns:1fr}.members-head{padding:16px 14px 13px}.members-heading{font-size:12px}.members-count{font-size:9px}.plan-toolbar-left{width:100%}.plan-toolbar-left .location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}.plan-toolbar-left .location-select-wrap select{width:100%}}
+
+@media(max-width:700px){body{padding:22px 13px 34px}.topbar{align-items:flex-start}.hub-clock{min-width:178px;padding:9px 11px}.hub-clock-time{font-size:22px}.hub-clock-date{font-size:9px}.hub-clock-zone{font-size:8px}.brand-title{font-size:15px}.brand-mark{width:42px;height:42px}.panel-head{padding:18px 16px 15px}.panel-body{padding:16px}.plan-list{grid-template-columns:1fr}.tab{padding:11px 13px;font-size:11px}.tabs{width:100%}.tab{flex:1;justify-content:center}.edit-tag{display:none}.footer{flex-direction:column}}
+@media(max-width:430px){.brand-kicker{font-size:9px}.hub-clock{min-width:0;padding:8px 9px}.hub-clock-label{font-size:7px;letter-spacing:.1em}.hub-clock-time{font-size:18px}.hub-clock-date{font-size:8px}.hub-clock-zone{font-size:7px}.section-title h2{font-size:14px}.location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}.location-select-wrap select{width:100%}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M22.7 3.5A12.8 12.8 0 1 0 29 25.8 14 14 0 0 1 22.7 3.5Z" stroke="#ff2d87" stroke-width="2.2"/><path d="m5.5 26 10.4-19 10.5 19H5.5Z" stroke="#ff9e2c" stroke-width="1.8"/><path d="M10.2 21.6h11.5" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>
+      </div>
+      <div>
+        <div class="brand-kicker">GTAHUB · Roleplay</div>
+        <div class="brand-title">Blood Moon / Panel interno</div>
+      </div>
+    </div>
+    <div class="hub-clock" aria-label="Hora actual de GTAHUB">
+      <div class="hub-clock-label"><span class="live-dot"></span> HORA ACTUAL · GTAHUB</div>
+      <div class="hub-clock-time" id="hub-clock-time">--:--:--</div>
+      <div class="hub-clock-date" id="hub-clock-date">Cargando fecha…</div>
+      <div class="hub-clock-zone">HORA HUB · GMT+0</div>
+    </div>
+    <div class="current-user" id="current-user" aria-live="polite">
+      <div class="current-user-meta"><div class="current-user-name" id="current-user-name">No has iniciado sesión</div><div class="current-user-rank" id="current-user-rank">Discord</div></div>
+      <button class="auth-button" id="discord-login" type="button">Ingresar con Discord</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
+    <h1>Panel de <span>precios</span><br>y recuentos</h1>
+    <p>Consultá los precios, actualizá los recuentos y seleccioná responsables desde los miembros de Discord.</p>
+  </section>
+
+  <div class="workspace">
+    <div class="workspace-main">
+  <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+    <button class="tab active" id="tab-prices" role="tab" aria-selected="true" aria-controls="prices-panel" data-tab="prices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><path d="M7.5 7.5h.01"/></svg>
+      Precios
+    </button>
+    <button class="tab" id="tab-plans" role="tab" aria-selected="false" aria-controls="plans-panel" data-tab="plans">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+      Recuento de planos
+    </button>
+  </nav>
+
+  <main>
+    <section class="panel" id="prices-panel" role="tabpanel" aria-labelledby="tab-prices">
+      <div class="panel-head">
+        <div class="section-title">
+          <div class="section-icon">💰</div>
+          <div><h2>Lista de precios</h2><p>Valores minoristas y mayoristas · Solo consulta</p></div>
+        </div>
+        <span class="edit-tag">🔒 Solo lectura</span>
+      </div>
+      <div class="panel-body">
+        <div class="legend"><span>🛒 MINORISTA</span><span>📦 MAYORISTA</span><span>★ BLOOD MOON</span></div>
+        <div class="table-wrap">
+          <table aria-label="Lista de precios">
+            <thead><tr><th>Producto</th><th>🛒 Minorista</th><th>📦 Mayorista</th></tr></thead>
+            <tbody id="prices-body"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="copy-prices" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            Copiar lista de precios
+          </button>
+        </div>
+        <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-prices">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+        <div class="status" id="status-prices" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="plans-panel" role="tabpanel" aria-labelledby="tab-plans" hidden>
+      <div class="panel-head">
+        <div class="section-title">
+          <div class="section-icon">📦</div>
+          <div><h2>Recuento de planos</h2><p>Blood Moon · Inventario por almacén</p></div>
+        </div>
+        <span class="edit-tag">✎ Cantidades editables</span>
+      </div>
+      <div class="panel-body">
+        <div class="plan-toolbar">
+          <div class="plan-toolbar-left">
+            <label class="location-select-wrap" for="location-select">Elegir almacén
+              <select id="location-select">
+                <option value="mesa">📦 ALMACÉN — LA MESA</option>
+                <option value="cypress">📦 ALMACÉN — CYPRESS</option>
+              </select>
+            </label>
+          </div>
+          <span class="edit-tag" id="location-count">9 tipos de planos</span>
+        </div>
+        <div class="plan-list" id="plans-list"></div>
+        <div class="actions">
+          <button class="btn primary" id="copy-plans" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            Copiar este almacén
+          </button>
+          <button class="btn secondary" id="copy-both-plans" type="button">Copiar ambos almacenes</button>
+        </div>
+        <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-plans">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+        <div class="status" id="status-plans" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+    </div>
+
+    <aside class="members-panel" aria-label="Miembros de Blood Moon">
+      <div class="members-head">
+        <div class="members-head-top">
+          <div class="members-heading"><span class="section-icon">👥</span> Miembros</div>
+          <span class="members-count" id="members-online-count">0 EN LÍNEA</span>
+        </div>
+        <div class="members-summary">
+          <span>Integrantes: <strong id="members-total-count">—</strong></span>
+          <span>Conectados: <strong id="members-online-number">—</strong></span>
+        </div>
+      </div>
+      <div class="members-toolbar">
+        <div class="members-connection"><span class="connection-dot" id="members-connection-dot"></span><span id="members-connection-text">Discord sin configurar</span></div>
+        <button class="refresh-members" id="refresh-members" type="button">↻ Actualizar</button>
+      </div>
+      <div class="members-list" id="members-list" aria-live="polite">
+        <div class="members-empty"><strong>Conexión pendiente</strong>Configurá el dominio de Railway para cargar los miembros de Discord.</div>
+      </div>
+      <div class="members-foot">Los miembros se consultan desde Discord. <span class="members-updated" id="members-updated">Todavía sin sincronizar.</span></div>
+    </aside>
+  </div>
+
+  <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
+</div>
+
+<script>
+'use strict';
+const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
+const STORAGE_KEY = 'gtahub_blood_moon_panel_v3';
+// Pegá acá el dominio público generado por Railway, sin /api/members al final.
+// Ejemplo: https://bloodmoon-discord-bot-production.up.railway.app
+const DISCORD_API_BASE = 'https://sladestone-gtahubgithubio-production.up.railway.app';
+const DISCORD_REFRESH_MS = 30000;
+let discordMembers = [];
+let currentUser = null;
+let authToken = sessionStorage.getItem('bloodmoon_discord_token') || '';
+let discordApiReady = false;
+let discordLastUpdated = null;
+let discordFetchInProgress = false;
+const priceDefaults = [
+  {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
+  {emoji:'💉',name:'Fentanilo',minorista:'18K',mayorista:'12K'},
+  {emoji:'💉',name:'Heroína',minorista:'50K',mayorista:'35K'},
+  {emoji:'🍪',name:'Galletitas',minorista:'14K',mayorista:'9K'},
+  {emoji:'🫧',name:'Bongs',minorista:'8K',mayorista:'4K'},
+  {emoji:'🔫',name:'Cargadores',minorista:'23K',mayorista:'20K'},
+  {emoji:'🔫',name:'Glocks',minorista:'475K',mayorista:'445K'},
+  {emoji:'🔫',name:'Vintage',minorista:'24K',mayorista:'21K'},
+  {emoji:'🛍️',name:'Éxtasis',minorista:'8K',mayorista:'3.5K'},
+  {emoji:'📁',name:'Planos',minorista:'14K',mayorista:'10K'},
+  {emoji:'🌷',name:'Tussi',minorista:'60K',mayorista:'50K'}
+];
+const planDefaults = {
+  mesa: [
+    {name:'Arquitectónico',count:'0'},
+    {name:'Robo a Barbería',count:'0'},
+    {name:'Tienda de Ropa',count:'0'},
+    {name:'Gasolinera con Mercado',count:'0'},
+    {name:'Robo a Joyería',count:'0'},
+    {name:'Robo a Licorería',count:'0'},
+    {name:'Robo a Supermercado',count:'0'},
+    {name:'Robo a Farmacia',count:'0'},
+    {name:'Robo a Tienda de Tatuaje',count:'0'}
+  ],
+  cypress: [
+    {name:'Arquitectónico',count:'0'},
+    {name:'Robo a Barbería',count:'0'},
+    {name:'Tienda de Ropa',count:'0'},
+    {name:'Gasolinera con Mercado',count:'0'},
+    {name:'Robo a Joyería',count:'0'},
+    {name:'Robo a Licorería',count:'0'},
+    {name:'Robo a Supermercado',count:'0'},
+    {name:'Robo a Farmacia',count:'0'},
+    {name:'Robo a Tienda de Tatuaje',count:'0'}
+  ]
+};
+let state = {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+let saveTimer = null;
+
+function cloneDefaults(){
+  return {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    if(saved && Array.isArray(saved.prices) && saved.plans && Array.isArray(saved.plans.mesa) && Array.isArray(saved.plans.cypress)){
+      // Migración: versiones anteriores llamaban "Cargas" a los cargadores de pistolas.
+      const prices=saved.prices.map(item=>item && item.name==='Cargas'
+        ? {...item,name:'Cargadores',emoji:'🔫'}
+        : item);
+      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED};
+      // Los precios son fijos: ignorar los valores editados que pudieran quedar guardados de versiones anteriores.
+      if(prices.some((item,index)=>item.name!==saved.prices[index]?.name || item.emoji!==saved.prices[index]?.emoji) || saved.prices.some((item,index)=>item.minorista!==priceDefaults[index]?.minorista || item.mayorista!==priceDefaults[index]?.mayorista)) persist();
+    }
+  }catch(err){console.warn('No se pudo recuperar el panel guardado:',err);}
+}
+function persist(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(err){console.warn('No se pudo guardar el panel:',err);}
+}
+function formatHubDate(iso){
+  const d=new Date(iso);
+  if(Number.isNaN(d.getTime()))return 'Fecha no disponible';
+  const date=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d);
+  const time=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);
+  return `${date} · ${time} (Hora HUB)`;
+}
+function renderHubClock(){
+  const now=new Date();
+  const time=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+  const date=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
+  document.getElementById('hub-clock-time').textContent=time;
+  document.getElementById('hub-clock-date').textContent=date;
+}
+function updateModified(){
+  state.modified=new Date().toISOString();
+  renderModified();
+  persist();
+}
+function renderModified(){
+  const value=formatHubDate(state.modified);
+  document.getElementById('modified-prices').textContent=value;
+  document.getElementById('modified-plans').textContent=value;
+}
+function makeInput(value,attrs,classes){
+  const input=document.createElement('input');
+  input.value=value??'';
+  input.className=classes;
+  Object.entries(attrs).forEach(([k,v])=>input.setAttribute(k,v));
+  return input;
+}
+function renderPrices(){
+  const body=document.getElementById('prices-body');
+  body.textContent='';
+  state.prices.forEach((item,index)=>{
+    const tr=document.createElement('tr');
+    const nameCell=document.createElement('td');
+    const name=document.createElement('div');name.className='item-name';
+    const emoji=document.createElement('span');emoji.className='item-emoji';emoji.textContent=item.emoji;
+    const label=document.createElement('span');label.textContent=item.name;
+    name.append(emoji,label);nameCell.append(name);
+    const minorCell=document.createElement('td');minorCell.className='price-cell';
+    const minor=document.createElement('span');minor.className='price-value';minor.textContent=item.minorista;
+    minor.setAttribute('aria-label',`Precio minorista de ${item.name}`);
+    minorCell.append(minor);
+    const majorCell=document.createElement('td');majorCell.className='price-cell';
+    const major=document.createElement('span');major.className='price-value';major.textContent=item.mayorista;
+    major.setAttribute('aria-label',`Precio mayorista de ${item.name}`);
+    majorCell.append(major);
+    tr.append(nameCell,minorCell,majorCell);body.append(tr);
+  });
+}
+function renderPlans(){
+  const location=document.getElementById('location-select').value;
+  const list=document.getElementById('plans-list');
+  list.textContent='';
+  const plans=state.plans[location];
+  plans.forEach((plan,index)=>{
+    const row=document.createElement('div');row.className='plan-row';
+    const name=document.createElement('div');name.className='plan-name';name.textContent=plan.name;
+    const wrap=document.createElement('label');wrap.className='count-wrap';wrap.textContent='Cantidad';
+    const count=makeInput(plan.count,{'aria-label':`Cantidad de ${plan.name}`,'type':'number','min':'0','step':'1','placeholder':'—','data-index':String(index)},'count-input');
+    count.addEventListener('input',()=>{state.plans[location][index].count=count.value;updateModified();});
+    wrap.append(count);row.append(name,wrap);list.append(row);
+  });
+  document.getElementById('location-count').textContent=`${plans.length} tipos de planos`;
+}
+function priceText(){
+  const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
+  return `💰 **LISTA DE PRECIOS**\n\n🛒 **Minorista** · 📦 **Mayorista**\n\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+}
+function getPlanResponsible(){
+  if(currentUser)return {name:currentUser.displayName||currentUser.username||'Miembro',rank:currentUser.rank||'SIN RANGO'};
+  return {name:'No inició sesión',rank:'Sin rango'};
+}
+function planText(location){
+  const label=location==='mesa'?'LA MESA':'CYPRESS';
+  const responsible=getPlanResponsible();
+  const rows=state.plans[location].map(p=>`**(${Math.max(0,Number.parseInt(p.count,10)||0)})** ${p.name}`);
+  return `# RECUENTO DE PLANOS\n\n👤 **Responsable:** ${responsible.name}\n🏷️ **Rango:** ${responsible.rank}\n\n📦 **ALMACÉN — ${label}**\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+}
+function bothPlansText(){return `${planText('mesa')}\n\n${planText('cypress')}`;}
+
+function discordApiConfigured(){
+  return /^https:\/\//i.test(DISCORD_API_BASE) && !DISCORD_API_BASE.includes('TU-DOMINIO');
+}
+function formatDiscordUpdate(iso){
+  if(!iso)return 'Todavía sin sincronizar.';
+  const value=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(iso));
+  return `Actualizado ${value} · UTC`;
+}
+function setDiscordConnection(stateName,message){
+  const dot=document.getElementById('members-connection-dot');
+  dot.className='connection-dot'+(stateName==='ok'?' ok':stateName==='error'?' error':'');
+  document.getElementById('members-connection-text').textContent=message;
+}
+function presenceInfo(status){
+  const map={online:['En línea','online'],idle:['Ausente','idle'],dnd:['No molestar','dnd'],offline:['Desconectado','offline']};
+  return map[status]||map.offline;
+}
+function initials(value){
+  const parts=String(value||'?').trim().split(/\s+/).filter(Boolean);
+  return (parts.length>1?parts[0][0]+parts[1][0]:parts[0]?.slice(0,2)||'?').toUpperCase();
+}
+function renderDiscordMembers(){
+  const list=document.getElementById('members-list');
+  list.textContent='';
+  const online=discordMembers.filter(member=>member.status==='online').length;
+  document.getElementById('members-online-count').textContent=`${online} EN LÍNEA`;
+  document.getElementById('members-total-count').textContent=String(discordMembers.length);
+  document.getElementById('members-online-number').textContent=String(online);
+  document.getElementById('members-updated').textContent=formatDiscordUpdate(discordLastUpdated);
+  if(!discordMembers.length){
+    const empty=document.createElement('div');empty.className='members-empty';
+    const title=document.createElement('strong');title.textContent=discordApiReady?'No hay miembros para mostrar':'Discord no disponible';
+    const detail=document.createElement('span');detail.textContent=discordApiReady?'No se encontraron miembros con el rol Blood Moon o sus rangos.':'Comprobá que Railway esté activo y que el bot pueda leer los miembros.';
+    empty.append(title,detail);list.append(empty);return;
+  }
+  const rankOrder=['LÍDER','MANO DERECHA','SECRETARIO','TESORERO','DIRECTOR','SUBDIRECTOR','MIEMBRO','JUNIOR','ASPIRANTE','LIMBO','SIN RANGO'];
+  const groups=new Map();
+  discordMembers.forEach(member=>{const rank=member.rank||'SIN RANGO';if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push(member);});
+  const orderedRanks=[...rankOrder.filter(rank=>groups.has(rank)),...Array.from(groups.keys()).filter(rank=>!rankOrder.includes(rank)).sort((a,b)=>a.localeCompare(b,'es'))];
+  orderedRanks.forEach(rankName=>{
+    const group=document.createElement('section');group.className='rank-group';
+    const heading=document.createElement('div');heading.className='rank-group-title';
+    const title=document.createElement('span');title.textContent=rankName;
+    const count=document.createElement('span');count.textContent=String(groups.get(rankName).length);
+    heading.append(title,count);group.append(heading);
+    groups.get(rankName).forEach(member=>{
+      const card=document.createElement('article');card.className='member-card';
+      const avatar=member.avatarUrl?document.createElement('img'):document.createElement('div');
+      if(avatar.tagName==='IMG'){
+        avatar.className='member-avatar';avatar.alt=`Foto de ${member.displayName||member.username||'miembro'}`;avatar.loading='lazy';avatar.src=member.avatarUrl;
+        avatar.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='member-avatar-fallback';fallback.textContent=initials(member.displayName||member.username);avatar.replaceWith(fallback);},{once:true});
+      }else{avatar.className='member-avatar-fallback';avatar.textContent=initials(member.displayName||member.username);}
+      const info=document.createElement('div');info.className='member-info';
+      const display=document.createElement('div');display.className='member-display';display.textContent=member.displayName||member.globalName||member.username||'Usuario Discord';
+      const username=document.createElement('div');username.className='member-username';username.textContent='@'+(member.username||'usuario');
+      const bottom=document.createElement('div');bottom.className='member-bottom';
+      const [presenceLabel,presenceClass]=presenceInfo(member.status);
+      const presence=document.createElement('span');presence.className=`member-presence ${presenceClass}`;
+      const dot=document.createElement('span');dot.className='presence-dot';
+      const label=document.createElement('span');label.textContent=presenceLabel;
+      presence.append(dot,label);bottom.append(presence);info.append(display,username,bottom);card.append(avatar,info);group.append(card);
+    });
+    list.append(group);
+  });
+}
+
+async function refreshDiscordMembers(){
+  if(discordFetchInProgress)return;
+  if(!discordApiConfigured()){
+    setDiscordConnection('','Falta configurar Railway');
+    document.getElementById('members-list').innerHTML='<div class="members-empty"><strong>Conexión pendiente</strong>En el código de index.html, reemplazá DISCORD_API_BASE por el dominio público de Railway.</div>';
+    return;
+  }
+  discordFetchInProgress=true;
+  const refresh=document.getElementById('refresh-members');refresh.disabled=true;refresh.textContent='Cargando…';
+  setDiscordConnection('','Conectando con Discord…');
+  try{
+    const base=DISCORD_API_BASE.replace(/\/+$/,'');
+    const response=await fetch(`${base}/api/members`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+    if(!response.ok){
+      if(response.status===404)throw new Error('La ruta /api/members no existe en Railway. Actualizá el servicio con el ZIP del bot corregido y redeployá.');
+      throw new Error(`API respondió ${response.status}`);
+    }
+    const payload=await response.json();
+    if(!payload.ready)throw new Error(payload.error||'El bot todavía no está conectado.');
+    discordMembers=Array.isArray(payload.members)?payload.members:[];
+    discordApiReady=true;discordLastUpdated=payload.updatedAt||new Date().toISOString();
+    setDiscordConnection('ok','Discord conectado');
+    renderDiscordMembers();
+  }catch(error){
+    discordApiReady=false;
+    setDiscordConnection('error','No se pudo conectar');
+    const list=document.getElementById('members-list');list.textContent='';
+    const empty=document.createElement('div');empty.className='members-empty';
+    const title=document.createElement('strong');title.textContent='No se pudieron cargar los miembros';
+    const detail=document.createElement('span');detail.textContent=`${error.message}. Revisá que Railway tenga desplegada la versión del bot con /api/members, CORS y que el bot esté en línea.`;
+    empty.append(title,detail);list.append(empty);
+    console.warn('Discord API:',error);
+  }finally{
+    discordFetchInProgress=false;refresh.disabled=false;refresh.textContent='↻ Actualizar';
+  }
+}
+
+function renderCurrentUser(){
+  const name=document.getElementById('current-user-name');
+  const rank=document.getElementById('current-user-rank');
+  const button=document.getElementById('discord-login');
+  const wrap=document.getElementById('current-user');
+  const old=wrap.querySelector('img,.current-user-avatar');if(old)old.remove();
+  if(currentUser){
+    name.textContent=currentUser.displayName||currentUser.username||'Usuario Discord';
+    rank.textContent=currentUser.rank||'SIN RANGO';
+    if(currentUser.avatarUrl){const img=document.createElement('img');img.src=currentUser.avatarUrl;img.alt='';wrap.insertBefore(img,wrap.firstChild);}
+    button.textContent='Cerrar sesión';button.dataset.action='logout';
+  }else{
+    name.textContent='No has iniciado sesión';rank.textContent='Discord';
+    button.textContent='Ingresar con Discord';button.dataset.action='login';
+  }
+}
+async function loadCurrentUser(){
+  if(!authToken){currentUser=null;renderCurrentUser();return;}
+  try{
+    const response=await fetch(`${DISCORD_API_BASE.replace(/\/+$/,'')}/api/me`,{headers:{'Authorization':`Bearer ${authToken}`,'Accept':'application/json'},cache:'no-store'});
+    if(!response.ok)throw new Error('Sesión no válida');
+    const payload=await response.json();currentUser=payload.user||null;
+    if(!currentUser)throw new Error('No se encontró el usuario');
+  }catch(error){authToken='';sessionStorage.removeItem('bloodmoon_discord_token');currentUser=null;}
+  renderCurrentUser();
+}
+function handleAuthRedirect(){
+  const hash=new URLSearchParams(window.location.hash.slice(1));
+  const token=hash.get('discord_token');
+  if(token){authToken=token;sessionStorage.setItem('bloodmoon_discord_token',token);history.replaceState(null,'',window.location.pathname+window.location.search);}
+  if(hash.get('auth_error'))history.replaceState(null,'',window.location.pathname+window.location.search);
+}
+function startDiscordLogin(){window.location.href=`${DISCORD_API_BASE.replace(/\/+$/,'')}/auth/discord`;}
+function logoutDiscord(){authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();}
+async function copyText(text,statusId,successMessage){
+  const status=document.getElementById(statusId);
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+    }else{
+      fallbackCopy(text);
+    }
+    status.textContent=successMessage;status.classList.add('show');
+    window.clearTimeout(status._timer);status._timer=window.setTimeout(()=>status.classList.remove('show'),2800);
+  }catch(err){
+    try{fallbackCopy(text);status.textContent=successMessage;status.classList.add('show');}
+    catch(e){status.textContent='No se pudo copiar automáticamente. Seleccioná y copiá el texto manualmente.';status.classList.add('show');}
+  }
+}
+function fallbackCopy(text){
+  const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');
+  area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';
+  document.body.append(area);area.select();area.setSelectionRange(0,area.value.length);
+  const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('No se pudo copiar');
+}
+function setTab(tab){
+  const prices=tab==='prices';
+  document.getElementById('prices-panel').hidden=!prices;
+  document.getElementById('plans-panel').hidden=prices;
+  document.getElementById('tab-prices').classList.toggle('active',prices);
+  document.getElementById('tab-plans').classList.toggle('active',!prices);
+  document.getElementById('tab-prices').setAttribute('aria-selected',String(prices));
+  document.getElementById('tab-plans').setAttribute('aria-selected',String(!prices));
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+document.getElementById('location-select').addEventListener('change',renderPlans);
+document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
+document.getElementById('discord-login').addEventListener('click',()=>{if(document.getElementById('discord-login').dataset.action==='logout')logoutDiscord();else startDiscordLogin();});
+document.getElementById('copy-prices').addEventListener('click',()=>copyText(priceText(),'status-prices','✓ Lista de precios copiada. Ya podés pegarla en Discord.'));
+document.getElementById('copy-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}const loc=document.getElementById('location-select').value;copyText(planText(loc),'status-plans','✓ Recuento del almacén copiado. Ya podés pegarlo en Discord.');});
+document.getElementById('copy-both-plans').addEventListener('click',()=>{if(!currentUser){const st=document.getElementById('status-plans');st.textContent='Iniciá sesión con Discord para copiar el recuento con tu nombre.';st.classList.add('show');return;}copyText(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes copiado.');});
+renderHubClock();
+window.setInterval(renderHubClock,1000);
+handleAuthRedirect();
+loadCurrentUser();
+loadState();
+renderPrices();
+renderPlans();
+renderModified();
+refreshDiscordMembers();
+window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
+</script>
+</body>
+</html>
