@@ -54,7 +54,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
 [hidden]{display:none!important}
 
-.app{width:min(1380px,100%);margin:0 auto;position:relative;z-index:1}
+.app{width:min(1420px,100%);margin:0 auto;position:relative;z-index:1}
 
 /* ===== Topbar ===== */
 .topbar{
@@ -163,9 +163,16 @@ button{cursor:pointer}
 /* ===== Workspace con Panel de Miembros arriba a la derecha ===== */
 .workspace{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 365px;
+  grid-template-columns:minmax(0,1fr) 355px;
   gap:26px;
   align-items:start;
+  transition:grid-template-columns .22s ease;
+}
+.workspace.activities-expanded{
+  grid-template-columns:minmax(0,1fr);
+}
+.workspace.activities-expanded .members-panel{
+  display:none;
 }
 .workspace-main{min-width:0}
 
@@ -417,6 +424,12 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
 /* ===== Panel Actividades (Misiones Hub) ===== */
+.activities-panel{
+  border-color:rgba(229,25,46,.32);
+  background:
+    radial-gradient(circle at 85% 0%,rgba(229,25,46,.14),transparent 42%),
+    linear-gradient(155deg,rgba(24,10,16,.92),rgba(10,5,8,.96));
+}
 .activities-bar{
   display:flex;
   align-items:center;
@@ -425,9 +438,9 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   flex-wrap:wrap;
   margin-bottom:16px;
   padding:12px 16px;
-  border:1px solid var(--line);
+  border:1px solid rgba(229,25,46,.24);
   border-radius:14px;
-  background:var(--surface);
+  background:linear-gradient(90deg,rgba(229,25,46,.09),rgba(255,255,255,.02));
 }
 .activities-url{
   display:flex;
@@ -439,34 +452,47 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   font-weight:650;
 }
 .activities-url code{
-  color:#f2e7f4;
-  background:rgba(0,0,0,.32);
-  border:1px solid var(--line);
+  color:#ffd6da;
+  background:rgba(9,4,7,.72);
+  border:1px solid rgba(229,25,46,.25);
   border-radius:8px;
-  padding:5px 9px;
+  padding:5px 10px;
   font-size:11.5px;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  max-width:420px;
+  max-width:380px;
+}
+.activities-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.activities-frame-shell{
+  position:relative;
+  border:1px solid rgba(229,25,46,.34);
+  border-radius:18px;
+  padding:8px;
+  background:linear-gradient(145deg,rgba(229,25,46,.14),rgba(10,5,8,.92) 45%,rgba(214,219,229,.05));
+  box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 28px rgba(229,25,46,.08);
 }
 .activities-frame-wrap{
   position:relative;
   width:100%;
-  height:min(760px,76vh);
-  min-height:520px;
-  border:1px solid var(--line-strong);
-  border-radius:16px;
+  height:min(880px,84vh);
+  min-height:660px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;
   overflow:hidden;
-  background:#0a0508;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  background:#090407;
+  transition:height .22s ease,min-height .22s ease;
+}
+.activities-frame-wrap.is-large{
+  height:min(1080px,92vh);
+  min-height:820px;
 }
 .activities-frame{
   width:100%;
   height:100%;
   border:0;
   display:block;
-  background:#0a0508;
+  background:#090407;
 }
 .activities-hint{
   margin-top:12px;
@@ -681,7 +707,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .plan-list{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
   .activities-url code{max-width:210px}
-  .activities-frame-wrap{height:540px;min-height:420px}
+  .activities-frame-wrap,.activities-frame-wrap.is-large{height:680px;min-height:540px}
   .footer{flex-direction:column}
 }
 @media(max-width:560px){
@@ -720,7 +746,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
     </div>
   </header>
 
-  <div class="workspace">
+  <div class="workspace" id="workspace">
     <div class="workspace-main">
       <section class="hero">
         <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
@@ -812,39 +838,42 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
           </div>
         </section>
 
-        <section class="panel" id="activities-panel" role="tabpanel" aria-labelledby="tab-activities" hidden>
+        <section class="panel activities-panel" id="activities-panel" role="tabpanel" aria-labelledby="tab-activities" hidden>
           <div class="panel-head">
             <div class="section-title">
               <div class="section-icon">⚡</div>
-              <div><h2>Actividades</h2><p>Misiones Hub · Panel integrado de actividades</p></div>
+              <div><h2>Actividades</h2><p>Misiones Hub · Integrado con la estética de Blood Moon</p></div>
             </div>
-            <span class="edit-tag">🌐 Misiones Hub</span>
+            <span class="edit-tag">★ Misiones Hub</span>
           </div>
           <div class="panel-body">
             <div class="activities-bar">
               <div class="activities-url">
-                <span>Origen:</span>
+                <span>Hub:</span>
                 <code id="activities-url-label">https://peron4thewin.github.io/misiones-hub/</code>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="activities-actions">
+                <button class="btn secondary" id="toggle-activities-size" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">⤢ Modo ancho</button>
                 <button class="btn secondary" id="reload-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Recargar</button>
                 <a class="btn primary" id="open-activities-external" href="https://peron4thewin.github.io/misiones-hub/" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:7px 14px;font-size:11px">
                   Abrir en pestaña nueva ↗
                 </a>
               </div>
             </div>
-            <div class="activities-frame-wrap">
-              <iframe
-                class="activities-frame"
-                id="activities-frame"
-                src="about:blank"
-                data-src="https://peron4thewin.github.io/misiones-hub/"
-                title="Actividades — Misiones Hub"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-              ></iframe>
+            <div class="activities-frame-shell">
+              <div class="activities-frame-wrap" id="activities-frame-wrap">
+                <iframe
+                  class="activities-frame"
+                  id="activities-frame"
+                  src="about:blank"
+                  data-src="https://peron4thewin.github.io/misiones-hub/"
+                  title="Actividades — Misiones Hub"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
             </div>
-            <p class="activities-hint">Si el sitio externo no carga dentro del marco por restricciones del navegador o de su servidor, usá el botón <strong>Abrir en pestaña nueva</strong>.</p>
+            <p class="activities-hint">Usá <strong>Modo ancho</strong> para ocultar la barra lateral de miembros y darle todo el ancho de la pantalla al panel de actividades.</p>
           </div>
         </section>
       </main>
@@ -893,6 +922,7 @@ let authToken = sessionStorage.getItem('bloodmoon_discord_token') || '';
 let discordApiReady = false;
 let discordLastUpdated = null;
 let discordFetchInProgress = false;
+let activitiesLargeMode = false;
 
 const priceDefaults = [
   {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
@@ -1258,12 +1288,27 @@ function ensureActivitiesLoaded(forceReload){
   }
 }
 
+function toggleActivitiesLargeMode(){
+  activitiesLargeMode=!activitiesLargeMode;
+  document.getElementById('workspace').classList.toggle('activities-expanded',activitiesLargeMode);
+  document.getElementById('activities-frame-wrap').classList.toggle('is-large',activitiesLargeMode);
+  const btn=document.getElementById('toggle-activities-size');
+  btn.textContent=activitiesLargeMode?'⤡ Tamaño normal':'⤢ Modo ancho';
+}
+
 function setTab(tab){
   const validTabs=['prices','plans','activities'];
   const activeTab=validTabs.includes(tab)?tab:'prices';
   document.getElementById('prices-panel').hidden=activeTab!=='prices';
   document.getElementById('plans-panel').hidden=activeTab!=='plans';
   document.getElementById('activities-panel').hidden=activeTab!=='activities';
+
+  if(activeTab!=='activities' && activitiesLargeMode){
+    activitiesLargeMode=false;
+    document.getElementById('workspace').classList.remove('activities-expanded');
+    document.getElementById('activities-frame-wrap').classList.remove('is-large');
+    document.getElementById('toggle-activities-size').textContent='⤢ Modo ancho';
+  }
 
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     const isCurrent=btn.dataset.tab===activeTab;
@@ -1277,6 +1322,7 @@ function setTab(tab){
 }
 
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+document.getElementById('toggle-activities-size').addEventListener('click',toggleActivitiesLargeMode);
 document.getElementById('reload-activities').addEventListener('click',()=>ensureActivitiesLoaded(true));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
