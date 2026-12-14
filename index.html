@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090611">
+<title>GTAHUB | Blood Moon — Panel de datos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23090611'/%3E%3Cpath d='M42 8a23 23 0 1 0 14 40A25 25 0 0 1 42 8Z' fill='%23ff2d87'/%3E%3Cpath d='M13 48 32 14l19 34H13Z' fill='none' stroke='%23ff9e2c' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08050f;
+  --panel:rgba(18,10,29,.88);
+  --panel-2:rgba(27,15,41,.88);
+  --line:rgba(255,255,255,.12);
+  --line-strong:rgba(255,255,255,.2);
+  --text:#f8f4fb;
+  --muted:#a99caf;
+  --pink:#ff2d87;
+  --pink-soft:#ff9ac6;
+  --orange:#ff9e2c;
+  --green:#8dffa0;
+  --u:1;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(255,45,135,.16),transparent 35%),
+    radial-gradient(ellipse at 88% 92%,rgba(255,158,44,.10),transparent 34%),
+    linear-gradient(135deg,#08050f 0%,#10091a 50%,#08050f 100%);
+  min-height:100vh;padding:34px 20px 48px;overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.035) 35px 36px);mask-image:linear-gradient(to bottom,black,transparent 85%)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(1100px,100%);margin:0 auto;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{width:48px;height:48px;flex:none;border:1px solid rgba(255,45,135,.55);border-radius:14px;background:linear-gradient(145deg,rgba(255,45,135,.2),rgba(255,158,44,.1));display:grid;place-items:center;box-shadow:0 0 28px rgba(255,45,135,.13)}
+.brand-mark svg{width:28px;height:28px}
+.brand-kicker{color:var(--pink-soft);font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
+.brand-title{margin-top:4px;font-size:19px;font-weight:900;letter-spacing:.045em;text-transform:uppercase}
+.top-tag{border:1px solid var(--line);background:rgba(10,6,18,.65);border-radius:999px;padding:9px 13px;color:var(--muted);font-size:11px;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.hero{margin-bottom:22px}
+.hero-eyebrow{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.live-dot{height:8px;width:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+h1{font-size:clamp(30px,5vw,52px);line-height:.98;margin:13px 0 9px;font-weight:950;letter-spacing:-.04em;text-transform:uppercase}
+h1 span{color:var(--pink);text-shadow:0 5px 24px rgba(255,45,135,.28)}
+.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.tabs{display:flex;gap:8px;padding:7px;background:rgba(8,5,15,.72);border:1px solid var(--line);border-radius:16px;width:fit-content;margin:24px 0 16px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.tab{display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:11px;padding:12px 17px;background:transparent;color:var(--muted);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transition:.18s}
+.tab svg{width:17px;height:17px}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.045)}
+.tab.active{color:white;background:linear-gradient(110deg,rgba(255,45,135,.2),rgba(255,158,44,.09));border-color:rgba(255,45,135,.35);box-shadow:inset 0 0 20px rgba(255,45,135,.06)}
+.tab.active svg{color:var(--pink)}
+.panel{border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(145deg,rgba(20,12,31,.96),rgba(11,7,18,.94));box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:23px 25px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,45,135,.065),transparent 58%)}
+.section-title{display:flex;align-items:center;gap:12px}
+.section-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,45,135,.12);border:1px solid rgba(255,45,135,.22);font-size:19px}
+.section-title h2{font-size:17px;margin:0;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.section-title p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.edit-tag{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(255,158,44,.25);background:rgba(255,158,44,.07);border-radius:999px;padding:7px 10px;white-space:nowrap}
+.panel-body{padding:20px 25px 24px}
+.legend{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.legend span{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:8px;color:#d9d0de;font-size:11px;font-weight:800;letter-spacing:.05em}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+thead th{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);text-align:left;padding:13px 15px;background:rgba(255,255,255,.035);border-bottom:1px solid var(--line)}
+thead th:not(:first-child){text-align:right}
+tbody td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,.065);font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+.item-name{display:flex;align-items:center;gap:11px;font-weight:750}
+.item-emoji{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.055);font-size:17px;flex:none}
+.price-cell{text-align:right}
+.price-value{display:inline-block;min-width:98px;max-width:100%;text-align:right;border:1px solid transparent;background:rgba(255,255,255,.035);color:var(--text);font-weight:850;font-variant-numeric:tabular-nums;border-radius:8px;padding:8px 9px;white-space:nowrap;user-select:text}
+.plan-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+.location-select-wrap{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+select{appearance:none;min-width:210px;border:1px solid var(--line-strong);border-radius:10px;color:var(--text);background:#171020;padding:11px 36px 11px 13px;font-weight:800;font-size:13px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ff9ac6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:rgba(255,45,135,.65)}
+.plan-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid rgba(255,255,255,.09);border-radius:11px;background:rgba(255,255,255,.025);min-width:0}
+.plan-row:hover{background:rgba(255,255,255,.045)}
+.plan-name{font-size:13px;font-weight:700;line-height:1.3;min-width:0}
+.count-wrap{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;flex:none}
+.count-input{width:54px;text-align:center;border:1px solid rgba(255,158,44,.24);background:rgba(255,158,44,.07);color:#ffd39c;border-radius:8px;padding:7px 4px;font-size:14px;font-weight:900;outline:none;font-variant-numeric:tabular-nums}
+.count-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,158,44,.1)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line-strong);border-radius:11px;padding:12px 16px;background:rgba(255,255,255,.045);color:var(--text);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;transition:.16s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(105deg,#d91f70,#fa7438);border-color:transparent;box-shadow:0 8px 22px rgba(255,45,135,.18)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.secondary{color:#ffcf9b;border-color:rgba(255,158,44,.28);background:rgba(255,158,44,.07)}
+.btn svg{width:16px;height:16px}
+.modified{display:flex;align-items:flex-start;gap:11px;margin-top:18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.17)}
+.modified .clock{font-size:17px;line-height:1.2}
+.modified-label{font-size:10px;color:var(--muted);font-weight:900;letter-spacing:.17em;text-transform:uppercase;margin-bottom:5px}
+.modified-value{font-size:12px;font-weight:800;line-height:1.45;color:#e7dce9;font-variant-numeric:tabular-nums}
+.hub-note{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.status{min-height:18px;margin-top:12px;color:var(--green);font-size:12px;font-weight:700;opacity:0;transition:opacity .2s}
+.status.show{opacity:1}
+.footer{display:flex;justify-content:space-between;gap:14px;margin:16px 3px 0;color:#766b80;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+[hidden]{display:none!important}
+@media(max-width:700px){body{padding:22px 13px 34px}.topbar{align-items:flex-start}.top-tag{font-size:9px;padding:8px}.brand-title{font-size:15px}.brand-mark{width:42px;height:42px}.panel-head{padding:18px 16px 15px}.panel-body{padding:16px}.plan-list{grid-template-columns:1fr}.tab{padding:11px 13px;font-size:11px}.tabs{width:100%}.tab{flex:1;justify-content:center}.edit-tag{display:none}.footer{flex-direction:column}}
+@media(max-width:430px){.brand-kicker{font-size:9px}.top-tag{display:none}.section-title h2{font-size:14px}.location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}.location-select-wrap select{width:100%}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M22.7 3.5A12.8 12.8 0 1 0 29 25.8 14 14 0 0 1 22.7 3.5Z" stroke="#ff2d87" stroke-width="2.2"/><path d="m5.5 26 10.4-19 10.5 19H5.5Z" stroke="#ff9e2c" stroke-width="1.8"/><path d="M10.2 21.6h11.5" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>
+      </div>
+      <div>
+        <div class="brand-kicker">GTAHUB · Roleplay</div>
+        <div class="brand-title">Blood Moon / Panel interno</div>
+      </div>
+    </div>
+    <div class="top-tag">Los Santos · Control de datos</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-eyebrow"><span class="live-dot"></span> Sistema de gestión · Blood Moon</div>
+    <h1>Panel de <span>precios</span><br>y recuentos</h1>
+    <p>Consultá, modificá y copiá los datos para compartirlos directamente en Discord.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+    <button class="tab active" id="tab-prices" role="tab" aria-selected="true" aria-controls="prices-panel" data-tab="prices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><path d="M7.5 7.5h.01"/></svg>
+      Precios
+    </button>
+    <button class="tab" id="tab-plans" role="tab" aria-selected="false" aria-controls="plans-panel" data-tab="plans">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+      Recuento de planos
+    </button>
+  </nav>
+
+  <main>
+    <section class="panel" id="prices-panel" role="tabpanel" aria-labelledby="tab-prices">
+      <div class="panel-head">
+        <div class="section-title">
+          <div class="section-icon">💰</div>
+          <div><h2>Lista de precios</h2><p>Valores minoristas y mayoristas · Solo consulta</p></div>
+        </div>
+        <span class="edit-tag">🔒 Solo lectura</span>
+      </div>
+      <div class="panel-body">
+        <div class="legend"><span>🛒 MINORISTA</span><span>📦 MAYORISTA</span><span>★ BLOOD MOON</span></div>
+        <div class="table-wrap">
+          <table aria-label="Lista de precios">
+            <thead><tr><th>Producto</th><th>🛒 Minorista</th><th>📦 Mayorista</th></tr></thead>
+            <tbody id="prices-body"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="copy-prices" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            Copiar lista de precios
+          </button>
+        </div>
+        <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-prices">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+        <div class="status" id="status-prices" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="plans-panel" role="tabpanel" aria-labelledby="tab-plans" hidden>
+      <div class="panel-head">
+        <div class="section-title">
+          <div class="section-icon">📦</div>
+          <div><h2>Recuento de planos</h2><p>Blood Moon · Inventario por almacén</p></div>
+        </div>
+        <span class="edit-tag">✎ Cantidades editables</span>
+      </div>
+      <div class="panel-body">
+        <div class="plan-toolbar">
+          <label class="location-select-wrap" for="location-select">Elegir almacén
+            <select id="location-select">
+              <option value="mesa">📦 ALMACÉN — LA MESA</option>
+              <option value="cypress">📦 ALMACÉN — CYPRESS</option>
+            </select>
+          </label>
+          <span class="edit-tag" id="location-count">9 tipos de planos</span>
+        </div>
+        <div class="plan-list" id="plans-list"></div>
+        <div class="actions">
+          <button class="btn primary" id="copy-plans" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            Copiar este almacén
+          </button>
+          <button class="btn secondary" id="copy-both-plans" type="button">Copiar ambos almacenes</button>
+        </div>
+        <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-plans">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+        <div class="status" id="status-plans" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
+</div>
+
+<script>
+'use strict';
+const INITIAL_MODIFIED = '2026-12-04T20:29:00Z';
+const STORAGE_KEY = 'gtahub_blood_moon_panel_v1';
+const priceDefaults = [
+  {emoji:'💊',name:'PCP',minorista:'16K',mayorista:'10K'},
+  {emoji:'💉',name:'Fentanilo',minorista:'18K',mayorista:'12K'},
+  {emoji:'💉',name:'Heroína',minorista:'50K',mayorista:'35K'},
+  {emoji:'🍪',name:'Galletitas',minorista:'14K',mayorista:'9K'},
+  {emoji:'🫧',name:'Bongs',minorista:'8K',mayorista:'4K'},
+  {emoji:'🔫',name:'Cargadores',minorista:'23K',mayorista:'20K'},
+  {emoji:'🔫',name:'Glocks',minorista:'475K',mayorista:'445K'},
+  {emoji:'🔫',name:'Vintage',minorista:'24K',mayorista:'21K'},
+  {emoji:'🛍️',name:'Éxtasis',minorista:'8K',mayorista:'3.5K'},
+  {emoji:'📁',name:'Planos',minorista:'14K',mayorista:'10K'},
+  {emoji:'🌷',name:'Tussi',minorista:'60K',mayorista:'50K'}
+];
+const planDefaults = {
+  mesa: [
+    {name:'Arquitectónico',count:''},
+    {name:'Robo a Barbería',count:'6'},
+    {name:'Tienda de Ropa',count:'12'},
+    {name:'Gasolinera con Mercado',count:'4'},
+    {name:'Robo a Joyería',count:'6'},
+    {name:'Robo a Licorería',count:'6'},
+    {name:'Robo a Supermercado',count:'6'},
+    {name:'Robo a Farmacia',count:''},
+    {name:'Robo a Tienda de Tatuaje',count:'6'}
+  ],
+  cypress: [
+    {name:'Arquitectónico',count:'19'},
+    {name:'Robo a Barbería',count:'16'},
+    {name:'Tienda de Ropa',count:'20'},
+    {name:'Gasolinera con Mercado',count:'20'},
+    {name:'Robo a Joyería',count:'16'},
+    {name:'Robo a Licorería',count:''},
+    {name:'Robo a Supermercado',count:'18'},
+    {name:'Robo a Farmacia',count:''},
+    {name:'Robo a Tienda de Tatuaje',count:'20'}
+  ]
+};
+let state = {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+let saveTimer = null;
+
+function cloneDefaults(){
+  return {prices:priceDefaults.map(x=>({...x})),plans:{mesa:planDefaults.mesa.map(x=>({...x})),cypress:planDefaults.cypress.map(x=>({...x}))},modified:INITIAL_MODIFIED};
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    if(saved && Array.isArray(saved.prices) && saved.plans && Array.isArray(saved.plans.mesa) && Array.isArray(saved.plans.cypress)){
+      // Migración: versiones anteriores llamaban "Cargas" a los cargadores de pistolas.
+      const prices=saved.prices.map(item=>item && item.name==='Cargas'
+        ? {...item,name:'Cargadores',emoji:'🔫'}
+        : item);
+      state={prices:priceDefaults.map(x=>({...x})),plans:saved.plans,modified:saved.modified||INITIAL_MODIFIED};
+      // Los precios son fijos: ignorar los valores editados que pudieran quedar guardados de versiones anteriores.
+      if(prices.some((item,index)=>item.name!==saved.prices[index]?.name || item.emoji!==saved.prices[index]?.emoji) || saved.prices.some((item,index)=>item.minorista!==priceDefaults[index]?.minorista || item.mayorista!==priceDefaults[index]?.mayorista)) persist();
+    }
+  }catch(err){console.warn('No se pudo recuperar el panel guardado:',err);}
+}
+function persist(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(err){console.warn('No se pudo guardar el panel:',err);}
+}
+function formatHubDate(iso){
+  const d=new Date(iso);
+  if(Number.isNaN(d.getTime()))return 'Fecha no disponible';
+  const date=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d);
+  const time=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);
+  return `${date} · ${time} (Hora HUB)`;
+}
+function updateModified(){
+  state.modified=new Date().toISOString();
+  renderModified();
+  persist();
+}
+function renderModified(){
+  const value=formatHubDate(state.modified);
+  document.getElementById('modified-prices').textContent=value;
+  document.getElementById('modified-plans').textContent=value;
+}
+function makeInput(value,attrs,classes){
+  const input=document.createElement('input');
+  input.value=value??'';
+  input.className=classes;
+  Object.entries(attrs).forEach(([k,v])=>input.setAttribute(k,v));
+  return input;
+}
+function renderPrices(){
+  const body=document.getElementById('prices-body');
+  body.textContent='';
+  state.prices.forEach((item,index)=>{
+    const tr=document.createElement('tr');
+    const nameCell=document.createElement('td');
+    const name=document.createElement('div');name.className='item-name';
+    const emoji=document.createElement('span');emoji.className='item-emoji';emoji.textContent=item.emoji;
+    const label=document.createElement('span');label.textContent=item.name;
+    name.append(emoji,label);nameCell.append(name);
+    const minorCell=document.createElement('td');minorCell.className='price-cell';
+    const minor=document.createElement('span');minor.className='price-value';minor.textContent=item.minorista;
+    minor.setAttribute('aria-label',`Precio minorista de ${item.name}`);
+    minorCell.append(minor);
+    const majorCell=document.createElement('td');majorCell.className='price-cell';
+    const major=document.createElement('span');major.className='price-value';major.textContent=item.mayorista;
+    major.setAttribute('aria-label',`Precio mayorista de ${item.name}`);
+    majorCell.append(major);
+    tr.append(nameCell,minorCell,majorCell);body.append(tr);
+  });
+}
+function renderPlans(){
+  const location=document.getElementById('location-select').value;
+  const list=document.getElementById('plans-list');
+  list.textContent='';
+  const plans=state.plans[location];
+  plans.forEach((plan,index)=>{
+    const row=document.createElement('div');row.className='plan-row';
+    const name=document.createElement('div');name.className='plan-name';name.textContent=plan.name;
+    const wrap=document.createElement('label');wrap.className='count-wrap';wrap.textContent='Cantidad';
+    const count=makeInput(plan.count,{'aria-label':`Cantidad de ${plan.name}`,'type':'number','min':'0','step':'1','placeholder':'—','data-index':String(index)},'count-input');
+    count.addEventListener('input',()=>{state.plans[location][index].count=count.value;updateModified();});
+    wrap.append(count);row.append(name,wrap);list.append(row);
+  });
+  document.getElementById('location-count').textContent=`${plans.length} tipos de planos`;
+}
+function priceText(){
+  const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
+  return `💰 **LISTA DE PRECIOS**\n\n🛒 **Minorista** · 📦 **Mayorista**\n\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+}
+function planText(location){
+  const label=location==='mesa'?'LA MESA':'CYPRESS';
+  const rows=state.plans[location].map(p=>`**(N° ${p.count||''})** ${p.name}.`);
+  return `# RECUENTO DE PLANOS\n\n📦 **ALMACÉN — ${label}**\n${rows.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
+}
+function bothPlansText(){return `${planText('mesa')}\n\n${planText('cypress')}`;}
+async function copyText(text,statusId,successMessage){
+  const status=document.getElementById(statusId);
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+    }else{
+      fallbackCopy(text);
+    }
+    status.textContent=successMessage;status.classList.add('show');
+    window.clearTimeout(status._timer);status._timer=window.setTimeout(()=>status.classList.remove('show'),2800);
+  }catch(err){
+    try{fallbackCopy(text);status.textContent=successMessage;status.classList.add('show');}
+    catch(e){status.textContent='No se pudo copiar automáticamente. Seleccioná y copiá el texto manualmente.';status.classList.add('show');}
+  }
+}
+function fallbackCopy(text){
+  const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');
+  area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';
+  document.body.append(area);area.select();area.setSelectionRange(0,area.value.length);
+  const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('No se pudo copiar');
+}
+function setTab(tab){
+  const prices=tab==='prices';
+  document.getElementById('prices-panel').hidden=!prices;
+  document.getElementById('plans-panel').hidden=prices;
+  document.getElementById('tab-prices').classList.toggle('active',prices);
+  document.getElementById('tab-plans').classList.toggle('active',!prices);
+  document.getElementById('tab-prices').setAttribute('aria-selected',String(prices));
+  document.getElementById('tab-plans').setAttribute('aria-selected',String(!prices));
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+document.getElementById('location-select').addEventListener('change',renderPlans);
+document.getElementById('copy-prices').addEventListener('click',()=>copyText(priceText(),'status-prices','✓ Lista de precios copiada. Ya podés pegarla en Discord.'));
+document.getElementById('copy-plans').addEventListener('click',()=>{const loc=document.getElementById('location-select').value;copyText(planText(loc),'status-plans','✓ Recuento del almacén copiado. Ya podés pegarlo en Discord.');});
+document.getElementById('copy-both-plans').addEventListener('click',()=>copyText(bothPlansText(),'status-plans','✓ Recuento de ambos almacenes copiado.'));
+loadState();
+renderPrices();
+renderPlans();
+renderModified();
+</script>
+</body>
+</html>
