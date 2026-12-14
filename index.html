@@ -123,8 +123,6 @@ button{cursor:pointer}
   font-variant-numeric:tabular-nums;
   text-shadow:0 0 20px rgba(229,25,46,.3);
 }
-.hub-clock-date{margin-top:2px;color:#d6cad8;font-size:11px;font-weight:600;text-transform:capitalize;font-variant-numeric:tabular-nums}
-.hub-clock-zone{margin-top:2px;color:var(--silver);font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.8}
 
 .current-user{
   display:flex;
@@ -701,12 +699,20 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
 .gallery-status.error{color:#ff9aa2}
 .gallery-grid[hidden]{display:none!important}
 .gallery-more{display:flex;margin:18px auto 0}
-.gallery-lightbox{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:30px;background:rgba(0,0,0,.92);backdrop-filter:blur(9px)}
+.gallery-lightbox{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:54px 20px 22px;background:rgba(0,0,0,.94);backdrop-filter:blur(9px)}
 .gallery-lightbox[hidden]{display:none!important}
-.gallery-lightbox img{max-width:min(94vw,1500px);max-height:78vh;object-fit:contain;border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.55)}
-.gallery-lightbox-close{position:absolute;top:18px;right:22px;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:50%;background:#180b10;color:#fff;font-size:28px;line-height:1}
-.gallery-lightbox-caption{max-width:90vw;color:#e8dce9;font-size:12px;text-align:center}
-@media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-lightbox{padding:14px}.gallery-lightbox img{max-width:96vw;max-height:76vh}}
+.gallery-lightbox-stage{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:min(72vh,900px);min-height:180px;overflow:hidden}
+.gallery-lightbox-stage img{display:block;max-width:min(82vw,1450px);max-height:70vh;width:auto;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;transition:transform .12s ease;border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.55);user-select:none}
+.gallery-lightbox-close{position:absolute;top:16px;right:20px;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:50%;background:#180b10;color:#fff;font-size:28px;line-height:1}
+.gallery-lightbox-nav,.gallery-control-btn{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(24,11,16,.94);color:#fff;font-size:22px;font-weight:850;cursor:pointer;transition:background .15s,border-color .15s}
+.gallery-lightbox-nav{width:44px;min-width:44px;height:54px;font-size:32px}
+.gallery-lightbox-nav:hover,.gallery-control-btn:hover{border-color:rgba(229,25,46,.65);background:rgba(229,25,46,.22)}
+.gallery-lightbox-controls{display:flex;align-items:center;justify-content:center;gap:8px}
+.gallery-zoom-level{min-width:54px;color:#fff;font-size:12px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums}
+.gallery-reset-btn{font-size:11px;min-width:auto}
+.gallery-lightbox-caption{max-width:90vw;color:#e8dce9;font-size:12px;text-align:center;text-transform:capitalize}
+.gallery-lightbox-position{color:var(--muted);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-lightbox{padding:58px 8px 18px}.gallery-lightbox-stage{gap:5px;height:64vh}.gallery-lightbox-stage img{max-width:calc(100vw - 112px);max-height:62vh}.gallery-lightbox-nav{width:34px;min-width:34px;height:46px;padding:0;font-size:27px}.gallery-lightbox-controls{gap:6px}.gallery-control-btn{min-width:38px;height:38px}.gallery-reset-btn{font-size:10px;padding:0 9px}}
 
 /* ===== Responsive ===== */
 @media(max-width:1080px){
@@ -762,11 +768,9 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
     </div>
     <div class="topbar-right">
       <button class="auth-button expand-toggle" id="expanded-mode-toggle" type="button" aria-pressed="false" title="Ampliar el espacio de trabajo">⛶ Modo ampliado</button>
-      <div class="hub-clock" aria-label="Hora actual de GTAHUB">
-        <div class="hub-clock-label"><span class="live-dot"></span> HORA ACTUAL · GTAHUB</div>
-        <div class="hub-clock-time" id="hub-clock-time">--:--:--</div>
-        <div class="hub-clock-date" id="hub-clock-date">Cargando fecha…</div>
-        <div class="hub-clock-zone">HORA HUB · GMT+0</div>
+      <div class="hub-clock" aria-label="Hora actual HUB">
+        <div class="hub-clock-label"><span class="live-dot"></span> HORA ACTUAL HUB</div>
+        <div class="hub-clock-time" id="hub-clock-time">--:--</div>
       </div>
       <div class="current-user" id="current-user" aria-live="polite">
         <div class="current-user-meta">
@@ -988,14 +992,25 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
     </aside>
   </div>
 
-  <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
+  <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span></footer>
 <div class="gm-modal-backdrop" id="gm-modal-backdrop" aria-hidden="true">
   <div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title" id="gm-modal-content"></div>
 </div>
 <div class="gallery-lightbox" id="gallery-lightbox" aria-hidden="true" hidden>
   <button class="gallery-lightbox-close" id="gallery-lightbox-close" type="button" aria-label="Cerrar imagen">×</button>
-  <img id="gallery-lightbox-image" alt="Imagen de Discord">
+  <div class="gallery-lightbox-stage" id="gallery-lightbox-stage">
+    <button class="gallery-lightbox-nav" id="gallery-prev" type="button" aria-label="Imagen anterior" title="Anterior">‹</button>
+    <img id="gallery-lightbox-image" alt="Imagen de Discord">
+    <button class="gallery-lightbox-nav" id="gallery-next" type="button" aria-label="Imagen siguiente" title="Siguiente">›</button>
+  </div>
+  <div class="gallery-lightbox-controls" role="group" aria-label="Controles de imagen">
+    <button class="gallery-control-btn" id="gallery-zoom-out" type="button" aria-label="Alejar" title="Alejar">−</button>
+    <span class="gallery-zoom-level" id="gallery-zoom-level">100%</span>
+    <button class="gallery-control-btn" id="gallery-zoom-in" type="button" aria-label="Acercar" title="Acercar">+</button>
+    <button class="gallery-control-btn gallery-reset-btn" id="gallery-zoom-reset" type="button">Restablecer</button>
+  </div>
   <div class="gallery-lightbox-caption" id="gallery-lightbox-caption"></div>
+  <div class="gallery-lightbox-position" id="gallery-lightbox-position"></div>
 </div>
 
 </div>
@@ -1115,10 +1130,8 @@ function formatHubDate(iso){
 }
 function renderHubClock(){
   const now=new Date();
-  const time=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
-  const date=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
+  const time=new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
   document.getElementById('hub-clock-time').textContent=time;
-  document.getElementById('hub-clock-date').textContent=date;
 }
 function updateModified(){
   state.modified=new Date().toISOString();
@@ -1287,8 +1300,22 @@ function renderDiscordMembers(){
   });
 }
 
+function showMembersLocked(message='Iniciá sesión con Discord. Solo quienes pertenezcan al servidor y tengan el rol Blood Moon pueden ver los miembros.'){
+  discordMembers=[];discordApiReady=false;discordLastUpdated=null;
+  setDiscordConnection('',authToken?'Verificando acceso':'Iniciá sesión');
+  document.getElementById('members-total-count').textContent='—';
+  document.getElementById('members-online-number').textContent='—';
+  document.getElementById('members-online-count').textContent='—';
+  document.getElementById('members-updated').textContent='Acceso restringido';
+  const list=document.getElementById('members-list');list.textContent='';
+  const empty=document.createElement('div');empty.className='members-empty';
+  const title=document.createElement('strong');title.textContent='Lista de miembros protegida';
+  const detail=document.createElement('span');detail.textContent=message;
+  empty.append(title,detail);list.append(empty);
+}
 async function refreshDiscordMembers(){
   if(discordFetchInProgress)return;
+  if(!authToken||!currentUser){showMembersLocked();return;}
   if(!discordApiConfigured()){
     setDiscordConnection('','Falta configurar Railway');
     document.getElementById('members-list').innerHTML='<div class="members-empty"><strong>Conexión pendiente</strong>En el código de index.html, reemplazá DISCORD_API_BASE por el dominio público de Railway.</div>';
@@ -1299,10 +1326,16 @@ async function refreshDiscordMembers(){
   setDiscordConnection('','Conectando con Discord…');
   try{
     const base=DISCORD_API_BASE.replace(/\/+$/,'');
-    const response=await fetch(`${base}/api/members`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+    const response=await fetch(`${base}/api/members`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json','Authorization':`Bearer ${authToken}`}});
     if(!response.ok){
+      const errorPayload=await response.json().catch(()=>({}));
+      if(response.status===401||response.status===403){
+        authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();
+        clearPrivatePanelData(errorPayload.error||'Tu cuenta debe pertenecer al servidor y tener el rol Blood Moon.');
+        return;
+      }
       if(response.status===404)throw new Error('La ruta /api/members no existe en Railway. Actualizá el servicio y redeployá.');
-      throw new Error(`API respondió ${response.status}`);
+      throw new Error(errorPayload.error||`API respondió ${response.status}`);
     }
     const payload=await response.json();
     if(!payload.ready)throw new Error(payload.error||'El bot todavía no está conectado.');
@@ -1340,14 +1373,25 @@ function renderCurrentUser(){
     button.textContent='Ingresar con Discord';button.dataset.action='login';
   }
 }
+function clearPrivatePanelData(message='Iniciá sesión con Discord y verificá que tu cuenta pertenezca al servidor con el rol Blood Moon.'){
+  discordMembers=[];discordApiReady=false;discordLastUpdated=null;
+  galleryImages=[];galleryCursor=null;galleryHasMore=false;galleryLoading=false;galleryLoaded=false;
+  closeGalleryImage();
+  renderDiscordGallery();
+  showMembersLocked(message);
+  gallerySetConnectionState('Acceso restringido');
+  gallerySetStatus('');
+  gallerySetEmpty('Galería protegida',message);
+}
 async function loadCurrentUser(){
-  if(!authToken){currentUser=null;renderCurrentUser();return;}
+  if(!authToken){currentUser=null;renderCurrentUser();clearPrivatePanelData();return;}
   try{
     const response=await fetch(`${DISCORD_API_BASE.replace(/\/+$/,'')}/api/me`,{headers:{'Authorization':`Bearer ${authToken}`,'Accept':'application/json'},cache:'no-store'});
-    if(!response.ok)throw new Error('Sesión no válida');
-    const payload=await response.json();currentUser=payload.user||null;
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error||'Tu sesión no es válida o no tenés acceso.');
+    currentUser=payload.user||null;
     if(!currentUser)throw new Error('No se encontró el usuario');
-  }catch(error){authToken='';sessionStorage.removeItem('bloodmoon_discord_token');currentUser=null;}
+  }catch(error){authToken='';sessionStorage.removeItem('bloodmoon_discord_token');currentUser=null;renderCurrentUser();clearPrivatePanelData(error.message);return;}
   renderCurrentUser();
 }
 function handleAuthRedirect(){
@@ -1357,7 +1401,7 @@ function handleAuthRedirect(){
   if(hash.get('auth_error'))history.replaceState(null,'',window.location.pathname+window.location.search);
 }
 function startDiscordLogin(){window.location.href=`${DISCORD_API_BASE.replace(/\/+$/,'')}/auth/discord`;}
-function logoutDiscord(){authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();}
+function logoutDiscord(){authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();clearPrivatePanelData();}
 async function copyText(text,statusId,successMessage){
   const status=document.getElementById(statusId);status.classList.remove('error');
   try{
@@ -1400,11 +1444,16 @@ async function sendToDiscord(text,statusId,okMessage,button){
 
 /* ===== Galería de imágenes desde Discord ===== */
 const GALLERY_PAGE_SIZE=60;
+const GALLERY_ZOOM_MIN=0.5;
+const GALLERY_ZOOM_MAX=4;
+const GALLERY_ZOOM_STEP=0.25;
 let galleryImages=[];
 let galleryCursor=null;
 let galleryHasMore=false;
 let galleryLoading=false;
 let galleryLoaded=false;
+let galleryCurrentIndex=0;
+let galleryZoom=1;
 function gallerySetConnectionState(message){
   const state=document.getElementById('gallery-connection-state');
   if(state)state.textContent=message;
@@ -1419,6 +1468,12 @@ function gallerySetEmpty(title,message){
   document.getElementById('gallery-empty-message').textContent=message;
   document.getElementById('gallery-empty').hidden=galleryImages.length>0;
 }
+function galleryTimestampLabel(iso){
+  if(!iso)return 'Fecha no disponible';
+  const date=new Date(iso);
+  if(Number.isNaN(date.getTime()))return 'Fecha no disponible';
+  return new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+}
 function renderDiscordGallery(){
   const grid=document.getElementById('gallery-grid');
   const empty=document.getElementById('gallery-empty');
@@ -1426,10 +1481,8 @@ function renderDiscordGallery(){
   const more=document.getElementById('gallery-load-more');
   count.textContent=galleryImages.length===1?'1 imagen':`${galleryImages.length} imágenes`;
   grid.innerHTML=galleryImages.map((item,index)=>{
-    const caption=item.caption||item.filename||'Imagen compartida en Discord';
-    const stamp=item.createdAt?new Date(item.createdAt).toLocaleString('es-AR',{dateStyle:'medium',timeStyle:'short'}):'';
-    const label=stamp?`${caption} · ${stamp}`:caption;
-    return `<button class="gallery-item" type="button" data-gallery-index="${index}" aria-label="Abrir ${gmEscape(caption)}"><img src="${gmEscape(item.url)}" alt="${gmEscape(item.filename||'Imagen de Discord')}" loading="lazy" referrerpolicy="no-referrer"><span class="gallery-item-caption">${gmEscape(label)}</span></button>`;
+    const label=galleryTimestampLabel(item.createdAt);
+    return `<button class="gallery-item" type="button" data-gallery-index="${index}" aria-label="Abrir imagen subida ${gmEscape(label)}"><img src="${gmEscape(item.url)}" alt="Captura compartida en Discord" loading="lazy" referrerpolicy="no-referrer"><span class="gallery-item-caption">${gmEscape(label)}</span></button>`;
   }).join('');
   grid.hidden=galleryImages.length===0;
   empty.hidden=galleryImages.length!==0;
@@ -1440,25 +1493,48 @@ function renderDiscordGallery(){
     grid.querySelectorAll('[data-gallery-index]').forEach(button=>button.addEventListener('click',()=>openGalleryImage(Number(button.dataset.galleryIndex))));
   }
 }
+function setGalleryZoom(value){
+  galleryZoom=Math.min(GALLERY_ZOOM_MAX,Math.max(GALLERY_ZOOM_MIN,value));
+  const image=document.getElementById('gallery-lightbox-image');
+  image.style.transform=`scale(${galleryZoom})`;
+  document.getElementById('gallery-zoom-level').textContent=`${Math.round(galleryZoom*100)}%`;
+  document.getElementById('gallery-zoom-out').disabled=galleryZoom<=GALLERY_ZOOM_MIN;
+  document.getElementById('gallery-zoom-in').disabled=galleryZoom>=GALLERY_ZOOM_MAX;
+}
+function updateGalleryLightboxPosition(){
+  const count=galleryImages.length;
+  document.getElementById('gallery-lightbox-position').textContent=count?`${galleryCurrentIndex+1} / ${count}`:'';
+}
 function openGalleryImage(index){
-  const item=galleryImages[index];if(!item)return;
+  if(!galleryImages.length)return;
+  galleryCurrentIndex=((index%galleryImages.length)+galleryImages.length)%galleryImages.length;
+  const item=galleryImages[galleryCurrentIndex];
   const modal=document.getElementById('gallery-lightbox');
   const img=document.getElementById('gallery-lightbox-image');
-  img.src=item.url;img.alt=item.filename||'Imagen de Discord';
-  const date=item.createdAt?new Date(item.createdAt).toLocaleString('es-AR',{dateStyle:'medium',timeStyle:'short'}):'';
-  document.getElementById('gallery-lightbox-caption').textContent=[item.caption,item.filename,date].filter(Boolean).join(' · ');
+  img.src=item.url;img.alt='Captura compartida en Discord';
+  document.getElementById('gallery-lightbox-caption').textContent=galleryTimestampLabel(item.createdAt);
   modal.hidden=false;modal.setAttribute('aria-hidden','false');
+  setGalleryZoom(1);
+  updateGalleryLightboxPosition();
+}
+function moveGalleryImage(direction){
+  if(!galleryImages.length)return;
+  openGalleryImage(galleryCurrentIndex+direction);
 }
 function closeGalleryImage(){
   const modal=document.getElementById('gallery-lightbox');
+  if(!modal)return;
   modal.hidden=true;modal.setAttribute('aria-hidden','true');
-  const img=document.getElementById('gallery-lightbox-image');img.removeAttribute('src');
+  const img=document.getElementById('gallery-lightbox-image');
+  img.removeAttribute('src');img.style.transform='scale(1)';
+  galleryZoom=1;
 }
 async function loadDiscordGallery(reset=false){
   if(galleryLoading)return;
-  if(!authToken){
+  if(!authToken||!currentUser){
+    galleryImages=[];galleryCursor=null;galleryHasMore=false;galleryLoaded=false;
     gallerySetConnectionState('Iniciá sesión');
-    gallerySetEmpty('Iniciá sesión con Discord','La galería está protegida. Iniciá sesión con una cuenta que tenga un rol de Blood Moon.');
+    gallerySetEmpty('Iniciá sesión con Discord','Solo pueden ver esta galería las cuentas que pertenezcan al servidor y tengan el rol Blood Moon.');
     gallerySetStatus('');renderDiscordGallery();return;
   }
   if(reset){galleryImages=[];galleryCursor=null;galleryHasMore=false;galleryLoaded=false;}
@@ -1476,8 +1552,12 @@ async function loadDiscordGallery(reset=false){
     const response=await fetch(`${base}/api/images?${query.toString()}`,{method:'GET',cache:'no-store',headers:{'Accept':'application/json','Authorization':`Bearer ${authToken}`}});
     const payload=await response.json().catch(()=>({}));
     if(!response.ok){
+      if(response.status===401||response.status===403){
+        authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();
+        clearPrivatePanelData(payload.error||'Tu cuenta debe pertenecer al servidor y tener el rol Blood Moon.');
+        return;
+      }
       if(response.status===404)throw new Error('No existe /api/images en Railway. Subí el server.js actualizado y volvé a desplegar.');
-      if(response.status===401||response.status===403)throw new Error(payload.error||'Necesitás iniciar sesión con un rol de Blood Moon para ver esta galería.');
       throw new Error(payload.error||`La API respondió ${response.status}.`);
     }
     const incoming=Array.isArray(payload.images)?payload.images:[];
@@ -1489,7 +1569,7 @@ async function loadDiscordGallery(reset=false){
     gallerySetConnectionState('Conectada');
     if(payload.channelName)document.getElementById('gallery-channel-name').textContent=payload.channelName;
     gallerySetStatus(galleryImages.length?`Actualizado ${new Date(payload.updatedAt||Date.now()).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`:'');
-    if(!galleryImages.length)gallerySetEmpty('No hay imágenes para mostrar','No se encontraron imágenes en los mensajes consultados del canal. Probá actualizar o revisá que el bot tenga permisos para ver el canal y leer su historial.');
+    if(!galleryImages.length)gallerySetEmpty('No hay imágenes para mostrar','No se encontraron imágenes en los mensajes consultados del canal. Revisá los permisos del bot y el historial del canal.');
     renderDiscordGallery();
   }catch(error){
     gallerySetConnectionState('Error de conexión');
@@ -1501,7 +1581,6 @@ async function loadDiscordGallery(reset=false){
     galleryLoading=false;refresh.disabled=false;refresh.textContent='↻ Actualizar';renderDiscordGallery();
   }
 }
-
 function setExpandedMode(enabled){
   document.body.classList.toggle('expanded-mode',Boolean(enabled));
   const button=document.getElementById('expanded-mode-toggle');
@@ -1530,7 +1609,16 @@ document.getElementById('expanded-mode-toggle').addEventListener('click',()=>set
 document.getElementById('gallery-refresh').addEventListener('click',()=>loadDiscordGallery(true));
 document.getElementById('gallery-load-more').addEventListener('click',()=>loadDiscordGallery(false));
 document.getElementById('gallery-lightbox-close').addEventListener('click',closeGalleryImage);
+document.getElementById('gallery-prev').addEventListener('click',()=>moveGalleryImage(-1));
+document.getElementById('gallery-next').addEventListener('click',()=>moveGalleryImage(1));
+document.getElementById('gallery-zoom-in').addEventListener('click',()=>setGalleryZoom(galleryZoom+GALLERY_ZOOM_STEP));
+document.getElementById('gallery-zoom-out').addEventListener('click',()=>setGalleryZoom(galleryZoom-GALLERY_ZOOM_STEP));
+document.getElementById('gallery-zoom-reset').addEventListener('click',()=>setGalleryZoom(1));
 document.getElementById('gallery-lightbox').addEventListener('click',event=>{if(event.target.id==='gallery-lightbox')closeGalleryImage();});
+document.getElementById('gallery-lightbox-stage').addEventListener('wheel',event=>{
+  if(document.getElementById('gallery-lightbox').hidden)return;
+  event.preventDefault();setGalleryZoom(galleryZoom+(event.deltaY<0?GALLERY_ZOOM_STEP:-GALLERY_ZOOM_STEP));
+},{passive:false});
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
 document.getElementById('activity-search').addEventListener('input',renderGroupMissionBoard);
@@ -1548,7 +1636,18 @@ document.getElementById('gm-view-table').addEventListener('click',()=>gmSetView(
 document.getElementById('gm-modal-backdrop').addEventListener('click',e=>{
   if(e.target.id==='gm-modal-backdrop')gmCloseModal();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){gmCloseModal();closeGalleryImage();}});
+document.addEventListener('keydown',e=>{
+  const lightbox=document.getElementById('gallery-lightbox');
+  if(lightbox&&!lightbox.hidden){
+    if(e.key==='Escape'){closeGalleryImage();e.preventDefault();return;}
+    if(e.key==='ArrowLeft'){moveGalleryImage(-1);e.preventDefault();return;}
+    if(e.key==='ArrowRight'){moveGalleryImage(1);e.preventDefault();return;}
+    if(e.key==='+'||e.key==='='){setGalleryZoom(galleryZoom+GALLERY_ZOOM_STEP);e.preventDefault();return;}
+    if(e.key==='-'){setGalleryZoom(galleryZoom-GALLERY_ZOOM_STEP);e.preventDefault();return;}
+    if(e.key==='0'){setGalleryZoom(1);e.preventDefault();return;}
+  }
+  if(e.key==='Escape')gmCloseModal();
+});
 
 document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
 document.getElementById('discord-login').addEventListener('click',()=>{if(document.getElementById('discord-login').dataset.action==='logout')logoutDiscord();else startDiscordLogin();});
@@ -2026,9 +2125,12 @@ function activitiesText(){
 
 renderHubClock();
 setExpandedMode(localStorage.getItem('gtahub_expanded_mode')==='1');
-window.setInterval(renderHubClock,1000);
+window.setInterval(renderHubClock,15000);
 handleAuthRedirect();
-loadCurrentUser().then(()=>{if(!document.getElementById('images-panel').hidden)loadDiscordGallery(true);});
+loadCurrentUser().then(()=>{
+  refreshDiscordMembers();
+  if(!document.getElementById('images-panel').hidden)loadDiscordGallery(true);
+});
 loadState();
 renderPrices();
 renderPlans();
@@ -2037,7 +2139,6 @@ renderGroupMissionBoard();
 window.setInterval(()=>{gmUpdateClock();renderGroupMissionBoard();},30000);
 window.setInterval(gmUpdateClock,1000);
 renderModified();
-refreshDiscordMembers();
 window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
 </script>
 </body>
