@@ -588,3 +588,12 @@ client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
 client.on(Events.Error, error => {
   console.error('Discord client error:', error);
 });
+
+client.login(TOKEN).catch(error => {
+  syncError = error.message;
+
+  console.error(
+    'No se pudo iniciar sesión el bot; revisá DISCORD_TOKEN y los intents Server Members y Presence en el Developer Portal:',
+    error.message
+  );
+});
