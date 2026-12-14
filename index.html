@@ -702,7 +702,7 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
 .gallery-lightbox{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:54px 20px 22px;background:rgba(0,0,0,.94);backdrop-filter:blur(9px)}
 .gallery-lightbox[hidden]{display:none!important}
 .gallery-lightbox-stage{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:min(72vh,900px);min-height:180px;overflow:hidden}
-.gallery-lightbox-stage img{display:block;max-width:min(82vw,1450px);max-height:70vh;width:auto;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;transition:transform .12s ease;border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.55);user-select:none}
+.gallery-lightbox-stage img{display:block;max-width:min(82vw,1450px);max-height:70vh;width:auto;height:auto;object-fit:contain;transform:scale(1);transform-origin:center center;transition:transform .12s ease;border:1px solid rgba(255,255,255,.13);border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.55);user-select:none;cursor:zoom-in!important}.gallery-lightbox-stage img.is-zoomed{cursor:zoom-out!important}
 .gallery-lightbox-close{position:absolute;top:16px;right:20px;width:42px;height:42px;border:1px solid var(--line-strong);border-radius:50%;background:#180b10;color:#fff;font-size:28px;line-height:1}
 .gallery-lightbox-nav,.gallery-control-btn{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(24,11,16,.94);color:#fff;font-size:22px;font-weight:850;cursor:pointer;transition:background .15s,border-color .15s}
 .gallery-lightbox-nav{width:44px;min-width:44px;height:54px;font-size:32px}
@@ -733,7 +733,7 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
   .current-user{width:100%;justify-content:space-between}
   .brand-logo{width:48px;height:48px}
   .brand-title{font-size:16px}
-  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
   .tab{justify-content:center;padding:10px 8px;font-size:11px;gap:6px}
   .tab svg{width:15px;height:15px}
   .panel-head{padding:18px 18px 15px}
@@ -754,6 +754,44 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
   .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Pedidos compartidos ===== */
+.orders-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.orders-main{min-width:0}
+.orders-composer,.orders-completed-panel{border:1px solid var(--line-strong);border-radius:15px;background:rgba(0,0,0,.2);overflow:hidden}
+.orders-composer{padding:16px;margin-bottom:17px}
+.orders-composer-head,.orders-completed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.orders-composer-head strong,.orders-completed-head strong{font-size:13px;font-weight:950;letter-spacing:.03em}
+.orders-form-hint{color:var(--muted);font-size:10px}
+.orders-fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(130px,.8fr) minmax(130px,.8fr) 76px;gap:10px}
+.orders-field{display:flex;flex-direction:column;gap:6px;color:#cfc3d1;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;min-width:0}
+.orders-field input,.orders-field select,.orders-field textarea,.orders-tools input{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:9px;background:#10080c;color:#fff;padding:10px 11px;font:inherit;font-size:12px;letter-spacing:normal;text-transform:none;outline:none}
+.orders-field textarea{resize:vertical;min-height:74px;line-height:1.5}
+.orders-field input:focus,.orders-field select:focus,.orders-field textarea:focus,.orders-tools input:focus{border-color:var(--accent-bright);box-shadow:0 0 0 3px rgba(229,25,46,.12)}
+.orders-field-title{grid-column:span 1}
+.orders-field-details{grid-column:1/-1}
+.orders-color-field input{height:38px;padding:4px;cursor:pointer}
+.orders-form-actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+.orders-form-actions .btn{min-height:36px;padding:8px 13px;font-size:10px}
+.orders-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.orders-summary{color:var(--muted);font-size:11px}.orders-summary strong{color:#fff;font-weight:950}.orders-summary span{padding:0 4px;color:#706575}
+.orders-tools{display:flex;align-items:center;gap:8px;min-width:0}.orders-tools input{width:min(210px,42vw)}
+.orders-view-toggle{display:flex;gap:4px;padding:3px;border:1px solid var(--line-strong);border-radius:9px;background:rgba(0,0,0,.25)}
+.orders-view-toggle button{border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);padding:7px 9px;font-size:10px;font-weight:900;white-space:nowrap}
+.orders-view-toggle button.active{color:#fff;background:rgba(229,25,46,.18);border-color:rgba(229,25,46,.4)}
+.orders-items{display:grid;gap:9px;min-height:100px}.orders-items[data-view="gallery"]{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start}
+.order-card{--order-color:#e5192e;min-width:0;border:1px solid color-mix(in srgb,var(--order-color) 45%,transparent);border-left:4px solid var(--order-color);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--order-color) 10%,rgba(10,5,8,.95)),rgba(0,0,0,.2));padding:12px;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.order-card-head{display:flex;align-items:flex-start;gap:10px}.order-card-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:10px;background:color-mix(in srgb,var(--order-color) 18%,transparent);font-size:20px}
+.order-card-title-wrap{min-width:0;flex:1}.order-card-title{margin:0;color:#fff;font-size:13px;font-weight:950;line-height:1.3;overflow-wrap:anywhere}.order-card-category{display:inline-block;margin-top:4px;color:var(--accent-soft);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.order-card-body{margin:10px 0 11px;color:#e8dfea;font-size:11.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}.order-card-meta{display:flex;flex-wrap:wrap;gap:5px 10px;color:var(--muted);font-size:9px;line-height:1.4;border-top:1px solid rgba(255,255,255,.07);padding-top:8px}.order-card-meta strong{color:#ddd2df;font-weight:800}
+.order-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.order-card-actions button{border:1px solid var(--line-strong);border-radius:7px;background:rgba(255,255,255,.04);color:#eee;padding:6px 8px;font-size:9px;font-weight:900}.order-card-actions button:hover{border-color:var(--order-color);background:color-mix(in srgb,var(--order-color) 15%,transparent)}.order-card-actions .order-done{border-color:rgba(124,245,155,.28);color:#9af5b1}.order-card-actions .order-delete{color:#ffabb3}
+.orders-completed-panel{position:sticky;top:12px}.orders-completed-head{margin:0;padding:14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(124,245,155,.08),transparent)}.orders-completed-head>div{display:flex;flex-direction:column;gap:3px}.orders-completed-head strong{color:#a4f5b6}.orders-completed-head span:not(.orders-completed-mark){color:var(--muted);font-size:10px}.orders-completed-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid rgba(124,245,155,.25);color:#9af5b1;background:rgba(124,245,155,.1)}
+.orders-completed-list{display:grid;gap:8px;padding:10px;max-height:690px;overflow:auto}.order-card.completed{padding:10px;background:rgba(124,245,155,.035);border-color:rgba(124,245,155,.18);border-left-color:#7cf59b}.order-card.completed .order-card-icon{background:rgba(124,245,155,.1)}.order-card.completed .order-card-category{color:#a3efb4}.orders-empty{padding:24px 14px;border:1px dashed var(--line-strong);border-radius:11px;color:var(--muted);font-size:11px;text-align:center;line-height:1.5}.orders-empty.compact{padding:18px 10px;border:0}.orders-error{color:#ff9aa2}
+body.expanded-mode .orders-layout{grid-template-columns:minmax(0,1fr) 340px}body.expanded-mode .orders-items[data-view="gallery"]{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media(max-width:1050px){.orders-layout{grid-template-columns:minmax(0,1fr) 260px}.orders-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.orders-field-details{grid-column:1/-1}}
+@media(max-width:760px){.orders-layout,body.expanded-mode .orders-layout{grid-template-columns:1fr}.orders-completed-panel{position:static}.orders-completed-list{max-height:360px}.orders-list-toolbar{align-items:flex-start}.orders-tools{width:100%}.orders-tools input{flex:1;width:auto}.orders-items[data-view="gallery"],body.expanded-mode .orders-items[data-view="gallery"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.orders-fields{grid-template-columns:1fr 1fr}.orders-field-title,.orders-field-details{grid-column:1/-1}.orders-tools{flex-wrap:wrap}.orders-tools input{width:100%;flex-basis:100%}.orders-items[data-view="gallery"],body.expanded-mode .orders-items[data-view="gallery"]{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -802,6 +840,10 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
         <button class="tab" id="tab-activities" role="tab" aria-selected="false" aria-controls="activities-panel" data-tab="activities">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           Actividades
+        </button>
+        <button class="tab" id="tab-orders" role="tab" aria-selected="false" aria-controls="orders-panel" data-tab="orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          Pedidos
         </button>
         <button class="tab" id="tab-images" role="tab" aria-selected="false" aria-controls="images-panel" data-tab="images">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
@@ -933,6 +975,78 @@ body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-col
               <button class="btn webhook" id="send-activities" type="button">Enviar a Discord</button>
             </div>
             <div class="status" id="status-activities" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="orders-panel" role="tabpanel" aria-labelledby="tab-orders" hidden>
+          <div class="panel-head">
+            <div class="section-title">
+              <div class="section-icon">📋</div>
+              <div><h2>Pedidos y pendientes</h2><p>Registro compartido de pedidos, planos, cargadores y materiales</p></div>
+            </div>
+            <button class="btn secondary" id="orders-refresh" type="button" style="min-height:36px;padding:8px 12px;font-size:10px">↻ Actualizar</button>
+          </div>
+          <div class="panel-body">
+            <div class="orders-layout">
+              <div class="orders-main">
+                <form class="orders-composer" id="order-form">
+                  <div class="orders-composer-head">
+                    <strong id="order-form-heading">＋ Agregar un pendiente</strong>
+                    <span class="orders-form-hint">Compartido con la organización</span>
+                  </div>
+                  <div class="orders-fields">
+                    <label class="orders-field orders-field-title">Nombre / pedido
+                      <input id="order-title" maxlength="140" required placeholder="Ej. Pedido de planos para Juan">
+                    </label>
+                    <label class="orders-field">Categoría
+                      <select id="order-category">
+                        <option>Pedido</option><option>Planos</option><option>Cargadores</option><option>Materiales</option><option>Vehículos</option><option>Otro</option>
+                      </select>
+                    </label>
+                    <label class="orders-field">Icono
+                      <select id="order-icon">
+                        <option value="📦">📦 Caja</option><option value="📋">📋 Lista</option><option value="📐">📐 Planos</option><option value="🔩">🔩 Materiales</option><option value="🧰">🧰 Herramientas</option><option value="🛒">🛒 Pedido</option><option value="🚚">🚚 Entrega</option><option value="⭐">⭐ Importante</option><option value="⚙️">⚙️ Otro</option>
+                      </select>
+                    </label>
+                    <label class="orders-field orders-color-field">Color
+                      <input id="order-color" type="color" value="#e5192e" aria-label="Color del recuadro">
+                    </label>
+                    <label class="orders-field orders-field-details">Detalle / lista
+                      <textarea id="order-details" rows="3" maxlength="5000" placeholder="Una línea por elemento, por ejemplo:&#10;5 planos de vehículo&#10;2 cargadores&#10;Cliente: Juan"></textarea>
+                    </label>
+                  </div>
+                  <div class="orders-form-actions">
+                    <button class="btn primary" id="order-submit" type="submit">Guardar pendiente</button>
+                    <button class="btn secondary" id="order-cancel-edit" type="button" hidden>Cancelar edición</button>
+                  </div>
+                  <div class="status" id="orders-status" role="status" aria-live="polite"></div>
+                </form>
+
+                <div class="orders-list-toolbar">
+                  <div class="orders-summary"><strong id="orders-active-count">0</strong> pendientes <span>·</span> <strong id="orders-total-units">0</strong> registros</div>
+                  <div class="orders-tools">
+                    <input id="orders-search" type="search" placeholder="Buscar pedido…" aria-label="Buscar pedidos">
+                    <div class="orders-view-toggle" role="group" aria-label="Vista de pedidos">
+                      <button type="button" class="active" id="orders-view-list">☷ Lista</button>
+                      <button type="button" id="orders-view-gallery">▦ Galería</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="orders-items" id="orders-active-list" data-view="list">
+                  <div class="orders-empty">Iniciá sesión con Discord para cargar los pendientes de la organización.</div>
+                </div>
+              </div>
+
+              <aside class="orders-completed-panel" aria-label="Pedidos finalizados">
+                <div class="orders-completed-head">
+                  <div><strong>✓ Finalizados</strong><span id="orders-completed-count">0 completados</span></div>
+                  <span class="orders-completed-mark">✓</span>
+                </div>
+                <div class="orders-completed-list" id="orders-completed-list">
+                  <div class="orders-empty compact">Todavía no hay elementos finalizados.</div>
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -1374,6 +1488,7 @@ function renderCurrentUser(){
   }
 }
 function clearPrivatePanelData(message='Iniciá sesión con Discord y verificá que tu cuenta pertenezca al servidor con el rol Blood Moon.'){
+  if(typeof clearOrdersForLogout==='function')clearOrdersForLogout();
   discordMembers=[];discordApiReady=false;discordLastUpdated=null;
   galleryImages=[];galleryCursor=null;galleryHasMore=false;galleryLoading=false;galleryLoaded=false;
   closeGalleryImage();
@@ -1497,6 +1612,8 @@ function setGalleryZoom(value){
   galleryZoom=Math.min(GALLERY_ZOOM_MAX,Math.max(GALLERY_ZOOM_MIN,value));
   const image=document.getElementById('gallery-lightbox-image');
   image.style.transform=`scale(${galleryZoom})`;
+  image.classList.toggle('is-zoomed',galleryZoom>1.001);
+  image.title=galleryZoom>1.001?'Clic para alejar':'Clic para ampliar';
   document.getElementById('gallery-zoom-level').textContent=`${Math.round(galleryZoom*100)}%`;
   document.getElementById('gallery-zoom-out').disabled=galleryZoom<=GALLERY_ZOOM_MIN;
   document.getElementById('gallery-zoom-in').disabled=galleryZoom>=GALLERY_ZOOM_MAX;
@@ -1511,7 +1628,8 @@ function openGalleryImage(index){
   const item=galleryImages[galleryCurrentIndex];
   const modal=document.getElementById('gallery-lightbox');
   const img=document.getElementById('gallery-lightbox-image');
-  img.src=item.url;img.alt='Captura compartida en Discord';
+  img.src=item.url;img.alt='Captura compartida en Discord';img.draggable=false;img.setAttribute('aria-label','Imagen al 100%. Clic para ampliar desde ese punto.');
+  img.style.transformOrigin='center center';
   document.getElementById('gallery-lightbox-caption').textContent=galleryTimestampLabel(item.createdAt);
   modal.hidden=false;modal.setAttribute('aria-hidden','false');
   setGalleryZoom(1);
@@ -1526,7 +1644,7 @@ function closeGalleryImage(){
   if(!modal)return;
   modal.hidden=true;modal.setAttribute('aria-hidden','true');
   const img=document.getElementById('gallery-lightbox-image');
-  img.removeAttribute('src');img.style.transform='scale(1)';
+  img.removeAttribute('src');img.style.transform='scale(1)';img.style.transformOrigin='center center';img.classList.remove('is-zoomed');img.setAttribute('aria-label','Imagen de Discord');
   galleryZoom=1;
 }
 async function loadDiscordGallery(reset=false){
@@ -1581,6 +1699,162 @@ async function loadDiscordGallery(reset=false){
     galleryLoading=false;refresh.disabled=false;refresh.textContent='↻ Actualizar';renderDiscordGallery();
   }
 }
+
+/* ===== Pedidos compartidos de la organización ===== */
+let ordersData=[];
+let ordersLoaded=false;
+let ordersLoading=false;
+let ordersView='list';
+let editingOrderId=null;
+
+function ordersEscape(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function ordersColor(value){return /^#[0-9a-fA-F]{6}$/.test(String(value||''))?value:'#e5192e';}
+function ordersDate(value){
+  if(!value)return '—';
+  const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';
+  return date.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function orderCardHtml(order,completed=false){
+  const color=ordersColor(order.color);
+  const details=ordersEscape(order.details||'');
+  const created=ordersDate(order.createdAt);
+  const completedAt=ordersDate(order.completedAt);
+  const author=ordersEscape(order.createdByName||'Miembro');
+  const doneBy=ordersEscape(order.completedByName||'Miembro');
+  const actions=completed
+    ? `<button type="button" data-order-action="reopen" data-order-id="${ordersEscape(order.id)}">↶ Reabrir</button><button type="button" data-order-action="edit" data-order-id="${ordersEscape(order.id)}">✎ Editar</button><button type="button" class="order-delete" data-order-action="delete" data-order-id="${ordersEscape(order.id)}">Eliminar</button>`
+    : `<button type="button" data-order-action="edit" data-order-id="${ordersEscape(order.id)}">✎ Editar</button><button type="button" class="order-done" data-order-action="complete" data-order-id="${ordersEscape(order.id)}">✓ Hecho</button><button type="button" class="order-delete" data-order-action="delete" data-order-id="${ordersEscape(order.id)}">Eliminar</button>`;
+  return `<article class="order-card${completed?' completed':''}" style="--order-color:${color}">
+    <div class="order-card-head"><span class="order-card-icon">${ordersEscape(order.icon||'📦')}</span><div class="order-card-title-wrap"><h3 class="order-card-title">${ordersEscape(order.title)}</h3><span class="order-card-category">${ordersEscape(order.category||'Pedido')}</span></div></div>
+    ${details?`<div class="order-card-body">${details}</div>`:''}
+    <div class="order-card-meta"><span>Inicio: <strong>${created}</strong></span><span>Por: <strong>${author}</strong></span>${completed?`<span>Fin: <strong>${completedAt}</strong></span><span>Finalizó: <strong>${doneBy}</strong></span>`:''}</div>
+    <div class="order-card-actions">${actions}</div>
+  </article>`;
+}
+function renderOrders(){
+  const activeList=document.getElementById('orders-active-list');
+  const completedList=document.getElementById('orders-completed-list');
+  if(!activeList||!completedList)return;
+  const active=ordersData.filter(item=>item.status!=='completed');
+  const completed=ordersData.filter(item=>item.status==='completed');
+  const query=(document.getElementById('orders-search')?.value||'').trim().toLocaleLowerCase('es');
+  const filtered=active.filter(item=>[item.title,item.category,item.details,item.createdByName].join(' ').toLocaleLowerCase('es').includes(query));
+  activeList.dataset.view=ordersView;
+  document.getElementById('orders-view-list').classList.toggle('active',ordersView==='list');
+  document.getElementById('orders-view-gallery').classList.toggle('active',ordersView==='gallery');
+  document.getElementById('orders-active-count').textContent=String(active.length);
+  document.getElementById('orders-total-units').textContent=String(ordersData.length);
+  document.getElementById('orders-completed-count').textContent=`${completed.length} completados`;
+  if(!authToken||!currentUser){
+    activeList.innerHTML='<div class="orders-empty">Iniciá sesión con Discord y verificá el rol Blood Moon para consultar y gestionar pedidos.</div>';
+    completedList.innerHTML='<div class="orders-empty compact">Acceso restringido.</div>';
+    return;
+  }
+  activeList.innerHTML=filtered.length?filtered.map(item=>orderCardHtml(item,false)).join(''):`<div class="orders-empty">${active.length?'No hay resultados para esa búsqueda.':'Todavía no hay pendientes. Podés agregar el primero arriba.'}</div>`;
+  completedList.innerHTML=completed.length?completed.map(item=>orderCardHtml(item,true)).join(''):'<div class="orders-empty compact">Todavía no hay elementos finalizados.</div>';
+}
+function setOrdersStatus(message,isError=false){
+  const element=document.getElementById('orders-status');
+  element.textContent=message;element.classList.toggle('error',Boolean(isError));element.classList.add('show');
+  window.clearTimeout(element._timer);element._timer=window.setTimeout(()=>element.classList.remove('show'),5000);
+}
+function resetOrderForm(){
+  editingOrderId=null;
+  document.getElementById('order-form').reset();
+  document.getElementById('order-color').value='#e5192e';
+  document.getElementById('order-form-heading').textContent='＋ Agregar un pendiente';
+  document.getElementById('order-submit').textContent='Guardar pendiente';
+  document.getElementById('order-cancel-edit').hidden=true;
+}
+function editOrder(order){
+  editingOrderId=order.id;
+  document.getElementById('order-title').value=order.title||'';
+  document.getElementById('order-category').value=order.category||'Pedido';
+  document.getElementById('order-icon').value=order.icon||'📦';
+  document.getElementById('order-color').value=ordersColor(order.color);
+  document.getElementById('order-details').value=order.details||'';
+  document.getElementById('order-form-heading').textContent='✎ Editar pendiente';
+  document.getElementById('order-submit').textContent='Guardar cambios';
+  document.getElementById('order-cancel-edit').hidden=false;
+  document.getElementById('order-title').focus();
+  document.getElementById('orders-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function ordersRequest(path,options={}){
+  if(!authToken||!currentUser)throw new Error('Iniciá sesión con Discord para gestionar pedidos.');
+  const response=await fetch(`${DISCORD_API_BASE.replace(/\/+$/,'')}${path}`,{
+    ...options,cache:'no-store',
+    headers:{'Accept':'application/json','Authorization':`Bearer ${authToken}`,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(response.status===401||response.status===403){
+    authToken='';currentUser=null;sessionStorage.removeItem('bloodmoon_discord_token');renderCurrentUser();clearPrivatePanelData(payload.error||'Tu cuenta ya no tiene acceso al panel.');
+    throw new Error(payload.error||'Acceso denegado.');
+  }
+  if(!response.ok)throw new Error(payload.error||`La API respondió ${response.status}.`);
+  return payload;
+}
+async function loadOrders(){
+  if(ordersLoading)return;
+  if(!authToken||!currentUser){ordersLoaded=false;ordersData=[];renderOrders();return;}
+  ordersLoading=true;
+  const refresh=document.getElementById('orders-refresh');refresh.disabled=true;refresh.textContent='Cargando…';
+  try{
+    const payload=await ordersRequest('/api/orders');
+    ordersData=Array.isArray(payload.orders)?payload.orders:[];
+    ordersLoaded=true;renderOrders();
+  }catch(error){
+    ordersLoaded=false;
+    document.getElementById('orders-active-list').innerHTML=`<div class="orders-empty orders-error">${ordersEscape(error.message)}<br><br>Revisá que PostgreSQL esté creado en Railway y que DATABASE_URL esté vinculada al backend.</div>`;
+    document.getElementById('orders-completed-list').innerHTML='<div class="orders-empty compact">No se pudo consultar el historial.</div>';
+    console.warn('Pedidos:',error);
+  }finally{ordersLoading=false;refresh.disabled=false;refresh.textContent='↻ Actualizar';}
+}
+async function submitOrder(event){
+  event.preventDefault();
+  const button=document.getElementById('order-submit');
+  const body={
+    title:document.getElementById('order-title').value.trim(),
+    category:document.getElementById('order-category').value,
+    icon:document.getElementById('order-icon').value,
+    color:document.getElementById('order-color').value,
+    details:document.getElementById('order-details').value.trim()
+  };
+  if(!body.title){setOrdersStatus('Escribí un nombre para el pedido.',true);return;}
+  button.disabled=true;button.textContent='Guardando…';
+  try{
+    const path=editingOrderId?`/api/orders/${encodeURIComponent(editingOrderId)}`:'/api/orders';
+    const payload=await ordersRequest(path,{method:editingOrderId?'PATCH':'POST',body:JSON.stringify(body)});
+    if(editingOrderId){ordersData=ordersData.map(item=>item.id===payload.order.id?payload.order:item);}
+    else ordersData.unshift(payload.order);
+    resetOrderForm();renderOrders();setOrdersStatus(editingOrderId?'Cambios guardados.':'Pedido agregado a la lista compartida.');
+  }catch(error){setOrdersStatus(error.message,true);}
+  finally{button.disabled=false;button.textContent=editingOrderId?'Guardar cambios':'Guardar pendiente';}
+}
+async function changeOrderStatus(order,status){
+  try{
+    const body={title:order.title,category:order.category,details:order.details,icon:order.icon,color:order.color,status};
+    const payload=await ordersRequest(`/api/orders/${encodeURIComponent(order.id)}`,{method:'PATCH',body:JSON.stringify(body)});
+    ordersData=ordersData.map(item=>item.id===payload.order.id?payload.order:item);
+    renderOrders();
+  }catch(error){setOrdersStatus(error.message,true);}
+}
+async function deleteOrder(order){
+  if(!window.confirm(`¿Eliminar definitivamente «${order.title}»?`))return;
+  try{
+    await ordersRequest(`/api/orders/${encodeURIComponent(order.id)}`,{method:'DELETE'});
+    ordersData=ordersData.filter(item=>item.id!==order.id);
+    if(editingOrderId===order.id)resetOrderForm();
+    renderOrders();setOrdersStatus('Pedido eliminado.');
+  }catch(error){setOrdersStatus(error.message,true);}
+}
+function clearOrdersForLogout(){
+  ordersData=[];ordersLoaded=false;ordersLoading=false;editingOrderId=null;
+  if(document.getElementById('orders-active-list'))renderOrders();
+  if(document.getElementById('order-form'))resetOrderForm();
+}
+
 function setExpandedMode(enabled){
   document.body.classList.toggle('expanded-mode',Boolean(enabled));
   const button=document.getElementById('expanded-mode-toggle');
@@ -1590,11 +1864,12 @@ function setExpandedMode(enabled){
 }
 
 function setTab(tab){
-  const validTabs=['prices','plans','activities','images'];
+  const validTabs=['prices','plans','activities','orders','images'];
   const activeTab=validTabs.includes(tab)?tab:'prices';
   document.getElementById('prices-panel').hidden=activeTab!=='prices';
   document.getElementById('plans-panel').hidden=activeTab!=='plans';
   document.getElementById('activities-panel').hidden=activeTab!=='activities';
+  document.getElementById('orders-panel').hidden=activeTab!=='orders';
   document.getElementById('images-panel').hidden=activeTab!=='images';
 
   document.querySelectorAll('[data-tab]').forEach(btn=>{
@@ -1604,7 +1879,7 @@ function setTab(tab){
   });
 }
 
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{setTab(btn.dataset.tab);if(btn.dataset.tab==='images'&&!galleryLoaded)loadDiscordGallery(true);}));
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{setTab(btn.dataset.tab);if(btn.dataset.tab==='images'&&!galleryLoaded)loadDiscordGallery(true);if(btn.dataset.tab==='orders')loadOrders();}));
 document.getElementById('expanded-mode-toggle').addEventListener('click',()=>setExpandedMode(!document.body.classList.contains('expanded-mode')));
 document.getElementById('gallery-refresh').addEventListener('click',()=>loadDiscordGallery(true));
 document.getElementById('gallery-load-more').addEventListener('click',()=>loadDiscordGallery(false));
@@ -1613,7 +1888,27 @@ document.getElementById('gallery-prev').addEventListener('click',()=>moveGallery
 document.getElementById('gallery-next').addEventListener('click',()=>moveGalleryImage(1));
 document.getElementById('gallery-zoom-in').addEventListener('click',()=>setGalleryZoom(galleryZoom+GALLERY_ZOOM_STEP));
 document.getElementById('gallery-zoom-out').addEventListener('click',()=>setGalleryZoom(galleryZoom-GALLERY_ZOOM_STEP));
-document.getElementById('gallery-zoom-reset').addEventListener('click',()=>setGalleryZoom(1));
+document.getElementById('gallery-zoom-reset').addEventListener('click',()=>{setGalleryZoom(1);document.getElementById('gallery-lightbox-image').style.transformOrigin='center center';});
+document.getElementById('gallery-lightbox-image').addEventListener('click',event=>{
+  // El clic se realiza SOBRE la imagen ya abierta en el visor (no sobre la miniatura).
+  // Primer clic: amplía desde el punto exacto del puntero. Segundo clic: vuelve al 100%.
+  event.preventDefault();
+  event.stopPropagation();
+  const image=event.currentTarget;
+  if(galleryZoom>1.001){
+    image.style.transformOrigin='center center';
+    setGalleryZoom(1);
+    image.setAttribute('aria-label','Imagen al 100%. Clic para ampliar desde ese punto.');
+    return;
+  }
+  const rect=image.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100));
+  const y=Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100));
+  image.style.transformOrigin=`${x}% ${y}%`;
+  image.setAttribute('aria-label','Imagen ampliada. Clic para restablecer al 100%.');
+  setGalleryZoom(2);
+});
 document.getElementById('gallery-lightbox').addEventListener('click',event=>{if(event.target.id==='gallery-lightbox')closeGalleryImage();});
 document.getElementById('gallery-lightbox-stage').addEventListener('wheel',event=>{
   if(document.getElementById('gallery-lightbox').hidden)return;
@@ -2122,6 +2417,25 @@ function activitiesText(){
   }).join('\n\n');
 }
 
+
+
+document.getElementById('order-form').addEventListener('submit',submitOrder);
+document.getElementById('order-cancel-edit').addEventListener('click',resetOrderForm);
+document.getElementById('orders-refresh').addEventListener('click',loadOrders);
+document.getElementById('orders-search').addEventListener('input',renderOrders);
+document.getElementById('orders-view-list').addEventListener('click',()=>{ordersView='list';renderOrders();});
+document.getElementById('orders-view-gallery').addEventListener('click',()=>{ordersView='gallery';renderOrders();});
+function handleOrderAction(event){
+  const button=event.target.closest('[data-order-action]');if(!button)return;
+  const order=ordersData.find(item=>item.id===button.dataset.orderId);if(!order)return;
+  const action=button.dataset.orderAction;
+  if(action==='edit')editOrder(order);
+  else if(action==='complete')changeOrderStatus(order,'completed');
+  else if(action==='reopen')changeOrderStatus(order,'pending');
+  else if(action==='delete')deleteOrder(order);
+}
+document.getElementById('orders-active-list').addEventListener('click',handleOrderAction);
+document.getElementById('orders-completed-list').addEventListener('click',handleOrderAction);
 
 renderHubClock();
 setExpandedMode(localStorage.getItem('gtahub_expanded_mode')==='1');
