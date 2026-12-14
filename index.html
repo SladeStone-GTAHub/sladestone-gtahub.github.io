@@ -417,15 +417,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input::placeholder{color:rgba(255,255,255,.28)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
-/* ===== Nuevo calendario de actividades: SOLO GRUPOS ===== */
-.group-board-intro{
-  display:flex;align-items:center;gap:13px;padding:14px 16px;margin-bottom:16px;
-  border:1px solid rgba(229,25,46,.27);border-radius:14px;
-  background:linear-gradient(110deg,rgba(229,25,46,.12),rgba(255,255,255,.025));
-  color:#f0e3f2;font-size:12.5px;line-height:1.5
-}
-.group-board-intro-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:11px;background:rgba(229,25,46,.16);border:1px solid rgba(229,25,46,.3);font-size:18px}
-.group-board-intro strong{color:var(--accent-soft)}
+/* ===== Calendario de actividades: SOLO GRUPOS ===== */
 .gm-toolbar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .gm-clock{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(229,25,46,.25);border-radius:13px;background:rgba(0,0,0,.23);min-width:190px}
 .gm-clock-icon{font-size:17px}
@@ -436,11 +428,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .gm-time-btn.active{color:#fff;border-color:rgba(229,25,46,.42);background:rgba(229,25,46,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .gm-time-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
 .gm-time-zone{color:var(--accent-soft);font-size:9px;font-weight:900}
-.gm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:17px}
-.gm-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(0,0,0,.12));min-width:0}
-.gm-stat-label{color:var(--muted);font-size:9.5px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
-.gm-stat-value{margin-top:4px;color:#fff;font-size:25px;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
-.gm-stat-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(229,25,46,.23);border-radius:11px;background:rgba(229,25,46,.1);font-size:17px;flex:none}
 .gm-controls{display:flex;align-items:center;justify-content:space-between;gap:11px;flex-wrap:wrap;margin-bottom:16px}
 .gm-filters{display:flex;align-items:center;gap:9px;flex:1;min-width:0;flex-wrap:wrap}
 .gm-search-wrap{position:relative;flex:1 1 230px;min-width:190px}
@@ -462,14 +449,11 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .gm-status{position:absolute;z-index:1;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 20px);padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(8,4,7,.82);backdrop-filter:blur(8px);font-size:9px;font-weight:950;letter-spacing:.055em;text-transform:uppercase;color:#f0eaf2}
 .gm-status.active{color:#8af6ac;border-color:rgba(124,245,155,.32);background:rgba(8,38,20,.86)}
 .gm-status.today{color:#ffd18a;border-color:rgba(245,190,88,.3)}
-.gm-group-pill{position:absolute;z-index:1;right:10px;top:10px;padding:5px 9px;border:1px solid rgba(229,25,46,.42);border-radius:999px;background:rgba(80,8,18,.82);color:#ffdce0;font-size:9px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
 .gm-banner-name{position:absolute;z-index:1;left:13px;right:12px;bottom:12px;color:#fff;font-size:14px;font-weight:950;line-height:1.24;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .gm-card-body{display:flex;flex:1;flex-direction:column;gap:10px;padding:13px}
 .gm-card-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gm-points{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(229,25,46,.32);border-radius:8px;background:rgba(229,25,46,.13);color:#ffb2bb;font-size:10px;font-weight:950;white-space:nowrap}
 .gm-details-hint{color:var(--muted);font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-.gm-req{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px dashed rgba(245,190,88,.28);border-radius:10px;background:rgba(245,190,88,.055);color:#f4d89f;font-size:10.5px;line-height:1.4}
-.gm-req-icon{flex:none}
 .gm-schedule{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding:10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(0,0,0,.22)}
 .gm-schedule-row{display:grid;grid-template-columns:61px minmax(0,1fr);align-items:start;gap:8px}
 .gm-schedule-label{padding-top:3px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
@@ -508,8 +492,8 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .gm-modal-schedule .gm-schedule-row+.gm-schedule-row{margin-top:9px}
 .gm-source-note{margin-top:17px;padding-top:13px;border-top:1px solid var(--line);color:#948797;font-size:10px;line-height:1.5}
 @media(max-width:1100px){.gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.gm-stats{grid-template-columns:1fr 1fr}.gm-grid{grid-template-columns:1fr 1fr}.gm-controls{align-items:stretch}.gm-filters{flex-basis:100%}.gm-view-toggle{margin-left:auto}.gm-modal{padding:16px}.gm-modal-image{height:160px}}
-@media(max-width:560px){.gm-stats{grid-template-columns:1fr 1fr}.gm-toolbar-top{align-items:stretch}.gm-clock{flex:1}.gm-time-toggle{width:100%}.gm-time-btn{flex:1;justify-content:center;padding:8px 6px}.gm-grid{grid-template-columns:1fr}.gm-filters{display:grid;grid-template-columns:1fr}.gm-search-wrap{min-width:0}.gm-select{width:100%;max-width:none}.gm-view-toggle{width:100%;margin:0}.gm-view-btn{flex:1}.gm-stat{padding:11px}.gm-stat-value{font-size:22px}}
+@media(max-width:700px){.gm-grid{grid-template-columns:1fr 1fr}.gm-controls{align-items:stretch}.gm-filters{flex-basis:100%}.gm-view-toggle{margin-left:auto}.gm-modal{padding:16px}.gm-modal-image{height:160px}}
+@media(max-width:560px){.gm-toolbar-top{align-items:stretch}.gm-clock{flex:1}.gm-time-toggle{width:100%}.gm-time-btn{flex:1;justify-content:center;padding:8px 6px}.gm-grid{grid-template-columns:1fr}.gm-filters{display:grid;grid-template-columns:1fr}.gm-search-wrap{min-width:0}.gm-select{width:100%;max-width:none}.gm-view-toggle{width:100%;margin:0}.gm-view-btn{flex:1}}
 /* ===== Botones y Pie de Panel ===== */
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .actions+.actions{margin-top:10px}
@@ -661,7 +645,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 }
 .member-info{min-width:0;flex:1}
 .member-display{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-.member-username{margin-top:1px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .member-bottom{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px}
 .member-presence{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;font-weight:700}
 .presence-dot{width:7px;height:7px;border-radius:50%;background:#766c7b}
@@ -687,6 +670,33 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   text-transform:uppercase;
 }
 
+
+/* ===== Modo ampliado ===== */
+.expand-toggle{white-space:nowrap}
+body.expanded-mode .app{width:min(1780px,100%)}
+body.expanded-mode .workspace{grid-template-columns:minmax(0,1fr);gap:20px}
+body.expanded-mode .members-panel{position:static}
+body.expanded-mode .gm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.expanded-mode .gm-banner{height:190px}
+body.expanded-mode .gallery-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.expanded-mode .members-list{max-height:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+
+/* ===== Galería de Discord ===== */
+.gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.gallery-channel{color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.12em}
+.gallery-channel strong{margin-left:6px;color:var(--accent-soft);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.gallery-item{position:relative;overflow:hidden;min-width:0;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:14px;background:#10070b;cursor:zoom-in;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.gallery-item img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s ease}
+.gallery-item:hover img{transform:scale(1.045)}
+.gallery-item:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.74));pointer-events:none}
+.gallery-item-caption{position:absolute;z-index:1;left:10px;right:10px;bottom:9px;color:#fff;font-size:11px;font-weight:750;line-height:1.3;text-align:left;text-shadow:0 1px 5px #000;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gallery-empty{padding:42px 18px;border:1px dashed var(--line-strong);border-radius:15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.gallery-empty[hidden]{display:none}
+.gallery-empty-icon{margin-bottom:8px;color:var(--accent-soft);font-size:30px}
+.gallery-empty strong{display:block;margin-bottom:6px;color:#f2e8f3;font-size:14px}
+.gallery-empty code{color:#ffb2bb}
+
 /* ===== Responsive ===== */
 @media(max-width:1080px){
   .workspace{grid-template-columns:minmax(0,1fr) 325px;gap:20px}
@@ -706,22 +716,25 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .current-user{width:100%;justify-content:space-between}
   .brand-logo{width:48px;height:48px}
   .brand-title{font-size:16px}
-  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
   .tab{justify-content:center;padding:10px 8px;font-size:11px;gap:6px}
   .tab svg{width:15px;height:15px}
   .panel-head{padding:18px 18px 15px}
   .panel-body{padding:18px 18px 22px}
   .edit-tag{display:none}
   thead th,tbody td{padding-left:12px;padding-right:12px}
-  .plan-list,.gm-grid{grid-template-columns:1fr}
+  .plan-list,.gm-grid,.gallery-grid{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
   .footer{flex-direction:column}
 }
 @media(max-width:560px){
+  body.expanded-mode .members-list{grid-template-columns:1fr}
+  body.expanded-mode .gm-grid,body.expanded-mode .gallery-grid{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .members-list{grid-template-columns:1fr}
   .location-select-wrap{width:100%;align-items:flex-start;flex-direction:column}
   .location-select-wrap select,.search-input{width:100%}
-  .tabs{grid-template-columns:1fr}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -737,6 +750,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
       </div>
     </div>
     <div class="topbar-right">
+      <button class="auth-button expand-toggle" id="expanded-mode-toggle" type="button" aria-pressed="false" title="Ampliar el espacio de trabajo">⛶ Modo ampliado</button>
       <div class="hub-clock" aria-label="Hora actual de GTAHUB">
         <div class="hub-clock-label"><span class="live-dot"></span> HORA ACTUAL · GTAHUB</div>
         <div class="hub-clock-time" id="hub-clock-time">--:--:--</div>
@@ -773,6 +787,10 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
         <button class="tab" id="tab-activities" role="tab" aria-selected="false" aria-controls="activities-panel" data-tab="activities">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           Actividades
+        </button>
+        <button class="tab" id="tab-images" role="tab" aria-selected="false" aria-controls="images-panel" data-tab="images">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Imágenes
         </button>
       </nav>
 
@@ -854,11 +872,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
             <span class="edit-tag" id="group-board-count">10 actividades</span>
           </div>
           <div class="panel-body">
-            <div class="group-board-intro">
-              <div class="group-board-intro-icon">🏢</div>
-              <div><strong>Panel exclusivo para grupos.</strong> Se muestran únicamente las actividades clasificadas como <strong>grupo</strong> en el calendario proporcionado. Las imágenes, requisitos, descripciones, puntos y recompensas corresponden a la base original del index.</div>
-            </div>
-
             <div class="gm-toolbar-top">
               <div class="gm-clock">
                 <div class="gm-clock-icon">🕒</div>
@@ -868,12 +881,6 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
                 <button class="gm-time-btn active" id="btnTzLocal" type="button" onclick="gmSetTimeMode('local')">⌂ Local <span class="gm-time-zone" id="tzOffsetBadge">GMT-3</span></button>
                 <button class="gm-time-btn" id="btnTzUTC" type="button" onclick="gmSetTimeMode('utc')">🌐 Servidor UTC</button>
               </div>
-            </div>
-
-            <div class="gm-stats">
-              <div class="gm-stat"><div><div class="gm-stat-label">Disponibles ahora</div><div class="gm-stat-value" id="gm-stat-active">0</div></div><div class="gm-stat-icon">⚡</div></div>
-              <div class="gm-stat"><div><div class="gm-stat-label">Total de actividades</div><div class="gm-stat-value" id="gm-stat-total">10</div></div><div class="gm-stat-icon">📋</div></div>
-              <div class="gm-stat"><div><div class="gm-stat-label">Abren hoy</div><div class="gm-stat-value" id="gm-stat-today">0</div></div><div class="gm-stat-icon">📅</div></div>
             </div>
 
             <div class="gm-controls">
@@ -910,8 +917,27 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
               <button class="btn primary" id="copy-activities" type="button">▣ Copiar actividades de grupo</button>
               <button class="btn webhook" id="send-activities" type="button">Enviar a Discord</button>
             </div>
-            <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Fuente de datos</div><div class="modified-value">actividades.csv + index.html proporcionados</div><div class="hub-note">Solo registros de grupo · Horario original del servidor (UTC)</div></div></div>
             <div class="status" id="status-activities" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="images-panel" role="tabpanel" aria-labelledby="tab-images" hidden>
+          <div class="panel-head">
+            <div class="section-title">
+              <div class="section-icon">🖼️</div>
+              <div><h2>Galería</h2><p>Imágenes compartidas en el canal de Discord</p></div>
+            </div>
+            <span class="edit-tag">Conexión pendiente</span>
+          </div>
+          <div class="panel-body">
+            <div class="gallery-toolbar">
+              <span class="gallery-channel">Galería de imágenes</span>
+            </div>
+            <div class="gallery-empty">
+              <div class="gallery-empty-icon">▧</div>
+              <strong>Galería preparada</strong>
+              <span>La conexión automática al canal queda pendiente: primero hay que confirmar que contiene capturas generales del juego y disponer de una ruta de lectura de imágenes en el servidor de Railway.</span>
+            </div>
           </div>
         </section>
       </main>
@@ -1192,7 +1218,7 @@ function membersText(){
   const icons={online:'🟢',idle:'🌙',dnd:'⛔',offline:'⚫'};
   const esc=value=>String(value).replace(/([\\*_~`|])/g,'\\$1');
   const {groups,orderedRanks}=groupMembers(shown);
-  const sections=orderedRanks.map(rank=>`## ${rank} (${groups.get(rank).length})\n${groups.get(rank).map(m=>`${icons[m.status]||icons.offline} ${esc(m.displayName||m.username)} (@${esc(m.username)})`).join('\n')}`);
+  const sections=orderedRanks.map(rank=>`## ${rank} (${groups.get(rank).length})\n${groups.get(rank).map(m=>`${icons[m.status]||icons.offline} ${esc(m.displayName||m.globalName||'Miembro de Discord')}`).join('\n')}`);
   const filter=document.getElementById('only-online').checked?' · _solo conectados_':'';
   return `# 👥 MIEMBROS — BLOOD MOON\n**Integrantes:** ${discordMembers.length} · **En línea:** ${connected}${filter}\n\n${sections.join('\n\n')}\n\n🕒 **Sincronizado:** ${formatDiscordUpdate(discordLastUpdated).replace('Actualizado ','')}`;
 }
@@ -1222,18 +1248,17 @@ function renderDiscordMembers(){
       const card=document.createElement('article');card.className='member-card';
       const avatar=member.avatarUrl?document.createElement('img'):document.createElement('div');
       if(avatar.tagName==='IMG'){
-        avatar.className='member-avatar';avatar.alt=`Foto de ${member.displayName||member.username||'miembro'}`;avatar.loading='lazy';avatar.src=member.avatarUrl;
-        avatar.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='member-avatar-fallback';fallback.textContent=initials(member.displayName||member.username);avatar.replaceWith(fallback);},{once:true});
-      }else{avatar.className='member-avatar-fallback';avatar.textContent=initials(member.displayName||member.username);}
+        avatar.className='member-avatar';avatar.alt=`Foto de ${member.displayName||member.globalName||'miembro'}`;avatar.loading='lazy';avatar.src=member.avatarUrl;
+        avatar.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='member-avatar-fallback';fallback.textContent=initials(member.displayName||member.globalName||'miembro');avatar.replaceWith(fallback);},{once:true});
+      }else{avatar.className='member-avatar-fallback';avatar.textContent=initials(member.displayName||member.globalName||'miembro');}
       const info=document.createElement('div');info.className='member-info';
-      const display=document.createElement('div');display.className='member-display';display.textContent=member.displayName||member.globalName||member.username||'Usuario Discord';
-      const username=document.createElement('div');username.className='member-username';username.textContent='@'+(member.username||'usuario');
+      const display=document.createElement('div');display.className='member-display';display.textContent=member.displayName||member.globalName||'Miembro de Discord';
       const bottom=document.createElement('div');bottom.className='member-bottom';
       const [presenceLabel,presenceClass]=presenceInfo(member.status);
       const presence=document.createElement('span');presence.className=`member-presence ${presenceClass}`;
       const dot=document.createElement('span');dot.className='presence-dot';
       const label=document.createElement('span');label.textContent=presenceLabel;
-      presence.append(dot,label);bottom.append(presence);info.append(display,username,bottom);card.append(avatar,info);group.append(card);
+      presence.append(dot,label);bottom.append(presence);info.append(display,bottom);card.append(avatar,info);group.append(card);
     });
     list.append(group);
   });
@@ -1349,12 +1374,22 @@ async function sendToDiscord(text,statusId,okMessage,button){
   finally{button.disabled=false;}
 }
 
+
+function setExpandedMode(enabled){
+  document.body.classList.toggle('expanded-mode',Boolean(enabled));
+  const button=document.getElementById('expanded-mode-toggle');
+  button.setAttribute('aria-pressed',String(Boolean(enabled)));
+  button.textContent=enabled?'⛶ Modo normal':'⛶ Modo ampliado';
+  try{localStorage.setItem('gtahub_expanded_mode',enabled?'1':'0');}catch(error){}
+}
+
 function setTab(tab){
-  const validTabs=['prices','plans','activities'];
+  const validTabs=['prices','plans','activities','images'];
   const activeTab=validTabs.includes(tab)?tab:'prices';
   document.getElementById('prices-panel').hidden=activeTab!=='prices';
   document.getElementById('plans-panel').hidden=activeTab!=='plans';
   document.getElementById('activities-panel').hidden=activeTab!=='activities';
+  document.getElementById('images-panel').hidden=activeTab!=='images';
 
   document.querySelectorAll('[data-tab]').forEach(btn=>{
     const isCurrent=btn.dataset.tab===activeTab;
@@ -1364,6 +1399,7 @@ function setTab(tab){
 }
 
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+document.getElementById('expanded-mode-toggle').addEventListener('click',()=>setExpandedMode(!document.body.classList.contains('expanded-mode')));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
 document.getElementById('activity-search').addEventListener('input',renderGroupMissionBoard);
@@ -1774,10 +1810,9 @@ function gmTimesHtml(mission,availability,full=false){
 function gmRenderCard(mission,availability,index){
   const status=gmStatusInfo(mission,availability);
   return `<article class="gm-card" data-gm-index="${index}" tabindex="0" role="button" aria-label="Ver detalles de ${gmEscape(mission.name)}">
-    <div class="gm-banner"><img src="${gmEscape(mission.meta.img)}" alt="${gmEscape(mission.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://cdn.gtahub.gg/ui/maletin.png'"><span class="gm-status ${status.className}">${gmEscape(status.label)}</span><span class="gm-group-pill">GRUPO</span><div class="gm-banner-name">${gmEscape(mission.name)}</div></div>
+    <div class="gm-banner"><img src="${gmEscape(mission.meta.img)}" alt="${gmEscape(mission.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://cdn.gtahub.gg/ui/maletin.png'"><span class="gm-status ${status.className}">${gmEscape(status.label)}</span><div class="gm-banner-name">${gmEscape(mission.name)}</div></div>
     <div class="gm-card-body">
-      <div class="gm-card-topline"><span class="gm-points">★ +${Number(mission.meta.pts)||0} Pts</span><span class="gm-details-hint">ⓘ Ver recompensas</span></div>
-      <div class="gm-req"><span class="gm-req-icon">⚠</span><div><strong>Requisitos:</strong> ${gmEscape(mission.meta.req)}</div></div>
+      <div class="gm-card-topline"><span class="gm-points">★ +${Number(mission.meta.pts)||0} Pts</span><span class="gm-details-hint">ⓘ Detalles</span></div>
       <div class="gm-schedule">
         <div class="gm-schedule-row"><span class="gm-schedule-label">Horarios</span><div class="gm-schedule-values">${gmTimesHtml(mission,availability)}</div></div>
         <div class="gm-schedule-row"><span class="gm-schedule-label">Días</span><span class="gm-days">${gmEscape(availability.schedule.daysStr)}</span></div>
@@ -1811,11 +1846,6 @@ function renderGroupMissionBoard(){
   const empty=document.getElementById('groupMissionsEmpty');
   if(!grid||!table||!tbody||!empty)return;
   const computed=gmMissions.map(mission=>({mission,availability:gmAvailability(mission)}));
-  const activeCount=computed.filter(item=>item.availability.isActiveNow).length;
-  const todayCount=computed.filter(item=>item.availability.isTodayMatch).length;
-  document.getElementById('gm-stat-active').textContent=String(activeCount);
-  document.getElementById('gm-stat-total').textContent=String(gmMissions.length);
-  document.getElementById('gm-stat-today').textContent=String(todayCount);
   document.getElementById('group-board-count').textContent=`${gmMissions.length} actividades de grupo`;
   const filtered=computed.filter(item=>gmMatches(item.mission,item.availability));
   grid.innerHTML=filtered.map(item=>gmRenderCard(item.mission,item.availability,gmMissions.indexOf(item.mission))).join('');
@@ -1864,6 +1894,7 @@ function activitiesText(){
 
 
 renderHubClock();
+setExpandedMode(localStorage.getItem('gtahub_expanded_mode')==='1');
 window.setInterval(renderHubClock,1000);
 handleAuthRedirect();
 loadCurrentUser();
