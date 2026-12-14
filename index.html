@@ -417,152 +417,99 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 .count-input::placeholder{color:rgba(255,255,255,.28)}
 .count-input:focus{border-color:var(--accent-bright);background:rgba(229,25,46,.08);box-shadow:0 0 0 3px rgba(229,25,46,.16)}
 
-/* ===== Actividades Solo Grupos ===== */
-.activities-toolbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:14px;
+/* ===== Nuevo calendario de actividades: SOLO GRUPOS ===== */
+.group-board-intro{
+  display:flex;align-items:center;gap:13px;padding:14px 16px;margin-bottom:16px;
+  border:1px solid rgba(229,25,46,.27);border-radius:14px;
+  background:linear-gradient(110deg,rgba(229,25,46,.12),rgba(255,255,255,.025));
+  color:#f0e3f2;font-size:12.5px;line-height:1.5
 }
-.activities-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.search-input{
-  min-width:220px;
-  border:1px solid var(--line-strong);
-  border-radius:11px;
-  background:rgba(0,0,0,.28);
-  color:#fff;
-  padding:9px 13px;
-  font-size:13px;
-  outline:none;
-  transition:border-color .16s,box-shadow .16s;
-}
-.search-input::placeholder{color:var(--muted)}
-.search-input:focus{border-color:var(--accent-bright);box-shadow:0 0 0 3px rgba(229,25,46,.14)}
-
-.group-scope-note{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:10px 14px;
-  margin-bottom:16px;
-  border:1px solid rgba(229,25,46,.24);
-  border-radius:12px;
-  background:rgba(229,25,46,.07);
-  color:#f0e3f2;
-  font-size:12px;
-}
-.group-scope-note strong{color:var(--accent-soft)}
-
-.add-activity-box{
-  margin-bottom:18px;
-  padding:16px;
-  border:1px solid var(--line-strong);
-  border-radius:15px;
-  background:rgba(0,0,0,.24);
-}
-.add-activity-title{
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:var(--accent-soft);
-  margin-bottom:12px;
-}
-.add-activity-grid{
-  display:grid;
-  grid-template-columns:minmax(180px,1.4fr) repeat(3,minmax(130px,1fr)) auto;
-  gap:10px;
-  align-items:center;
-}
-.add-activity-grid input,.add-activity-grid select{
-  min-width:0;
-  width:100%;
-  border:1px solid var(--line-strong);
-  border-radius:10px;
-  background:#150a0f;
-  color:#fff;
-  padding:9px 12px;
-  font-size:13px;
-  outline:none;
-}
-.add-activity-grid input:focus{border-color:var(--accent-bright)}
-
-.activities-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(275px,1fr));
-  gap:12px;
-}
-.activity-card{
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:12px;
-  padding:15px 16px;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:var(--surface);
-  transition:all .16s ease;
-}
-.activity-card:hover{background:var(--surface-hover);border-color:rgba(229,25,46,.38);transform:translateY(-1px)}
-.activity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.activity-name{margin:0;font-size:14.5px;font-weight:850;color:#fff}
-.activity-category{
-  display:inline-flex;
-  align-items:center;
-  padding:4px 9px;
-  border-radius:999px;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.05);
-  color:var(--silver);
-  white-space:nowrap;
-}
-.activity-desc{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
-.activity-meta{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap;
-  padding-top:10px;
-  border-top:1px solid rgba(255,255,255,.065);
-  font-size:11.5px;
-}
-.activity-status{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  font-weight:800;
-  cursor:pointer;
-  border:1px solid transparent;
-  background:transparent;
-  padding:4px 8px;
-  border-radius:8px;
-  transition:background .15s;
-}
-.activity-status:hover{background:rgba(255,255,255,.06)}
-.activity-status.activa{color:var(--green)}
-.activity-status.rotacion{color:var(--amber)}
-.activity-status.pausada{color:#ff9aa2}
-.activity-reward{color:#e7dce9;font-weight:800;font-variant-numeric:tabular-nums}
-.activity-delete{
-  border:1px solid rgba(255,255,255,.1);
-  background:transparent;
-  color:var(--muted);
-  border-radius:8px;
-  padding:4px 8px;
-  font-size:11px;
-  font-weight:750;
-}
-.activity-delete:hover{color:#ff9aa2;border-color:rgba(255,107,122,.4);background:rgba(229,25,46,.12)}
-
+.group-board-intro-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:11px;background:rgba(229,25,46,.16);border:1px solid rgba(229,25,46,.3);font-size:18px}
+.group-board-intro strong{color:var(--accent-soft)}
+.gm-toolbar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.gm-clock{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(229,25,46,.25);border-radius:13px;background:rgba(0,0,0,.23);min-width:190px}
+.gm-clock-icon{font-size:17px}
+.gm-clock-time{font-size:19px;font-weight:900;letter-spacing:.045em;font-variant-numeric:tabular-nums;line-height:1.15}
+.gm-clock-day{margin-top:2px;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.gm-time-toggle{display:flex;gap:6px;padding:5px;border:1px solid var(--line-strong);border-radius:12px;background:rgba(0,0,0,.22)}
+.gm-time-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:8px;padding:8px 12px;background:transparent;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;transition:all .16s}
+.gm-time-btn.active{color:#fff;border-color:rgba(229,25,46,.42);background:rgba(229,25,46,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.gm-time-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.gm-time-zone{color:var(--accent-soft);font-size:9px;font-weight:900}
+.gm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:17px}
+.gm-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(0,0,0,.12));min-width:0}
+.gm-stat-label{color:var(--muted);font-size:9.5px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.gm-stat-value{margin-top:4px;color:#fff;font-size:25px;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
+.gm-stat-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(229,25,46,.23);border-radius:11px;background:rgba(229,25,46,.1);font-size:17px;flex:none}
+.gm-controls{display:flex;align-items:center;justify-content:space-between;gap:11px;flex-wrap:wrap;margin-bottom:16px}
+.gm-filters{display:flex;align-items:center;gap:9px;flex:1;min-width:0;flex-wrap:wrap}
+.gm-search-wrap{position:relative;flex:1 1 230px;min-width:190px}
+.gm-search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--accent-soft);pointer-events:none}
+.gm-search{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:11px;background:rgba(0,0,0,.28);color:#fff;padding:10px 13px 10px 36px;font-size:12.5px;outline:none;transition:border-color .16s,box-shadow .16s}
+.gm-search::placeholder{color:var(--muted)}
+.gm-search:focus{border-color:var(--accent-bright);box-shadow:0 0 0 3px rgba(229,25,46,.14)}
+.gm-select{min-width:155px;max-width:210px;border:1px solid var(--line-strong);border-radius:11px;background-color:#170c11;color:#fff;padding:10px 32px 10px 12px;font-size:11px;font-weight:800}
+.gm-view-toggle{display:flex;gap:5px;padding:4px;border:1px solid var(--line-strong);border-radius:11px;background:rgba(0,0,0,.22);flex:none}
+.gm-view-btn{border:1px solid transparent;border-radius:8px;padding:8px 11px;background:transparent;color:var(--muted);font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.gm-view-btn.active{color:#fff;border-color:rgba(229,25,46,.4);background:rgba(229,25,46,.17)}
+.gm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.gm-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,rgba(255,255,255,.045),rgba(0,0,0,.2));box-shadow:0 12px 28px rgba(0,0,0,.2);cursor:pointer;transition:transform .17s,border-color .17s,background .17s}
+.gm-card:hover{transform:translateY(-3px);border-color:rgba(229,25,46,.48);background:linear-gradient(155deg,rgba(229,25,46,.08),rgba(0,0,0,.25))}
+.gm-banner{height:158px;position:relative;overflow:hidden;background:#13090d}
+.gm-banner img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.gm-card:hover .gm-banner img{transform:scale(1.035)}
+.gm-banner:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(5,2,4,.86));pointer-events:none}
+.gm-status{position:absolute;z-index:1;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 20px);padding:6px 9px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(8,4,7,.82);backdrop-filter:blur(8px);font-size:9px;font-weight:950;letter-spacing:.055em;text-transform:uppercase;color:#f0eaf2}
+.gm-status.active{color:#8af6ac;border-color:rgba(124,245,155,.32);background:rgba(8,38,20,.86)}
+.gm-status.today{color:#ffd18a;border-color:rgba(245,190,88,.3)}
+.gm-group-pill{position:absolute;z-index:1;right:10px;top:10px;padding:5px 9px;border:1px solid rgba(229,25,46,.42);border-radius:999px;background:rgba(80,8,18,.82);color:#ffdce0;font-size:9px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.gm-banner-name{position:absolute;z-index:1;left:13px;right:12px;bottom:12px;color:#fff;font-size:14px;font-weight:950;line-height:1.24;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.gm-card-body{display:flex;flex:1;flex-direction:column;gap:10px;padding:13px}
+.gm-card-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gm-points{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(229,25,46,.32);border-radius:8px;background:rgba(229,25,46,.13);color:#ffb2bb;font-size:10px;font-weight:950;white-space:nowrap}
+.gm-details-hint{color:var(--muted);font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.gm-req{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px dashed rgba(245,190,88,.28);border-radius:10px;background:rgba(245,190,88,.055);color:#f4d89f;font-size:10.5px;line-height:1.4}
+.gm-req-icon{flex:none}
+.gm-schedule{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding:10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(0,0,0,.22)}
+.gm-schedule-row{display:grid;grid-template-columns:61px minmax(0,1fr);align-items:start;gap:8px}
+.gm-schedule-label{padding-top:3px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.gm-schedule-values{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+.gm-time-pill{display:inline-flex;padding:3px 6px;border:1px solid rgba(255,255,255,.09);border-radius:6px;background:rgba(255,255,255,.045);color:#e9e0eb;font-family:Consolas,monospace;font-size:10px;font-weight:850;white-space:nowrap}
+.gm-time-pill.current{border-color:rgba(124,245,155,.33);background:rgba(124,245,155,.1);color:var(--green)}
+.gm-days{color:#ded4e1;font-size:10px;font-weight:750;text-align:right;line-height:1.4}
+.gm-empty{padding:54px 20px;border:1px dashed var(--line-strong);border-radius:15px;text-align:center;color:var(--muted);font-size:12px}
+.gm-empty strong{display:block;margin-bottom:6px;color:#f2e8f3;font-size:14px}
+.gm-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px;background:rgba(0,0,0,.18)}
+.gm-table{width:100%;min-width:780px;border-collapse:collapse;text-align:left;font-size:11px}
+.gm-table th{padding:13px 12px;border-bottom:1px solid var(--line);background:rgba(229,25,46,.075);color:var(--accent-soft);font-size:9px;font-weight:950;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.gm-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.055);vertical-align:middle;color:#e5dce8}
+.gm-table tr:last-child td{border-bottom:0}
+.gm-table tbody tr{cursor:pointer;transition:background .15s}
+.gm-table tbody tr:hover{background:rgba(229,25,46,.075)}
+.gm-table tr.gm-row-active{background:rgba(124,245,155,.045)}
+.gm-table-img{width:55px;height:38px;display:block;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
+.gm-table-name{color:#fff;font-weight:900}
+.gm-table-status{display:inline-flex;max-width:160px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-size:9px;font-weight:900;white-space:nowrap}
+.gm-table-status.active{color:var(--green);border-color:rgba(124,245,155,.25)}
+.gm-table-points{color:#ffb2bb;font-weight:950;white-space:nowrap}
+.gm-modal-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.gm-modal-backdrop.open{display:flex}
+.gm-modal{position:relative;width:min(650px,100%);max-height:88vh;overflow:auto;padding:21px;border:1px solid rgba(229,25,46,.35);border-radius:19px;background:linear-gradient(155deg,#1a0b11,#090407);box-shadow:0 25px 80px rgba(0,0,0,.65)}
+.gm-modal-close{position:absolute;z-index:3;top:12px;right:12px;width:34px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(8,4,7,.86);color:#fff;font-size:18px}
+.gm-modal-image{width:100%;height:190px;display:block;object-fit:cover;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:#10070b}
+.gm-modal-title{margin:0 42px 7px 0;color:#fff;font-size:22px;font-weight:950;line-height:1.18}
+.gm-modal-desc{margin:0 0 15px;color:#d6cbd9;font-size:12.5px;line-height:1.6}
+.gm-modal-section{margin-top:14px}
+.gm-modal-section h4{margin:0 0 8px;color:var(--accent-soft);font-size:10px;font-weight:950;letter-spacing:.13em;text-transform:uppercase}
+.gm-modal-req{padding:11px 12px;border:1px dashed rgba(245,190,88,.33);border-radius:10px;background:rgba(245,190,88,.06);color:#f7dca7;font-size:12px;line-height:1.5}
+.gm-loot-grid{display:flex;flex-wrap:wrap;gap:7px}
+.gm-loot-item{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.04);color:#e6dce8;font-size:10.5px}
+.gm-modal-schedule{padding:11px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.2)}
+.gm-modal-schedule .gm-schedule-row+.gm-schedule-row{margin-top:9px}
+.gm-source-note{margin-top:17px;padding-top:13px;border-top:1px solid var(--line);color:#948797;font-size:10px;line-height:1.5}
+@media(max-width:1100px){.gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.gm-stats{grid-template-columns:1fr 1fr}.gm-grid{grid-template-columns:1fr 1fr}.gm-controls{align-items:stretch}.gm-filters{flex-basis:100%}.gm-view-toggle{margin-left:auto}.gm-modal{padding:16px}.gm-modal-image{height:160px}}
+@media(max-width:560px){.gm-stats{grid-template-columns:1fr 1fr}.gm-toolbar-top{align-items:stretch}.gm-clock{flex:1}.gm-time-toggle{width:100%}.gm-time-btn{flex:1;justify-content:center;padding:8px 6px}.gm-grid{grid-template-columns:1fr}.gm-filters{display:grid;grid-template-columns:1fr}.gm-search-wrap{min-width:0}.gm-select{width:100%;max-width:none}.gm-view-toggle{width:100%;margin:0}.gm-view-btn{flex:1}.gm-stat{padding:11px}.gm-stat-value{font-size:22px}}
 /* ===== Botones y Pie de Panel ===== */
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .actions+.actions{margin-top:10px}
@@ -743,7 +690,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
 /* ===== Responsive ===== */
 @media(max-width:1080px){
   .workspace{grid-template-columns:minmax(0,1fr) 325px;gap:20px}
-  .add-activity-grid{grid-template-columns:1fr 1fr}
+  .gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:920px){
   .workspace{grid-template-columns:1fr}
@@ -766,8 +713,7 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   .panel-body{padding:18px 18px 22px}
   .edit-tag{display:none}
   thead th,tbody td{padding-left:12px;padding-right:12px}
-  .plan-list,.activities-grid{grid-template-columns:1fr}
-  .add-activity-grid{grid-template-columns:1fr}
+  .plan-list,.gm-grid{grid-template-columns:1fr}
   .actions .btn{flex:1 1 calc(50% - 6px)}
   .footer{flex-direction:column}
 }
@@ -903,53 +849,68 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
           <div class="panel-head">
             <div class="section-title">
               <div class="section-icon">⚡</div>
-              <div><h2>Actividades</h2><p>Operaciones exclusivas de grupos · Sin pandillas ni MC</p></div>
+              <div><h2>Actividades de Grupo</h2><p>Calendario oficial · Horarios, requisitos, puntos y recompensas</p></div>
             </div>
-            <span class="edit-tag" id="activities-count">0 actividades</span>
+            <span class="edit-tag" id="group-board-count">10 actividades</span>
           </div>
           <div class="panel-body">
-            <div class="group-scope-note">
-              <span><strong>Alcance exclusivo de grupos:</strong> este módulo filtra y registra únicamente actividades de grupos (sin contenido de pandillas ni clubes de motociclistas / MC). Hacé clic en el estado de una tarjeta para alternarlo.</span>
+            <div class="group-board-intro">
+              <div class="group-board-intro-icon">🏢</div>
+              <div><strong>Panel exclusivo para grupos.</strong> Se muestran únicamente las actividades clasificadas como <strong>grupo</strong> en el calendario proporcionado. Las imágenes, requisitos, descripciones, puntos y recompensas corresponden a la base original del index.</div>
             </div>
 
-            <div class="activities-toolbar">
-              <div class="activities-filters">
-                <input class="search-input" id="activity-search" type="search" placeholder="Buscar actividad de grupo…" aria-label="Buscar actividad de grupo">
-                <select id="activity-filter" aria-label="Filtrar actividades de grupo">
-                  <option value="all">Todas las actividades de grupo</option>
-                  <option value="activa">Solo activas</option>
-                  <option value="rotacion">En rotación</option>
-                  <option value="pausada">Pausadas</option>
-                </select>
+            <div class="gm-toolbar-top">
+              <div class="gm-clock">
+                <div class="gm-clock-icon">🕒</div>
+                <div><div class="gm-clock-time" id="gm-clock-time">--:--:--</div><div class="gm-clock-day" id="gm-clock-day">Cargando horario…</div></div>
               </div>
-              <button class="btn secondary" id="reset-activities" type="button" style="min-height:36px;padding:7px 13px;font-size:11px">↻ Restaurar base</button>
+              <div class="gm-time-toggle" role="group" aria-label="Zona horaria">
+                <button class="gm-time-btn active" id="btnTzLocal" type="button" onclick="gmSetTimeMode('local')">⌂ Local <span class="gm-time-zone" id="tzOffsetBadge">GMT-3</span></button>
+                <button class="gm-time-btn" id="btnTzUTC" type="button" onclick="gmSetTimeMode('utc')">🌐 Servidor UTC</button>
+              </div>
             </div>
 
-            <form class="add-activity-box" id="add-activity-form">
-              <div class="add-activity-title">+ Agregar actividad de grupo</div>
-              <div class="add-activity-grid">
-                <input type="text" id="new-activity-name" placeholder="Nombre de la actividad" required>
-                <input type="text" id="new-activity-desc" placeholder="Detalle o requisito de grupo" required>
-                <input type="text" id="new-activity-reward" placeholder="Recompensa / pago (ej. 35K)">
-                <select id="new-activity-status" aria-label="Estado inicial">
-                  <option value="activa">Activa</option>
-                  <option value="rotacion">En rotación</option>
-                  <option value="pausada">Pausada</option>
-                </select>
-                <button class="btn primary" type="submit" style="min-height:38px;padding:8px 14px;font-size:11px">Añadir</button>
-              </div>
-            </form>
+            <div class="gm-stats">
+              <div class="gm-stat"><div><div class="gm-stat-label">Disponibles ahora</div><div class="gm-stat-value" id="gm-stat-active">0</div></div><div class="gm-stat-icon">⚡</div></div>
+              <div class="gm-stat"><div><div class="gm-stat-label">Total de actividades</div><div class="gm-stat-value" id="gm-stat-total">10</div></div><div class="gm-stat-icon">📋</div></div>
+              <div class="gm-stat"><div><div class="gm-stat-label">Abren hoy</div><div class="gm-stat-value" id="gm-stat-today">0</div></div><div class="gm-stat-icon">📅</div></div>
+            </div>
 
-            <div class="activities-grid" id="activities-list"></div>
+            <div class="gm-controls">
+              <div class="gm-filters">
+                <label class="gm-search-wrap"><span class="gm-search-icon">⌕</span><input class="gm-search" type="search" id="activity-search" placeholder="Buscar misión, requisito o recompensa…" aria-label="Buscar actividad de grupo"></label>
+                <select class="gm-select" id="activity-filter" aria-label="Filtrar estado">
+                  <option value="all">⚡ Todos los estados</option>
+                  <option value="active">🟢 Disponibles ahora</option>
+                  <option value="today">📅 Abren hoy</option>
+                </select>
+                <select class="gm-select" id="gm-filter-day" aria-label="Filtrar día">
+                  <option value="all">📆 Todos los días</option>
+                  <option value="lun">Lunes</option><option value="mar">Martes</option><option value="mie">Miércoles</option>
+                  <option value="jue">Jueves</option><option value="vie">Viernes</option><option value="sab">Sábado</option><option value="dom">Domingo</option>
+                </select>
+              </div>
+              <div class="gm-view-toggle" role="group" aria-label="Tipo de vista">
+                <button class="gm-view-btn active" id="gm-view-grid" type="button">▦ Cards</button>
+                <button class="gm-view-btn" id="gm-view-table" type="button">☷ Tabla</button>
+              </div>
+              <button class="btn secondary" id="reset-activities" type="button" style="min-height:36px;padding:8px 12px;font-size:10px">↻ Limpiar filtros</button>
+            </div>
+
+            <div class="gm-grid" id="groupMissionsGrid"></div>
+            <div class="gm-table-wrap" id="groupMissionsTable" hidden>
+              <table class="gm-table">
+                <thead><tr><th>Foto</th><th>Actividad</th><th>Estado actual</th><th>Horarios</th><th>Días</th><th>Requisitos</th><th>Puntos</th></tr></thead>
+                <tbody id="groupMissionsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="gm-empty" id="groupMissionsEmpty" hidden><strong>No se encontraron actividades</strong>Probá con otra búsqueda o cambiá los filtros seleccionados.</div>
 
             <div class="actions">
-              <button class="btn primary" id="copy-activities" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-                Copiar actividades de grupo
-              </button>
+              <button class="btn primary" id="copy-activities" type="button">▣ Copiar actividades de grupo</button>
               <button class="btn webhook" id="send-activities" type="button">Enviar a Discord</button>
             </div>
-            <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Última modificación</div><div class="modified-value" id="modified-activities">viernes, 04 de diciembre de 2026 · 20:29 (Hora HUB)</div><div class="hub-note">Zona horaria del servidor · GMT / UTC+0</div></div></div>
+            <div class="modified"><div class="clock">🕒</div><div><div class="modified-label">Fuente de datos</div><div class="modified-value">actividades.csv + index.html proporcionados</div><div class="hub-note">Solo registros de grupo · Horario original del servidor (UTC)</div></div></div>
             <div class="status" id="status-activities" role="status" aria-live="polite"></div>
           </div>
         </section>
@@ -984,6 +945,10 @@ select:focus,select:hover{border-color:rgba(229,25,46,.65)}
   </div>
 
   <footer class="footer"><span>GTAHUB Roleplay · Blood Moon</span><span>Hora HUB · GMT+0</span></footer>
+<div class="gm-modal-backdrop" id="gm-modal-backdrop" aria-hidden="true">
+  <div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title" id="gm-modal-content"></div>
+</div>
+
 </div>
 
 <script>
@@ -1113,9 +1078,10 @@ function updateModified(){
 }
 function renderModified(){
   const value=formatHubDate(state.modified);
-  document.getElementById('modified-prices').textContent=value;
-  document.getElementById('modified-plans').textContent=value;
-  document.getElementById('modified-activities').textContent=value;
+  const pricesEl=document.getElementById('modified-prices');
+  const plansEl=document.getElementById('modified-plans');
+  if(pricesEl)pricesEl.textContent=value;
+  if(plansEl)plansEl.textContent=value;
 }
 function makeInput(value,attrs,classes){
   const input=document.createElement('input');
@@ -1168,123 +1134,7 @@ function clearCurrentPlans(){
   flashStatus('status-plans','✓ Lista de planos vaciada.');
 }
 
-/* ===== Render y lógica de Actividades de Grupo ===== */
-const STATUS_CYCLE = ['activa', 'rotacion', 'pausada'];
-const STATUS_LABELS = {
-  activa: '● Activa',
-  rotacion: '◐ En rotación',
-  pausada: '○ Pausada'
-};
-
-function filteredGroupActivities(){
-  const q = (document.getElementById('activity-search')?.value || '').trim().toLowerCase();
-  const filter = document.getElementById('activity-filter')?.value || 'all';
-  return state.activities.filter(act => {
-    if (!isGroupOnlyActivity(act)) return false;
-    if (filter !== 'all' && act.status !== filter) return false;
-    if (q) {
-      const hay = `${act.name} ${act.desc} ${act.reward || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-function renderActivities(){
-  const list = document.getElementById('activities-list');
-  if (!list) return;
-  list.textContent = '';
-  const items = filteredGroupActivities();
-  const totalGroup = state.activities.filter(isGroupOnlyActivity).length;
-  document.getElementById('activities-count').textContent = `${totalGroup} de grupo`;
-
-  if (!items.length){
-    const empty = document.createElement('div');
-    empty.className = 'members-empty';
-    empty.style.gridColumn = '1 / -1';
-    empty.innerHTML = '<strong>Sin actividades que coincidan</strong>Probá otro filtro o agregá una nueva actividad de grupo.';
-    list.append(empty);
-    return;
-  }
-
-  items.forEach(act => {
-    const card = document.createElement('article');
-    card.className = 'activity-card';
-
-    const top = document.createElement('div');
-    top.className = 'activity-top';
-
-    const titleWrap = document.createElement('div');
-    const h3 = document.createElement('h3');
-    h3.className = 'activity-name';
-    h3.textContent = act.name;
-    const p = document.createElement('p');
-    p.className = 'activity-desc';
-    p.textContent = act.desc;
-    titleWrap.append(h3, p);
-
-    const badge = document.createElement('span');
-    badge.className = 'activity-category';
-    badge.textContent = 'GRUPO';
-
-    top.append(titleWrap, badge);
-
-    const meta = document.createElement('div');
-    meta.className = 'activity-meta';
-
-    const statusBtn = document.createElement('button');
-    statusBtn.type = 'button';
-    const st = STATUS_LABELS[act.status] ? act.status : 'activa';
-    statusBtn.className = `activity-status ${st}`;
-    statusBtn.textContent = STATUS_LABELS[st];
-    statusBtn.title = 'Clic para cambiar estado';
-    statusBtn.addEventListener('click', () => {
-      const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(st) + 1) % STATUS_CYCLE.length];
-      act.status = next;
-      renderActivities();
-      updateModified();
-    });
-
-    const rightMeta = document.createElement('div');
-    rightMeta.style.display = 'flex';
-    rightMeta.style.alignItems = 'center';
-    rightMeta.style.gap = '8px';
-
-    if (act.reward){
-      const reward = document.createElement('span');
-      reward.className = 'activity-reward';
-      reward.textContent = act.reward;
-      rightMeta.append(reward);
-    }
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'activity-delete';
-    delBtn.textContent = '✕';
-    delBtn.title = 'Eliminar actividad';
-    delBtn.addEventListener('click', () => {
-      state.activities = state.activities.filter(x => x.id !== act.id);
-      renderActivities();
-      updateModified();
-      flashStatus('status-activities', '✓ Actividad eliminada.');
-    });
-    rightMeta.append(delBtn);
-
-    meta.append(statusBtn, rightMeta);
-    card.append(top, meta);
-    list.append(card);
-  });
-}
-
-function activitiesText(){
-  const items = filteredGroupActivities();
-  if (!items.length) return '';
-  const lines = items.map(a => {
-    const st = a.status === 'activa' ? '🟢 Activa' : a.status === 'rotacion' ? '🟡 En rotación' : '🔴 Pausada';
-    return `• **${a.name}** (${st}) — ${a.desc}${a.reward ? ` _[${a.reward}]_` : ''}`;
-  });
-  return `# ⚡ ACTIVIDADES DE GRUPO — BLOOD MOON\n\n${lines.join('\n')}\n\n🕒 **Última modificación:** ${formatHubDate(state.modified)} · GMT+0`;
-}
+/* El calendario de actividades ahora se renderiza con el módulo de misiones de grupo. */
 
 function priceText(){
   const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
@@ -1516,45 +1366,22 @@ function setTab(tab){
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
 document.getElementById('location-select').addEventListener('change',renderPlans);
 document.getElementById('clear-plans').addEventListener('click',clearCurrentPlans);
-document.getElementById('activity-search').addEventListener('input',renderActivities);
-document.getElementById('activity-filter').addEventListener('change',renderActivities);
+document.getElementById('activity-search').addEventListener('input',renderGroupMissionBoard);
+document.getElementById('activity-filter').addEventListener('change',renderGroupMissionBoard);
+document.getElementById('gm-filter-day').addEventListener('change',renderGroupMissionBoard);
 document.getElementById('reset-activities').addEventListener('click',()=>{
-  state.activities = groupActivityDefaults.map(x => ({...x}));
-  renderActivities();
-  updateModified();
-  flashStatus('status-activities', '✓ Actividades de grupo restauradas.');
+  document.getElementById('activity-search').value='';
+  document.getElementById('activity-filter').value='all';
+  document.getElementById('gm-filter-day').value='all';
+  gmSetView('grid');
+  renderGroupMissionBoard();
 });
-document.getElementById('add-activity-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const nameEl = document.getElementById('new-activity-name');
-  const descEl = document.getElementById('new-activity-desc');
-  const rewardEl = document.getElementById('new-activity-reward');
-  const statusEl = document.getElementById('new-activity-status');
-
-  const name = nameEl.value.trim();
-  const desc = descEl.value.trim();
-  const reward = rewardEl.value.trim();
-
-  if (!name || !desc) return;
-  if (!isGroupOnlyActivity({ name, desc })) {
-    flashStatus('status-activities', 'Solo se permiten actividades de grupo (sin pandillas ni MC).', true);
-    return;
-  }
-
-  state.activities.unshift({
-    id: `grp_${Date.now()}`,
-    name,
-    desc,
-    reward,
-    status: statusEl.value || 'activa'
-  });
-  nameEl.value = '';
-  descEl.value = '';
-  rewardEl.value = '';
-  renderActivities();
-  updateModified();
-  flashStatus('status-activities', '✓ Actividad de grupo agregada.');
+document.getElementById('gm-view-grid').addEventListener('click',()=>gmSetView('grid'));
+document.getElementById('gm-view-table').addEventListener('click',()=>gmSetView('table'));
+document.getElementById('gm-modal-backdrop').addEventListener('click',e=>{
+  if(e.target.id==='gm-modal-backdrop')gmCloseModal();
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape')gmCloseModal();});
 
 document.getElementById('refresh-members').addEventListener('click',refreshDiscordMembers);
 document.getElementById('discord-login').addEventListener('click',()=>{if(document.getElementById('discord-login').dataset.action==='logout')logoutDiscord();else startDiscordLogin();});
@@ -1575,6 +1402,467 @@ onClick('send-activities',e=>sendToDiscord(activitiesText(),'status-activities',
 onClick('copy-members',()=>{const text=membersText();if(text)copyText(text,'status-members','✓ Lista de miembros copiada.');else flashStatus('status-members','No hay miembros para copiar.',true);});
 onClick('send-members',e=>sendToDiscord(membersText(),'status-members','✓ Lista de miembros enviada a Discord.',e.currentTarget));
 document.getElementById('only-online').addEventListener('change',renderDiscordMembers);
+
+/* ===== Calendario GTAHub: únicamente actividades de GRUPO ===== */
+const GROUP_FACTION_DB = {
+  "roba un vehiculo|grupo": {
+    "img": "https://cdn.gtahub.gg/mission-robv.jpg",
+    "pts": 6,
+    "req": "Ninguno",
+    "desc": "Deberás ir en búsqueda de un vehículo para robarlo y luego entregarlo a un contacto de venta rápida.",
+    "loot": [
+      "$2,000",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "mision de trafico ilegal|grupo": {
+    "img": "https://cdn.gtahub.gg/mission-meta.png",
+    "pts": 2,
+    "req": "Ninguno",
+    "desc": "Deberás ir en búsqueda de la carga, encontrarla lo más rápido para tomarla, llevarla a salvo hasta su punto de entrega y luego reclamar la recompensa que lleve dentro.",
+    "loot": [
+      "Balas de Pistola",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Fósforo",
+      "Gas butano",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Peróxido de hidrógeno",
+      "Pistola de combate",
+      "Pseudoefedrina",
+      "Silenciador",
+      "Yodo"
+    ]
+  },
+  "robo a negocio|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/robbusiness.png",
+    "pts": 7,
+    "req": "Tablet + Martillo + Plano arquitectónico",
+    "desc": "Dirígete a un negocio al cual puedes ingresar para robar, lo que encuentres de valor en su interior puedes venderlo y obtener ganancias.",
+    "loot": [
+      "Caja con ropa",
+      "Caja de Redwood",
+      "Caja de Sinsimito",
+      "Caja de auriculares",
+      "Caja de champagne",
+      "Caja de laptop",
+      "Caja de televisión",
+      "Caja de teléfono",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Maletín con joyería",
+      "Mira compacta",
+      "Mostrador de anillos",
+      "Mostrador de brazaletes",
+      "Pendrive",
+      "Silenciador"
+    ]
+  },
+  "lancha encallada|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/searchboat.png",
+    "pts": 5,
+    "req": "Ninguno",
+    "desc": "Deberás ir en búsqueda de unos botes, estos han encallado, pero puedes tener suerte y encontrar una gran recompensa en uno de estos.",
+    "loot": [
+      "Acetona",
+      "Balas de Pistola",
+      "Bismuto",
+      "Bolsa de Éxtasis",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Disolvente industrial",
+      "Empuñadura",
+      "Jeringa de Heroína",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Pistola vintage",
+      "Silenciador"
+    ]
+  },
+  "elaboracion de metanfetamina (dia 1)|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/methcarestage1.png",
+    "pts": 31,
+    "req": "Guardar bien la fotografía obtenida (Sin esta NO podrás reclamar tu recompensa)",
+    "desc": "En el primer día, tendrás que documentar tu llegada al establecimiento y tomar los químicos que dejaremos dentro de un gran tambo para prepararlos para la siguiente etapa.",
+    "loot": [
+      "Foto meta Día #1",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "elaboracion de metanfetamina (dia 2)|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/methcarestage2.png",
+    "pts": 32,
+    "req": "Guardar bien la fotografía obtenida (Sin esta NO podrás reclamar tu recompensa)",
+    "desc": "En el segundo día, tendrás que documentar tu llegada al establecimiento y dejar la mezcla de químicos en bandejas que se guardarán dentro de los refrigeradores.",
+    "loot": [
+      "Foto meta Día #2",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "elaboracion de metanfetamina (dia 3)|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/methcarestage3.png",
+    "pts": 31,
+    "req": "Un martillo (Guardar bien la fotografía obtenida)",
+    "desc": "En el tercer día, tendrás que documentar tu llegada al establecimiento y tomar las bandejas de los refrigeradores para moler el producto y dejarlo listo para su distribución.",
+    "loot": [
+      "Foto meta Día #3",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "dia de la recompensa|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/methcarereward.png",
+    "pts": 100,
+    "req": "Llevar las tres fotografías de los días anteriores (Día 1, 2 y 3)",
+    "desc": "En este último día, presentarás las fotos que tomaste de tu progreso en las tres etapas anteriores para recibir tu gran recompensa.",
+    "loot": [
+      "$16,000",
+      "Bolsa de Meta rebajada",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "dia de recompensa|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/methcarereward.png",
+    "pts": 100,
+    "req": "Llevar las tres fotografías de los días anteriores (Día 1, 2 y 3)",
+    "desc": "En este último día, presentarás las fotos que tomaste de tu progreso en las tres etapas anteriores para recibir tu gran recompensa.",
+    "loot": [
+      "$16,000",
+      "Bolsa de Meta rebajada",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador"
+    ]
+  },
+  "reparto aereo|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/searchdropbox.png",
+    "pts": 7,
+    "req": "Un taladro",
+    "desc": "Deberás ir en búsqueda de unos importantes productos que han sido lanzados directos de unos aviones hacia la tierra, sé rápido y encuentra el paquete correcto.",
+    "loot": [
+      "Acetona",
+      "Balas de Pistola",
+      "Bismuto",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Empuñadura",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Pistola vintage",
+      "Silenciador",
+      "Tolueno"
+    ]
+  },
+  "busqueda de contenedores|grupo": {
+    "img": "https://cdn.gtahub.gg/missions/searchcontainer.png",
+    "pts": 10,
+    "req": "Un taladro",
+    "desc": "Deberás ir en búsqueda de mercancía camuflada entre contenedores para no levantar sospechas, hazte con su contenido lo antes posible.",
+    "loot": [
+      "Balas de Pistola",
+      "Bolsa de Extasis",
+      "Cargador ampliado",
+      "Cargador de tambor",
+      "Disolvente industrial",
+      "Empuñadura",
+      "Jeringa de Heroina",
+      "Kit de pintura",
+      "Linterna táctica",
+      "Mira compacta",
+      "Silenciador",
+      "Tolueno"
+    ]
+  }
+};
+const GROUP_CSV_SOURCE = `Roba un vehiculo;15-17,17-19,19-21;mar,mie;grupo
+Mision de trafico ilegal;9-12,17-20,22-23;lun,jue,sab;grupo
+Robo a negocio;0-11,12-23;lun,mie,vie,dom;grupo
+Lancha encallada;2-4,16-18,18-20,20-22;lun,mar,vie,dom;grupo
+Elaboracion de metanfetamina (dia 1);7-23;lun;grupo
+Elaboracion de metanfetamina (dia 2);7-23;mie;grupo
+Elaboracion de metanfetamina (dia 3);7-23;vie;grupo
+Dia de la recompensa;7-23;dom;grupo
+Reparto aereo;9-12,17-20,22-23;mar,vie;grupo
+Busqueda de contenedores;2-4,18-20,20-22,22-23;mar,mie,vie,sab;grupo`;
+const GM_DAY_KEYS = ['lun','mar','mie','jue','vie','sab','dom'];
+const GM_DAY_NAMES = {lun:'Lunes',mar:'Martes',mie:'Miércoles',jue:'Jueves',vie:'Viernes',sab:'Sábado',dom:'Domingo'};
+let gmTimeMode = localStorage.getItem('gtahub_time_mode') || 'local';
+let gmView = 'grid';
+let gmMissions = [];
+
+function gmNormalize(value){
+  return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+function gmEscape(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function gmCleanName(value){
+  return String(value||'').trim().replace(/^mision/i,'Misión').replace(/quimicos/i,'químicos').replace(/organos/i,'órganos').replace(/vehiculos/i,'vehículos').replace(/almacen/i,'almacén').replace(/acuatica/i,'acuática');
+}
+function gmGetMeta(name){
+  const key=`${gmNormalize(name)}|grupo`;
+  if(GROUP_FACTION_DB[key])return GROUP_FACTION_DB[key];
+  for(const entryKey in GROUP_FACTION_DB){
+    const [keyName,keyFaction]=entryKey.split('|');
+    const target=gmNormalize(name);
+    if(keyFaction==='grupo'&&(keyName.includes(target)||target.includes(keyName)))return GROUP_FACTION_DB[entryKey];
+  }
+  return {img:'https://cdn.gtahub.gg/ui/maletin.png',pts:5,req:'Requisitos de grupo',desc:'Actividad oficial de grupo.',loot:['Recompensas y puntos diarios']};
+}
+function gmParseSource(){
+  return GROUP_CSV_SOURCE.trim().split(/\r?\n/).map(line=>{
+    const parts=line.split(';');
+    if(parts.length<4||parts[3].trim().toLowerCase()!=='grupo')return null;
+    const [name,timesRaw,daysRaw]=parts;
+    return {
+      name:gmCleanName(name),
+      times:timesRaw.split(',').map(slot=>{const [start,end]=slot.split('-').map(Number);return {start,end};}),
+      days:daysRaw.split(',').map(day=>day.trim().toLowerCase()),
+      group:'grupo',
+      meta:gmGetMeta(name)
+    };
+  }).filter(Boolean);
+}
+function gmOffsetMinutes(){return -new Date().getTimezoneOffset();}
+function gmOffsetString(){
+  const offset=gmOffsetMinutes();const sign=offset>=0?'+':'-';const abs=Math.abs(offset);
+  const hours=Math.floor(abs/60);const mins=abs%60;
+  return mins===0?`GMT${sign}${hours}`:`GMT${sign}${hours}:${String(mins).padStart(2,'0')}`;
+}
+function gmSchedule(mission){
+  if(gmTimeMode==='utc'){
+    const timesDisplay=mission.times.map(slot=>{
+      const label=`${String(slot.start).padStart(2,'0')}-${String(slot.end).padStart(2,'0')}hs`;
+      return {label,fullLabel:label,originalSlot:slot};
+    });
+    const daysStr=mission.days.includes('todos')?'Todos los días':mission.days.map(day=>GM_DAY_NAMES[day]||day).join(', ');
+    return {timesDisplay,daysStr,dayKeysList:mission.days};
+  }
+  const offset=gmOffsetMinutes();
+  const shiftedDays=new Set();
+  const timesDisplay=mission.times.map(slot=>{
+    const startTotal=slot.start*60+offset;const endTotal=slot.end*60+offset;
+    const startLocal=((startTotal%1440)+1440)%1440;const endLocal=((endTotal%1440)+1440)%1440;
+    const sh=Math.floor(startLocal/60),sm=startLocal%60,eh=Math.floor(endLocal/60),em=endLocal%60;
+    const dayShift=Math.floor(startTotal/1440);
+    const label=sm===0&&em===0?`${String(sh).padStart(2,'0')}-${String(eh).padStart(2,'0')}hs`:`${String(sh).padStart(2,'0')}:${String(sm).padStart(2,'0')}-${String(eh).padStart(2,'0')}:${String(em).padStart(2,'0')}hs`;
+    if(!mission.days.includes('todos'))mission.days.forEach(day=>{
+      const originalIndex=GM_DAY_KEYS.indexOf(day);
+      if(originalIndex!==-1)shiftedDays.add(GM_DAY_KEYS[((originalIndex+dayShift)%7+7)%7]);
+    });
+    return {label,fullLabel:label,originalSlot:slot};
+  });
+  if(mission.days.includes('todos'))return {timesDisplay,daysStr:'Todos los días',dayKeysList:['todos']};
+  const dayKeysList=GM_DAY_KEYS.filter(day=>shiftedDays.has(day));
+  return {timesDisplay,daysStr:dayKeysList.map(day=>GM_DAY_NAMES[day]).join(', '),dayKeysList};
+}
+function gmAvailability(mission){
+  const now=new Date();
+  const utcHour=now.getUTCHours(),utcMinute=now.getUTCMinutes();
+  const utcDay=GM_DAY_KEYS[(now.getUTCDay()+6)%7];
+  const localDay=GM_DAY_KEYS[(now.getDay()+6)%7];
+  const schedule=gmSchedule(mission);
+  const utcDayMatch=mission.days.includes('todos')||mission.days.includes(utcDay);
+  let isActiveNow=false,activeSlot=null,nextTimeStr='';
+  if(utcDayMatch){
+    for(const slot of mission.times){
+      if(utcHour>=slot.start&&utcHour<slot.end){
+        isActiveNow=true;activeSlot=slot;
+        const minutesLeft=(slot.end-utcHour)*60-utcMinute;
+        const hoursLeft=Math.floor(minutesLeft/60),minsLeft=minutesLeft%60;
+        nextTimeStr=`Cierra en ${hoursLeft>0?hoursLeft+'h ':''}${minsLeft}m`;
+        break;
+      }
+    }
+  }
+  const isTodayMatch=gmTimeMode==='local'?(schedule.dayKeysList.includes('todos')||schedule.dayKeysList.includes(localDay)):utcDayMatch;
+  if(!isActiveNow){
+    if(utcDayMatch){
+      const upcoming=mission.times.filter(slot=>slot.start>utcHour).sort((a,b)=>a.start-b.start)[0];
+      if(upcoming){const mins=(upcoming.start-utcHour)*60-utcMinute;const hrs=Math.floor(mins/60),rest=mins%60;nextTimeStr=`Abre en ${hrs>0?hrs+'h ':''}${rest}m`;}
+      else nextTimeStr=isTodayMatch?'Finalizó por hoy':`Disponible: ${schedule.daysStr}`;
+    }else nextTimeStr=isTodayMatch?'Abre hoy':`Disponible: ${schedule.daysStr}`;
+  }
+  return {isActiveNow,activeSlot,isTodayMatch,nextTimeStr,schedule};
+}
+function gmUpdateClock(){
+  const now=new Date();const time=gmTimeMode==='utc'?now.toISOString().slice(11,19)+' UTC':new Intl.DateTimeFormat('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+  const day=gmTimeMode==='utc'?GM_DAY_NAMES[GM_DAY_KEYS[(now.getUTCDay()+6)%7]]:new Intl.DateTimeFormat('es-AR',{weekday:'long'}).format(now);
+  const timeEl=document.getElementById('gm-clock-time'),dayEl=document.getElementById('gm-clock-day');
+  if(timeEl)timeEl.textContent=time;if(dayEl)dayEl.textContent=`HOY: ${day} · ${gmTimeMode==='utc'?'UTC':gmOffsetString()}`;
+  const badge=document.getElementById('tzOffsetBadge');if(badge)badge.textContent=gmOffsetString();
+  document.getElementById('btnTzLocal')?.classList.toggle('active',gmTimeMode==='local');
+  document.getElementById('btnTzUTC')?.classList.toggle('active',gmTimeMode==='utc');
+}
+function gmSetTimeMode(mode){
+  gmTimeMode=mode==='utc'?'utc':'local';
+  try{localStorage.setItem('gtahub_time_mode',gmTimeMode);}catch(error){}
+  gmUpdateClock();renderGroupMissionBoard();
+}
+function gmSetView(view){
+  gmView=view==='table'?'table':'grid';
+  document.getElementById('gm-view-grid').classList.toggle('active',gmView==='grid');
+  document.getElementById('gm-view-table').classList.toggle('active',gmView==='table');
+  document.getElementById('groupMissionsGrid').hidden=gmView!=='grid';
+  document.getElementById('groupMissionsTable').hidden=gmView!=='table';
+}
+function gmStatusInfo(mission,availability){
+  if(availability.isActiveNow)return {className:'active',label:'● DISPONIBLE AHORA'};
+  if(availability.isTodayMatch)return {className:'today',label:`◷ ${availability.nextTimeStr}`};
+  return {className:'',label:`◷ ${availability.nextTimeStr}`};
+}
+function gmMatches(mission,availability){
+  const query=gmNormalize(document.getElementById('activity-search').value);
+  const stateFilter=document.getElementById('activity-filter').value;
+  const dayFilter=document.getElementById('gm-filter-day').value;
+  if(stateFilter==='active'&&!availability.isActiveNow)return false;
+  if(stateFilter==='today'&&!availability.isTodayMatch)return false;
+  if(dayFilter!=='all'&&!availability.schedule.dayKeysList.includes('todos')&&!availability.schedule.dayKeysList.includes(dayFilter))return false;
+  if(query){
+    const haystack=[mission.name,mission.meta.req,mission.meta.desc,...(mission.meta.loot||[])].map(gmNormalize).join(' ');
+    if(!haystack.includes(query))return false;
+  }
+  return true;
+}
+function gmTimesHtml(mission,availability,full=false){
+  return availability.schedule.timesDisplay.map(time=>{
+    const current=availability.isActiveNow&&availability.activeSlot===time.originalSlot;
+    return `<span class="gm-time-pill ${current?'current':''}">${gmEscape(full?time.fullLabel:time.label)}</span>`;
+  }).join('');
+}
+function gmRenderCard(mission,availability,index){
+  const status=gmStatusInfo(mission,availability);
+  return `<article class="gm-card" data-gm-index="${index}" tabindex="0" role="button" aria-label="Ver detalles de ${gmEscape(mission.name)}">
+    <div class="gm-banner"><img src="${gmEscape(mission.meta.img)}" alt="${gmEscape(mission.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://cdn.gtahub.gg/ui/maletin.png'"><span class="gm-status ${status.className}">${gmEscape(status.label)}</span><span class="gm-group-pill">GRUPO</span><div class="gm-banner-name">${gmEscape(mission.name)}</div></div>
+    <div class="gm-card-body">
+      <div class="gm-card-topline"><span class="gm-points">★ +${Number(mission.meta.pts)||0} Pts</span><span class="gm-details-hint">ⓘ Ver recompensas</span></div>
+      <div class="gm-req"><span class="gm-req-icon">⚠</span><div><strong>Requisitos:</strong> ${gmEscape(mission.meta.req)}</div></div>
+      <div class="gm-schedule">
+        <div class="gm-schedule-row"><span class="gm-schedule-label">Horarios</span><div class="gm-schedule-values">${gmTimesHtml(mission,availability)}</div></div>
+        <div class="gm-schedule-row"><span class="gm-schedule-label">Días</span><span class="gm-days">${gmEscape(availability.schedule.daysStr)}</span></div>
+      </div>
+    </div>
+  </article>`;
+}
+function gmRenderTableRow(mission,availability,index){
+  const status=gmStatusInfo(mission,availability);
+  return `<tr class="${availability.isActiveNow?'gm-row-active':''}" data-gm-index="${index}" tabindex="0">
+    <td><img class="gm-table-img" src="${gmEscape(mission.meta.img)}" alt="${gmEscape(mission.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://cdn.gtahub.gg/ui/maletin.png'"></td>
+    <td><span class="gm-table-name">${gmEscape(mission.name)}</span></td>
+    <td><span class="gm-table-status ${status.className}">${gmEscape(status.label)}</span></td>
+    <td>${gmTimesHtml(mission,availability)}</td><td>${gmEscape(availability.schedule.daysStr)}</td>
+    <td>${gmEscape(mission.meta.req)}</td><td><span class="gm-table-points">+${Number(mission.meta.pts)||0} Pts</span></td>
+  </tr>`;
+}
+function gmBindDetails(container){
+  container.querySelectorAll('[data-gm-index]').forEach(element=>{
+    const open=()=>gmOpenModal(Number(element.dataset.gmIndex));
+    element.addEventListener('click',open);
+    element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+  });
+}
+function renderGroupMissionBoard(){
+  if(!gmMissions.length)gmMissions=gmParseSource();
+  gmUpdateClock();
+  const grid=document.getElementById('groupMissionsGrid');
+  const table=document.getElementById('groupMissionsTable');
+  const tbody=document.getElementById('groupMissionsTableBody');
+  const empty=document.getElementById('groupMissionsEmpty');
+  if(!grid||!table||!tbody||!empty)return;
+  const computed=gmMissions.map(mission=>({mission,availability:gmAvailability(mission)}));
+  const activeCount=computed.filter(item=>item.availability.isActiveNow).length;
+  const todayCount=computed.filter(item=>item.availability.isTodayMatch).length;
+  document.getElementById('gm-stat-active').textContent=String(activeCount);
+  document.getElementById('gm-stat-total').textContent=String(gmMissions.length);
+  document.getElementById('gm-stat-today').textContent=String(todayCount);
+  document.getElementById('group-board-count').textContent=`${gmMissions.length} actividades de grupo`;
+  const filtered=computed.filter(item=>gmMatches(item.mission,item.availability));
+  grid.innerHTML=filtered.map(item=>gmRenderCard(item.mission,item.availability,gmMissions.indexOf(item.mission))).join('');
+  tbody.innerHTML=filtered.map(item=>gmRenderTableRow(item.mission,item.availability,gmMissions.indexOf(item.mission))).join('');
+  empty.hidden=filtered.length!==0;
+  grid.hidden=gmView!=='grid'||filtered.length===0;
+  table.hidden=gmView!=='table'||filtered.length===0;
+  gmBindDetails(grid);gmBindDetails(tbody);
+}
+function gmOpenModal(index){
+  const mission=gmMissions[index];if(!mission)return;
+  const availability=gmAvailability(mission);
+  const loot=(mission.meta.loot||[]).map(item=>`<span class="gm-loot-item">✦ ${gmEscape(item)}</span>`).join('');
+  const status=gmStatusInfo(mission,availability);
+  const content=document.getElementById('gm-modal-content');
+  content.innerHTML=`<button type="button" class="gm-modal-close" aria-label="Cerrar">×</button>
+    <img class="gm-modal-image" src="${gmEscape(mission.meta.img)}" alt="${gmEscape(mission.name)}" onerror="this.onerror=null;this.src='https://cdn.gtahub.gg/ui/maletin.png'">
+    <div class="gm-card-topline"><span class="gm-points">★ +${Number(mission.meta.pts)||0} Puntos diarios</span><span class="gm-status ${status.className}" style="position:static">${gmEscape(status.label)}</span></div>
+    <h2 class="gm-modal-title" id="gm-modal-title">${gmEscape(mission.name)}</h2>
+    <p class="gm-modal-desc">${gmEscape(mission.meta.desc)}</p>
+    <div class="gm-modal-section"><h4>⚠ Requisitos obligatorios</h4><div class="gm-modal-req">${gmEscape(mission.meta.req)}</div></div>
+    <div class="gm-modal-section"><h4>Recompensas posibles (${(mission.meta.loot||[]).length} ítems)</h4><div class="gm-loot-grid">${loot||'<span class="gm-loot-item">No especificado</span>'}</div></div>
+    <div class="gm-modal-section"><h4>Calendario de actividad</h4><div class="gm-modal-schedule">
+      <div class="gm-schedule-row"><span class="gm-schedule-label">Puntos</span><span class="gm-days">+${Number(mission.meta.pts)||0} Pts</span></div>
+      <div class="gm-schedule-row"><span class="gm-schedule-label">Horarios</span><div class="gm-schedule-values">${gmTimesHtml(mission,availability,true)}</div></div>
+      <div class="gm-schedule-row"><span class="gm-schedule-label">Días</span><span class="gm-days">${gmEscape(availability.schedule.daysStr)}</span></div>
+      <div class="gm-schedule-row"><span class="gm-schedule-label">Zona</span><span class="gm-days">${gmTimeMode==='local'?`Horario local (${gmOffsetString()})`:'Horario del servidor (UTC)'}</span></div>
+    </div></div>
+    <div class="gm-source-note">Información tomada del calendario de actividades.csv y de la ficha de esta actividad en index.html. Esta vista solo incluye actividades de grupo.</div>`;
+  const backdrop=document.getElementById('gm-modal-backdrop');
+  backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');
+  content.querySelector('.gm-modal-close').addEventListener('click',gmCloseModal);
+}
+function gmCloseModal(){
+  const backdrop=document.getElementById('gm-modal-backdrop');
+  if(backdrop){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');}
+}
+function activitiesText(){
+  return gmMissions.map(mission=>{
+    const availability=gmAvailability(mission);
+    const times=availability.schedule.timesDisplay.map(item=>item.label).join(', ');
+    const active=availability.isActiveNow?'🟢 DISPONIBLE AHORA':availability.nextTimeStr;
+    return `• ${mission.name} — ${active}\n  Horarios (${gmTimeMode==='local'?gmOffsetString():'UTC'}): ${times}\n  Días: ${availability.schedule.daysStr}\n  Requisitos: ${mission.meta.req}\n  Puntos: +${mission.meta.pts}`;
+  }).join('\n\n');
+}
+
+
 renderHubClock();
 window.setInterval(renderHubClock,1000);
 handleAuthRedirect();
@@ -1582,7 +1870,10 @@ loadCurrentUser();
 loadState();
 renderPrices();
 renderPlans();
-renderActivities();
+gmMissions=gmParseSource();
+renderGroupMissionBoard();
+window.setInterval(()=>{gmUpdateClock();renderGroupMissionBoard();},30000);
+window.setInterval(gmUpdateClock,1000);
 renderModified();
 refreshDiscordMembers();
 window.setInterval(refreshDiscordMembers,DISCORD_REFRESH_MS);
