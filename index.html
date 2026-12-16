@@ -1036,7 +1036,7 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
                 <button class="btn primary" id="orders-new" type="button" hidden>＋ Nuevo pedido</button>
               </div>
             </div>
-            <div class="gallery-status">Los pedidos se guardan en este navegador y no se comparten con otros miembros.</div>
+            <div class="gallery-status">Los pedidos se sincronizan mediante el webhook de Discord y se comparten entre los miembros del panel.</div>
             <div class="orders-wrap" id="orders-wrap"></div>
             <div class="status" id="status-orders" role="status" aria-live="polite"></div>
           </div>
@@ -1078,7 +1078,7 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
     <h2 class="gm-modal-title" id="order-form-title">Nuevo pedido</h2>
     <label class="order-field"><span>Título</span><input class="order-input" id="order-title" maxlength="80" placeholder="Ej: 20 Glocks para el viernes" autocomplete="off"></label>
     <label class="order-field"><span>Descripción</span><textarea class="order-input" id="order-desc" rows="5" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
-    <div class="order-field"><span>Etiqueta</span><div class="order-tag-picker"><label class="order-tag-option" style="--tag:#43d17b"><input type="radio" name="order-tag" value="no_urgente"><span>No urgente</span></label><label class="order-tag-option" style="--tag:#f5be58"><input type="radio" name="order-tag" value="moderada"><span>Urgencia moderada</span></label><label class="order-tag-option" style="--tag:#ff4d5e"><input type="radio" name="order-tag" value="urgente"><span>Urgente</span></label></div></div>
+    <div class="order-field"><span>Etiqueta</span><div class="order-tag-picker"><label class="order-tag-option" style="--tag:#43d17b"><input type="radio" name="order-tag" value="no_urgente"><span>No urgente</span></label><label class="order-tag-option" style="--tag:#f5be58"><input type="radio" name="order-tag" value="moderada"><span>Urgencia moderada</span></label><label class="order-tag-option" style="--tag:#ff4d5e"><input type="radio" name="order-tag" value="urgente"><span>Urgente</span></label><label class="order-tag-option" style="--tag:#60a5fa"><input type="radio" name="order-tag" value="realizado"><span>REALIZADO</span></label></div></div>
     <div class="status" id="order-form-status" role="alert"></div>
     <div class="actions"><button class="btn primary" type="submit">Guardar pedido</button><button class="btn" type="button" id="order-cancel">Cancelar</button></div>
   </form>
@@ -1285,8 +1285,6 @@ function clearCurrentPlans(){
   updateModified();
   flashStatus('status-plans','✓ Lista de planos vaciada.');
 }
-
-/* El calendario de actividades ahora se renderiza con el módulo de misiones de grupo. */
 
 function priceText(){
   const rows=state.prices.map(p=>`${p.emoji} **${p.name}** | ${p.minorista||'—'} | ${p.mayorista||'—'}`);
@@ -2214,19 +2212,19 @@ function activitiesText(){
 }
 
 
-/* ===== Pestaña PEDIDOS (guardada en este navegador) ===== */
+/* ===== Pestaña PEDIDOS (compartido por Webhook de Discord + etiqueta REALIZADO) ===== */
 (()=>{
 'use strict';
 const TAGS={
   no_urgente:{label:'No urgente',color:'#43d17b'},
   moderada:{label:'Urgencia moderada',color:'#f5be58'},
-  urgente:{label:'Urgente',color:'#ff4d5e'}
+  urgente:{label:'Urgente',color:'#ff4d5e'},
+  realizado:{label:'REALIZADO',color:'#60a5fa'}
 };
 const KEYS=Object.keys(TAGS);
-const WEIGHT={urgente:0,moderada:1,no_urgente:2};
+const WEIGHT={urgente:0,moderada:1,no_urgente:2,realizado:3};
 const MANAGER_ROLE_IDS=['1582598018534740029','1582597932983517347'];
-const KEY='gtahub_orders_v1';
-let orders=[],editingId=null,filter='all',lastAccess=null;
+let orders=[],editingId=null,filter='all',lastAccess=null,loadingOrders=false;
 let view=localStorage.getItem('gtahub_orders_view')==='gallery'?'gallery':'list';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2234,11 +2232,14 @@ const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const fmt=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)+' UTC';};
 const empty=(t,m)=>`<div class="gm-empty"><strong>${esc(t)}</strong>${esc(m)}</div>`;
 const loggedIn=()=>Boolean(authToken&&currentUser);
-const canManage=()=>loggedIn()&&[currentUser.rankRoleId,...(currentUser.roleIds||currentUser.roles||[])].map(String).some(id=>MANAGER_ROLE_IDS.includes(id));
-const who=()=>({id:currentUser.id,name:currentUser.displayName||currentUser.username||'Miembro'});
-const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-function readOrders(){try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(d)?d:[];}catch(e){return [];}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(orders));}catch(e){flashStatus('status-orders','No se pudo guardar en este navegador.',true);}}
+const canManage=()=>loggedIn()&&[currentUser.rankRoleId,...(currentUser.roleIds||currentUser.roles||[])].filter(Boolean).map(String).some(id=>MANAGER_ROLE_IDS.includes(id));
+const apiBase=()=>DISCORD_API_BASE.replace(/\/+$/,'');
+
+function ensureTagPicker(){
+  const picker=document.querySelector('#order-form .order-tag-picker');
+  if(!picker)return;
+  picker.innerHTML=KEYS.map(k=>`<label class="order-tag-option" style="--tag:${TAGS[k].color}"><input type="radio" name="order-tag" value="${k}"><span>${esc(TAGS[k].label)}</span></label>`).join('');
+}
 
 function card(o){
   const t=TAGS[o.tag]||TAGS.no_urgente;
@@ -2246,7 +2247,9 @@ function card(o){
   const actions=canManage()?`<div class="order-actions"><button class="order-icon-btn" type="button" data-edit="${esc(o.id)}" aria-label="Editar pedido" title="Editar">✎</button><button class="order-icon-btn danger" type="button" data-delete="${esc(o.id)}" aria-label="Borrar pedido" title="Borrar">🗑</button></div>`:'';
   return `<article class="order-card" style="--tag:${t.color}"><span class="order-tag">${esc(t.label)}</span>${actions}<div class="order-body"><h3 class="order-title">${esc(o.title)}</h3>${o.description?`<p class="order-desc">${esc(o.description)}</p>`:''}<div class="order-meta">Creado por ${esc(o.createdBy?.name||'—')} · ${fmt(o.createdAt)}${edited}</div></div></article>`;
 }
+
 function render(){
+  ensureTagPicker();
   const manage=canManage();
   const counts={all:orders.length};KEYS.forEach(k=>{counts[k]=orders.filter(o=>o.tag===k).length;});
   const chip=(key,label,color)=>`<button type="button" class="orders-chip${filter===key?' active':''}" data-filter="${key}" style="--chip:${color}" aria-pressed="${filter===key}"><i></i>${esc(label)} <em>${counts[key]}</em></button>`;
@@ -2255,15 +2258,48 @@ function render(){
   $('orders-view-gallery').classList.toggle('active',view==='gallery');
   $('orders-new').hidden=!manage;
   $('orders-role-tag').textContent=manage?'✎ Podés crear y editar':loggedIn()?'🔒 Solo lectura':'Iniciá sesión';
+  const hint=document.querySelector('#orders-panel .gallery-status');
+  if(hint)hint.textContent='Los pedidos se sincronizan mediante el webhook de Discord y se comparten entre los miembros del panel.';
   const wrap=$('orders-wrap');wrap.className=`orders-wrap is-${view}`;
+  if(!loggedIn()){
+    wrap.innerHTML=empty('Iniciá sesión con Discord','Iniciá sesión con tu cuenta de Blood Moon para ver los pedidos compartidos.');
+    return;
+  }
+  if(loadingOrders&&!orders.length){
+    wrap.innerHTML=empty('Cargando pedidos…','Consultando los pedidos guardados en Discord.');
+    return;
+  }
   const q=norm($('orders-search').value);
   const shown=orders.filter(o=>(filter==='all'||o.tag===filter)&&(!q||norm(`${o.title} ${o.description}`).includes(q)))
     .sort((a,b)=>(WEIGHT[a.tag]-WEIGHT[b.tag])||String(b.createdAt).localeCompare(String(a.createdAt)));
-  wrap.innerHTML=shown.length?shown.map(card).join(''):orders.length?empty('Sin resultados','Probá con otra etiqueta o búsqueda.'):empty('Todavía no hay pedidos',manage?'Creá el primero con el botón ＋ Nuevo pedido.':loggedIn()?'Solo los rangos autorizados pueden crear pedidos.':'Iniciá sesión con un rango autorizado para crear pedidos.');
+  wrap.innerHTML=shown.length?shown.map(card).join(''):orders.length?empty('Sin resultados','Probá con otra etiqueta o búsqueda.'):empty('Todavía no hay pedidos',manage?'Creá el primero con el botón ＋ Nuevo pedido.':'No hay pedidos publicados todavía.');
+}
+
+async function fetchOrders(silent=false){
+  if(!loggedIn()){orders=[];render();return;}
+  loadingOrders=true;
+  if(!silent)render();
+  try{
+    const res=await fetch(`${apiBase()}/api/orders`,{
+      method:'GET',
+      cache:'no-store',
+      headers:{'Accept':'application/json','Authorization':`Bearer ${authToken}`}
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
+    orders=Array.isArray(data.orders)?data.orders:[];
+    render();
+  }catch(err){
+    render();
+    if(!silent)flashStatus('status-orders',err.message||'No se pudieron cargar los pedidos.',true);
+  }finally{
+    loadingOrders=false;
+  }
 }
 
 function formStatus(message,isError){const st=$('order-form-status');st.textContent=message||'';st.classList.toggle('error',Boolean(isError));st.classList.toggle('show',Boolean(message));}
 function openForm(order){
+  ensureTagPicker();
   editingId=order?order.id:null;
   $('order-form-title').textContent=order?'Editar pedido':'Nuevo pedido';
   $('order-title').value=order?order.title:'';$('order-desc').value=order?order.description:'';
@@ -2272,28 +2308,58 @@ function openForm(order){
   const b=$('order-modal-backdrop');b.classList.add('open');b.setAttribute('aria-hidden','false');$('order-title').focus();
 }
 function closeForm(){const b=$('order-modal-backdrop');b.classList.remove('open');b.setAttribute('aria-hidden','true');editingId=null;}
-function save(event){
+
+async function save(event){
   event.preventDefault();
   if(!canManage())return formStatus('No tenés permiso para guardar pedidos.',true);
   const title=$('order-title').value.trim().slice(0,80),description=$('order-desc').value.trim().slice(0,1000),tag=document.querySelector('input[name="order-tag"]:checked')?.value;
   if(!title)return formStatus('Escribí un título.',true);
   if(!tag)return formStatus('Elegí una etiqueta.',true);
-  const now=new Date().toISOString(),editing=editingId;
-  orders=editing
-    ?orders.map(o=>o.id===editing?{...o,title,description,tag,updatedAt:now,updatedBy:who()}:o)
-    :[{id:uid(),title,description,tag,createdAt:now,updatedAt:now,createdBy:who(),updatedBy:who()},...orders];
-  persist();closeForm();render();
-  flashStatus('status-orders',editing?'✓ Pedido actualizado.':'✓ Pedido creado.');
+  const editing=editingId;
+  const url=editing?`${apiBase()}/api/orders/${encodeURIComponent(editing)}`:`${apiBase()}/api/orders`;
+  const method=editing?'PATCH':'POST';
+  try{
+    const res=await fetch(url,{
+      method,
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+      body:JSON.stringify({title,description,tag})
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
+    if(data.order){
+      orders=editing
+        ?orders.map(o=>o.id===editing?data.order:o)
+        :[data.order,...orders];
+    }
+    closeForm();
+    render();
+    flashStatus('status-orders',editing?'✓ Pedido actualizado en Discord.':'✓ Pedido enviado a Discord.');
+  }catch(err){
+    formStatus(err.message||'No se pudo guardar el pedido.',true);
+  }
 }
-function remove(id){
+
+async function remove(id){
   const order=orders.find(o=>o.id===id);
   if(!order||!canManage())return;
-  if(!window.confirm(`¿Borrar el pedido “${order.title}”? Esta acción no se puede deshacer.`))return;
-  orders=orders.filter(o=>o.id!==id);persist();render();flashStatus('status-orders','✓ Pedido borrado.');
+  if(!window.confirm(`¿Borrar el pedido “${order.title}”? Esta acción borrará el mensaje de Discord.`))return;
+  try{
+    const res=await fetch(`${apiBase()}/api/orders/${encodeURIComponent(id)}`,{
+      method:'DELETE',
+      headers:{'Authorization':`Bearer ${authToken}`}
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
+    orders=orders.filter(o=>o.id!==id);
+    render();
+    flashStatus('status-orders','✓ Pedido borrado de Discord.');
+  }catch(err){
+    flashStatus('status-orders',err.message||'No se pudo borrar el pedido.',true);
+  }
 }
 
 {
-  orders=readOrders();
+  ensureTagPicker();
   $('orders-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b){filter=b.dataset.filter;render();}});
   $('orders-wrap').addEventListener('click',e=>{
     const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
@@ -2309,8 +2375,15 @@ function remove(id){
   $('order-cancel').addEventListener('click',closeForm);
   $('order-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='order-modal-backdrop')closeForm();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('order-modal-backdrop').classList.contains('open'))closeForm();});
-  window.addEventListener('storage',e=>{if(e.key===KEY){orders=readOrders();render();}});
-  setInterval(()=>{const access=`${loggedIn()}|${canManage()}`;if(access!==lastAccess){lastAccess=access;render();}},1500);
+  setInterval(()=>{
+    const access=`${loggedIn()}|${canManage()}`;
+    if(access!==lastAccess){
+      lastAccess=access;
+      render();
+      if(loggedIn())fetchOrders(true);
+    }
+  },1500);
+  setInterval(()=>{if(loggedIn()&&!document.getElementById('orders-panel').hidden)fetchOrders(true);},20000);
   render();
 }
 })();
