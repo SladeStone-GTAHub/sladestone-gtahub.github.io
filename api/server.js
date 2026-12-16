@@ -50,8 +50,16 @@ const DEFAULT_RANK_ROLE_MAP = {
   '1575268237090881716': 'LÍDER',
   '1575268321421434880': 'MANO DERECHA',
   '1578209418112278618': 'MIEMBRO',
-  '1578209332472979627': 'JUNIOR'
+  '1578209332472979627': 'JUNIOR',
+  '1582597932983517347': 'RANGO_1',
+  '1582598018534740029': 'RANGO_2'
 };
+
+// Roles autorizados para crear pedidos en POST /api/orders.
+const ORDER_CREATOR_ROLE_IDS = new Set([
+  '1582597932983517347',
+  '1582598018534740029'
+]);
 
 function parseRankRoleMap() {
   if (!process.env.RANK_ROLE_MAP) return DEFAULT_RANK_ROLE_MAP;
@@ -132,6 +140,10 @@ function memberRank(member) {
   };
 }
 
+function canCreateOrders(member) {
+  return [...ORDER_CREATOR_ROLE_IDS].some(roleId => member.roles.cache.has(roleId));
+}
+
 function publicMember(member) {
   const user = member.user;
   const rank = memberRank(member);
@@ -147,6 +159,7 @@ function publicMember(member) {
     }),
     rank: rank.name,
     rankRoleId: rank.roleId,
+    canCreateOrders: canCreateOrders(member),
     status: ['online', 'idle', 'dnd', 'offline'].includes(member.presence?.status)
       ? member.presence.status
       : 'offline'
@@ -679,6 +692,7 @@ app.get('/api/orders', async (req, res) => {
 
     return res.json({
       ok: true,
+      canCreateOrders: canCreateOrders(member),
       orders: result.rows.map(publicOrder)
     });
   } catch (error) {
@@ -695,6 +709,12 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
 
   const member = await ordersAccess(req, res);
   if (!member) return;
+
+  if (!canCreateOrders(member)) {
+    return res.status(403).json({
+      error: 'Tu rango no tiene permiso para crear pedidos (solo lectura).'
+    });
+  }
 
   const input = cleanOrderInput(req.body);
 
