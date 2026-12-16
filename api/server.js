@@ -147,6 +147,7 @@ function canCreateOrders(member) {
 function publicMember(member) {
   const user = member.user;
   const rank = memberRank(member);
+  const roleIds = [...member.roles.cache.keys()];
 
   return {
     id: user.id,
@@ -159,6 +160,7 @@ function publicMember(member) {
     }),
     rank: rank.name,
     rankRoleId: rank.roleId,
+    roleIds,
     canCreateOrders: canCreateOrders(member),
     status: ['online', 'idle', 'dnd', 'offline'].includes(member.presence?.status)
       ? member.presence.status
