@@ -3,7 +3,6 @@
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
-const { Pool } = require('pg');
 const {
   Client,
   GatewayIntentBits,
@@ -18,16 +17,11 @@ const MEMBER_ROLE_ID = process.env.MEMBER_ROLE_ID || '1558166193909538947';
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const SESSION_SECRET = process.env.SESSION_SECRET;
-const DATABASE_URL = process.env.DATABASE_URL || '';
 
-// PostgreSQL de Railway: los pedidos no se guardan en el disco efímero del servicio.
-const ordersPool = DATABASE_URL ? new Pool({
-  connectionString: DATABASE_URL,
-  max: 5,
-  ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined
-}) : null;
-
-let ordersSchemaPromise = null;
+const ORDERS_WEBHOOK_URL = (
+  process.env.ORDERS_WEBHOOK_URL ||
+  'https://discord.com/api/webhooks/1582623283986174102/T0nytLF6MYbKPA_pWco9zn0TI78Jz14VGOeII6ohqA5fts_jsmAbcvTlLaitgoW7QFcO'
+).trim();
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://sladestone-gtahub.github.io/').replace(/\/?$/, '/');
 const OAUTH_REDIRECT_URI = process.env.OAUTH_REDIRECT_URI || 'https://sladestone-gtahubgithubio-production.up.railway.app/auth/callback';
@@ -55,11 +49,19 @@ const DEFAULT_RANK_ROLE_MAP = {
   '1582598018534740029': 'RANGO_2'
 };
 
-// Roles autorizados para crear pedidos en POST /api/orders.
-const ORDER_CREATOR_ROLE_IDS = new Set([
+// Roles autorizados para crear/editar/borrar pedidos.
+const ORDER_MANAGER_ROLE_IDS = new Set([
   '1582597932983517347',
   '1582598018534740029'
 ]);
+
+const VALID_TAGS = new Set(['no_urgente', 'moderada', 'urgente', 'realizado']);
+const TAG_LABELS = {
+  no_urgente: 'No urgente',
+  moderada: 'Urgencia moderada',
+  urgente: 'Urgente',
+  realizado: 'REALIZADO'
+};
 
 function parseRankRoleMap() {
   if (!process.env.RANK_ROLE_MAP) return DEFAULT_RANK_ROLE_MAP;
@@ -120,6 +122,7 @@ let ready = false;
 let lastSyncAt = null;
 let syncError = null;
 let syncing = false;
+let ordersChannelIdCache = null;
 
 const oauthStates = new Map();
 const lastWebhookSend = new Map();
@@ -140,13 +143,14 @@ function memberRank(member) {
   };
 }
 
-function canCreateOrders(member) {
-  return [...ORDER_CREATOR_ROLE_IDS].some(roleId => member.roles.cache.has(roleId));
+function canManageOrders(member) {
+  return [...ORDER_MANAGER_ROLE_IDS].some(roleId => member.roles.cache.has(roleId));
 }
 
 function publicMember(member) {
   const user = member.user;
   const rank = memberRank(member);
+  const roleIds = [...member.roles.cache.keys()];
 
   return {
     id: user.id,
@@ -159,7 +163,8 @@ function publicMember(member) {
     }),
     rank: rank.name,
     rankRoleId: rank.roleId,
-    canCreateOrders: canCreateOrders(member),
+    roleIds,
+    canManageOrders: canManageOrders(member),
     status: ['online', 'idle', 'dnd', 'offline'].includes(member.presence?.status)
       ? member.presence.status
       : 'offline'
@@ -289,7 +294,7 @@ async function authorizePanelRequest(req) {
     return {
       ok: false,
       status: 401,
-      error: 'Iniciá sesión con Discord para acceder al panel de miembros y a la galería.'
+      error: 'Iniciá sesión con Discord para acceder al panel.'
     };
   }
 
@@ -315,7 +320,7 @@ async function authorizePanelRequest(req) {
     return {
       ok: false,
       status: 403,
-      error: 'Necesitás tener como mínimo el rol Blood Moon para ver la lista de miembros y la galería.'
+      error: 'Necesitás tener como mínimo el rol Blood Moon para acceder al panel.'
     };
   }
 
@@ -342,10 +347,10 @@ app.get('/health', (_req, res) => {
     lastSyncAt,
     syncError,
     webhookConfigured: Boolean(WEBHOOK_URL),
+    ordersWebhookConfigured: Boolean(ORDERS_WEBHOOK_URL),
+    ordersChannelId: ordersChannelIdCache,
     memberCount: getMembers().length,
-    galleryChannelId: GALLERY_CHANNEL_ID,
-    ordersDatabaseConfigured: Boolean(DATABASE_URL),
-    ordersDatabaseReady: Boolean(ordersPool && ordersSchemaPromise)
+    galleryChannelId: GALLERY_CHANNEL_ID
   });
 });
 
@@ -530,331 +535,309 @@ app.get('/api/images', async (req, res) => {
   }
 });
 
-// ===== PEDIDOS COMPARTIDOS (POSTGRESQL) =====
+// ===== PEDIDOS COMPARTIDOS POR WEBHOOK + CANAL DE DISCORD =====
 
-async function ensureOrdersTable() {
-  if (!ordersPool) {
-    throw new Error(
-      'Falta DATABASE_URL. Añadí PostgreSQL al proyecto de Railway y vinculá su variable DATABASE_URL.'
-    );
+function cleanOrderPayload(body) {
+  const title = typeof body?.title === 'string' ? body.title.trim().slice(0, 80) : '';
+  const description = typeof body?.description === 'string'
+    ? body.description.trim().slice(0, 1000)
+    : '';
+  const tag = typeof body?.tag === 'string' ? body.tag.trim() : 'no_urgente';
+
+  if (!title) {
+    return { ok: false, error: 'El título es obligatorio.' };
   }
 
-  if (!ordersSchemaPromise) {
-    ordersSchemaPromise = ordersPool.query(`
-      CREATE TABLE IF NOT EXISTS gtahub_orders (
-        id UUID PRIMARY KEY,
-        guild_id VARCHAR(32) NOT NULL,
-        title VARCHAR(140) NOT NULL,
-        category VARCHAR(40) NOT NULL DEFAULT 'Pedido',
-        details TEXT NOT NULL DEFAULT '',
-        icon VARCHAR(16) NOT NULL DEFAULT '📦',
-        color VARCHAR(7) NOT NULL DEFAULT '#e5192e',
-        status VARCHAR(12) NOT NULL DEFAULT 'pending'
-          CHECK (status IN ('pending', 'completed')),
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        completed_at TIMESTAMPTZ,
-        created_by_id VARCHAR(32) NOT NULL,
-        created_by_name VARCHAR(100) NOT NULL,
-        completed_by_id VARCHAR(32),
-        completed_by_name VARCHAR(100),
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-        updated_by_id VARCHAR(32),
-        updated_by_name VARCHAR(100)
-      );
-
-      CREATE INDEX IF NOT EXISTS gtahub_orders_guild_status_created_idx
-        ON gtahub_orders (guild_id, status, created_at DESC);
-    `).then(() => true).catch(error => {
-      ordersSchemaPromise = null;
-      throw error;
-    });
-  }
-
-  return ordersSchemaPromise;
-}
-
-function cleanOrderInput(body) {
-  const title = typeof body?.title === 'string' ? body.title.trim() : '';
-  const category = typeof body?.category === 'string' ? body.category.trim() : 'Pedido';
-  const details = typeof body?.details === 'string' ? body.details.trim() : '';
-  const icon = typeof body?.icon === 'string' ? body.icon.trim() : '📦';
-  const color = typeof body?.color === 'string' ? body.color.trim() : '#e5192e';
-
-  if (!title || title.length > 140) {
-    return {
-      ok: false,
-      error: 'El título es obligatorio y debe tener como máximo 140 caracteres.'
-    };
-  }
-
-  if (!category || category.length > 40) {
-    return {
-      ok: false,
-      error: 'La categoría debe tener entre 1 y 40 caracteres.'
-    };
-  }
-
-  if (details.length > 5000) {
-    return {
-      ok: false,
-      error: 'El detalle no puede superar los 5000 caracteres.'
-    };
-  }
-
-  if (!icon || icon.length > 16) {
-    return {
-      ok: false,
-      error: 'Elegí un icono válido.'
-    };
-  }
-
-  if (!/^#[0-9a-fA-F]{6}$/.test(color)) {
-    return {
-      ok: false,
-      error: 'El color seleccionado no es válido.'
-    };
+  if (!VALID_TAGS.has(tag)) {
+    return { ok: false, error: 'La etiqueta seleccionada no es válida.' };
   }
 
   return {
     ok: true,
-    value: { title, category, details, icon, color }
+    value: { title, description, tag }
   };
 }
 
-function publicOrder(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    category: row.category,
-    details: row.details,
-    icon: row.icon,
-    color: row.color,
-    status: row.status,
-    createdAt: row.created_at,
-    completedAt: row.completed_at,
-    createdById: row.created_by_id,
-    createdByName: row.created_by_name,
-    completedById: row.completed_by_id,
-    completedByName: row.completed_by_name,
-    updatedAt: row.updated_at,
-    updatedById: row.updated_by_id,
-    updatedByName: row.updated_by_name
-  };
+function formatOrderDiscordContent(order) {
+  const label = TAG_LABELS[order.tag] || 'No urgente';
+  const safeTitle = order.title.replace(/([\\*_~`|])/g, '\\$1');
+  const descBlock = order.description ? `\n${order.description}` : '';
+  const jsonPayload = JSON.stringify({
+    __bm_order: 1,
+    id: order.id,
+    title: order.title,
+    description: order.description,
+    tag: order.tag,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    createdBy: order.createdBy,
+    updatedBy: order.updatedBy
+  });
+
+  return [
+    `📋 **${safeTitle}** · \`${label}\`${descBlock}`,
+    `-# Creado por ${order.createdBy?.name || 'Miembro'}`,
+    `\`\`\`json\n${jsonPayload}\n\`\`\``
+  ].join('\n').slice(0, 1990);
 }
 
-async function ordersAccess(req, res) {
+function parseOrderFromMessage(message) {
+  const raw = String(message.content || '');
+  const match = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+  if (!match) return null;
+
+  try {
+    const parsed = JSON.parse(match[1]);
+    if (!parsed || parsed.__bm_order !== 1 || !parsed.id || !parsed.title) {
+      return null;
+    }
+    const tag = VALID_TAGS.has(parsed.tag) ? parsed.tag : 'no_urgente';
+
+    return {
+      id: String(parsed.id),
+      messageId: message.id,
+      title: String(parsed.title).slice(0, 80),
+      description: String(parsed.description || '').slice(0, 1000),
+      tag,
+      createdAt: parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: parsed.updatedAt || parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
+      createdBy: parsed.createdBy || { id: '', name: 'Miembro' },
+      updatedBy: parsed.updatedBy || parsed.createdBy || { id: '', name: 'Miembro' }
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveOrdersChannel() {
+  if (!ORDERS_WEBHOOK_URL) {
+    throw new Error('No está configurado el webhook de pedidos.');
+  }
+
+  if (ordersChannelIdCache) {
+    const cached = await client.channels.fetch(ordersChannelIdCache).catch(() => null);
+    if (cached?.isTextBased() && cached.messages) return cached;
+    ordersChannelIdCache = null;
+  }
+
+  const webhookUrlObj = new URL(ORDERS_WEBHOOK_URL);
+  const webhookResponse = await fetch(webhookUrlObj.toString(), {
+    method: 'GET',
+    headers: { Accept: 'application/json' }
+  });
+
+  if (!webhookResponse.ok) {
+    throw new Error(`No se pudo consultar el webhook (${webhookResponse.status}).`);
+  }
+
+  const webhookInfo = await webhookResponse.json();
+  if (!webhookInfo?.channel_id) {
+    throw new Error('El webhook no devolvió un channel_id válido.');
+  }
+
+  const channel = await client.channels.fetch(String(webhookInfo.channel_id));
+  if (!channel || !channel.isTextBased() || !channel.messages) {
+    throw new Error('No se pudo acceder al canal del webhook desde el bot.');
+  }
+
+  const perms = channel.permissionsFor(client.user);
+  if (!perms?.has(PermissionFlagsBits.ViewChannel) || !perms?.has(PermissionFlagsBits.ReadMessageHistory)) {
+    throw new Error('Al bot le faltan permisos Ver canal o Leer historial en el canal de pedidos.');
+  }
+
+  ordersChannelIdCache = channel.id;
+  return channel;
+}
+
+async function fetchAllOrdersFromChannel() {
+  const channel = await resolveOrdersChannel();
+  const messages = await channel.messages.fetch({ limit: 100 });
+  const orders = [];
+
+  for (const msg of messages.values()) {
+    const order = parseOrderFromMessage(msg);
+    if (order) orders.push(order);
+  }
+
+  return { channel, orders };
+}
+
+async function ordersGuard(req, res, requireManager = false) {
+  res.set('Cache-Control', 'private, no-store');
+
   if (!ready || !activeGuild) {
-    res.status(503).json({
-      error: 'El bot todavía no está conectado al servidor de Blood Moon.'
-    });
+    res.status(503).json({ error: 'El bot todavía no está conectado al servidor de Blood Moon.' });
+    return null;
+  }
+
+  if (!client.options.intents.has(GatewayIntentBits.MessageContent)) {
+    res.status(503).json({ error: 'Message Content Intent debe estar activado para leer los pedidos.' });
     return null;
   }
 
   const access = await authorizePanelRequest(req);
-
   if (!access.ok) {
-    res.status(access.status).json({
-      error: access.error
-    });
+    res.status(access.status).json({ error: access.error });
     return null;
   }
 
-  try {
-    await ensureOrdersTable();
-  } catch (error) {
-    console.error('Base de datos de pedidos:', error.message);
-
-    res.status(503).json({
-      error: DATABASE_URL
-        ? 'No se pudo conectar con PostgreSQL. Revisá DATABASE_URL y el servicio de base de datos en Railway.'
-        : 'La pestaña Pedidos necesita PostgreSQL. Añadí una base de datos PostgreSQL en Railway y vinculá DATABASE_URL.'
-    });
-
+  const manage = canManageOrders(access.member);
+  if (requireManager && !manage) {
+    res.status(403).json({ error: 'Tu rango no tiene permiso para modificar pedidos.' });
     return null;
   }
 
-  return access.member;
+  return { member: access.member, canManage: manage };
 }
 
 app.get('/api/orders', async (req, res) => {
-  res.set('Cache-Control', 'private, no-store');
-
-  const member = await ordersAccess(req, res);
-  if (!member) return;
+  const auth = await ordersGuard(req, res, false);
+  if (!auth) return;
 
   try {
-    const result = await ordersPool.query(
-      `SELECT * FROM gtahub_orders
-       WHERE guild_id = $1
-       ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC`,
-      [GUILD_ID]
-    );
-
+    const { orders } = await fetchAllOrdersFromChannel();
     return res.json({
       ok: true,
-      canCreateOrders: canCreateOrders(member),
-      orders: result.rows.map(publicOrder)
+      canManageOrders: auth.canManage,
+      orders: orders.map(({ messageId, ...rest }) => rest)
     });
   } catch (error) {
-    console.error('Error leyendo pedidos:', error);
-
-    return res.status(500).json({
-      error: 'No se pudieron cargar los pedidos.'
+    console.error('Error leyendo pedidos desde Discord:', error);
+    return res.status(502).json({
+      error: error.message || 'No se pudieron leer los pedidos desde Discord.'
     });
   }
 });
 
 app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
-  res.set('Cache-Control', 'private, no-store');
+  const auth = await ordersGuard(req, res, true);
+  if (!auth) return;
 
-  const member = await ordersAccess(req, res);
-  if (!member) return;
-
-  if (!canCreateOrders(member)) {
-    return res.status(403).json({
-      error: 'Tu rango no tiene permiso para crear pedidos (solo lectura).'
-    });
+  const cleaned = cleanOrderPayload(req.body);
+  if (!cleaned.ok) {
+    return res.status(400).json({ error: cleaned.error });
   }
 
-  const input = cleanOrderInput(req.body);
+  const now = new Date().toISOString();
+  const actor = {
+    id: auth.member.id,
+    name: auth.member.displayName || auth.member.user.username
+  };
 
-  if (!input.ok) {
-    return res.status(400).json({
-      error: input.error
-    });
-  }
+  const order = {
+    id: crypto.randomUUID(),
+    title: cleaned.value.title,
+    description: cleaned.value.description,
+    tag: cleaned.value.tag,
+    createdAt: now,
+    updatedAt: now,
+    createdBy: actor,
+    updatedBy: actor
+  };
 
   try {
-    const id = crypto.randomUUID();
+    const url = new URL(ORDERS_WEBHOOK_URL);
+    url.searchParams.set('wait', 'true');
 
-    const result = await ordersPool.query(
-      `INSERT INTO gtahub_orders
-       (id, guild_id, title, category, details, icon, color,
-        created_by_id, created_by_name, updated_by_id, updated_by_name)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$8,$9)
-       RETURNING *`,
-      [
-        id,
-        GUILD_ID,
-        input.value.title,
-        input.value.category,
-        input.value.details,
-        input.value.icon,
-        input.value.color,
-        member.id,
-        member.displayName || member.user.username
-      ]
-    );
+    const response = await fetch(url.toString(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        content: formatOrderDiscordContent(order),
+        username: 'Blood Moon · Pedidos',
+        allowed_mentions: { parse: [] }
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`El webhook respondió ${response.status}`);
+    }
+
+    const createdMsg = await response.json();
+    if (createdMsg?.channel_id) {
+      ordersChannelIdCache = String(createdMsg.channel_id);
+    }
 
     return res.status(201).json({
       ok: true,
-      order: publicOrder(result.rows[0])
+      order
     });
   } catch (error) {
-    console.error('Error creando pedido:', error);
-
-    return res.status(500).json({
-      error: 'No se pudo guardar el pedido.'
+    console.error('Error subiendo pedido por webhook:', error);
+    return res.status(502).json({
+      error: error.message || 'No se pudo enviar el pedido al webhook de Discord.'
     });
   }
 });
 
 app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) => {
-  res.set('Cache-Control', 'private, no-store');
+  const auth = await ordersGuard(req, res, true);
+  if (!auth) return;
 
-  const member = await ordersAccess(req, res);
-  if (!member) return;
-
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id)) {
-    return res.status(400).json({
-      error: 'Identificador de pedido no válido.'
-    });
+  const cleaned = cleanOrderPayload(req.body);
+  if (!cleaned.ok) {
+    return res.status(400).json({ error: cleaned.error });
   }
-
-  const input = cleanOrderInput(req.body);
-
-  if (!input.ok) {
-    return res.status(400).json({
-      error: input.error
-    });
-  }
-
-  const status = req.body?.status === 'completed'
-    ? 'completed'
-    : 'pending';
 
   try {
-    const result = await ordersPool.query(
-      `UPDATE gtahub_orders SET
-         title=$1,
-         category=$2,
-         details=$3,
-         icon=$4,
-         color=$5,
-         status=$6,
-         completed_at=CASE WHEN $6='completed' THEN COALESCE(completed_at, NOW()) ELSE NULL END,
-         completed_by_id=CASE WHEN $6='completed' THEN COALESCE(completed_by_id, $8) ELSE NULL END,
-         completed_by_name=CASE WHEN $6='completed' THEN COALESCE(completed_by_name, $9) ELSE NULL END,
-         updated_at=NOW(),
-         updated_by_id=$8,
-         updated_by_name=$9
-       WHERE id=$7 AND guild_id=$10
-       RETURNING *`,
-      [
-        input.value.title,
-        input.value.category,
-        input.value.details,
-        input.value.icon,
-        input.value.color,
-        status,
-        req.params.id,
-        member.id,
-        member.displayName || member.user.username,
-        GUILD_ID
-      ]
-    );
+    const { channel, orders } = await fetchAllOrdersFromChannel();
+    const existing = orders.find(item => item.id === req.params.id);
 
-    if (!result.rowCount) {
-      return res.status(404).json({
-        error: 'El pedido ya no existe.'
-      });
+    if (!existing) {
+      return res.status(404).json({ error: 'No se encontró el pedido en Discord.' });
     }
+
+    const message = await channel.messages.fetch(existing.messageId).catch(() => null);
+    if (!message) {
+      return res.status(404).json({ error: 'El mensaje del pedido ya no existe en Discord.' });
+    }
+
+    const updated = {
+      id: existing.id,
+      title: cleaned.value.title,
+      description: cleaned.value.description,
+      tag: cleaned.value.tag,
+      createdAt: existing.createdAt,
+      updatedAt: new Date().toISOString(),
+      createdBy: existing.createdBy,
+      updatedBy: {
+        id: auth.member.id,
+        name: auth.member.displayName || auth.member.user.username
+      }
+    };
+
+    await message.edit({
+      content: formatOrderDiscordContent(updated),
+      allowedMentions: { parse: [] }
+    });
 
     return res.json({
       ok: true,
-      order: publicOrder(result.rows[0])
+      order: updated
     });
   } catch (error) {
-    console.error('Error actualizando pedido:', error);
-
-    return res.status(500).json({
-      error: 'No se pudo actualizar el pedido.'
+    console.error('Error editando pedido en Discord:', error);
+    return res.status(502).json({
+      error: error.message || 'No se pudo editar el pedido en Discord.'
     });
   }
 });
 
 app.delete('/api/orders/:id', async (req, res) => {
-  res.set('Cache-Control', 'private, no-store');
-
-  const member = await ordersAccess(req, res);
-  if (!member) return;
-
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id)) {
-    return res.status(400).json({
-      error: 'Identificador de pedido no válido.'
-    });
-  }
+  const auth = await ordersGuard(req, res, true);
+  if (!auth) return;
 
   try {
-    const result = await ordersPool.query(
-      'DELETE FROM gtahub_orders WHERE id=$1 AND guild_id=$2 RETURNING id',
-      [req.params.id, GUILD_ID]
-    );
+    const { channel, orders } = await fetchAllOrdersFromChannel();
+    const existing = orders.find(item => item.id === req.params.id);
 
-    if (!result.rowCount) {
-      return res.status(404).json({
-        error: 'El pedido ya no existe.'
-      });
+    if (!existing) {
+      return res.status(404).json({ error: 'No se encontró el pedido en Discord.' });
+    }
+
+    const message = await channel.messages.fetch(existing.messageId).catch(() => null);
+    if (message) {
+      await message.delete();
     }
 
     return res.json({
@@ -862,10 +845,9 @@ app.delete('/api/orders/:id', async (req, res) => {
       deletedId: req.params.id
     });
   } catch (error) {
-    console.error('Error eliminando pedido:', error);
-
-    return res.status(500).json({
-      error: 'No se pudo eliminar el pedido.'
+    console.error('Error borrando pedido en Discord:', error);
+    return res.status(502).json({
+      error: error.message || 'No se pudo borrar el pedido de Discord.'
     });
   }
 });
@@ -1177,16 +1159,6 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`API Blood Moon escuchando en ${PORT}.`);
 });
 
-// Preparar la tabla de pedidos al iniciar si PostgreSQL está configurado.
-if (ordersPool) {
-  ensureOrdersTable()
-    .then(() => console.log('Base de datos de pedidos preparada.'))
-    .catch(error => console.error(
-      'No se pudo preparar la base de datos de pedidos:',
-      error.message
-    ));
-}
-
 // ===== CONEXIÓN CON DISCORD =====
 
 client.once(Events.ClientReady, async loggedInClient => {
@@ -1198,6 +1170,9 @@ client.once(Events.ClientReady, async loggedInClient => {
 
     ready = true;
     await syncMembers();
+    await resolveOrdersChannel().catch(err => {
+      console.warn('No se pudo resolver el canal del webhook de pedidos al iniciar:', err.message);
+    });
 
     console.log(`Servidor conectado: ${activeGuild.name}.`);
   } catch (error) {
