@@ -537,7 +537,7 @@ app.get('/api/images', async (req, res) => {
 
 // ===== PEDIDOS COMPARTIDOS POR WEBHOOK + CANAL DE DISCORD =====
 
-const ORDER_ORG_PERCENT = 60;
+const ORDER_ORG_PERCENT = 40;
 const ORDER_MAX_AMOUNT = 999999999999;
 const ORDER_MAX_MEMBERS = 12;
 const ORDER_TOO_LONG_ERROR = 'El pedido es demasiado largo para guardarlo en Discord. Acortá la descripción o quitá miembros.';
