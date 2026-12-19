@@ -865,6 +865,77 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
 
 .order-member-row.is-on{background:rgba(124,245,155,.07)}
 .omr-share{min-width:84px;text-align:right;color:var(--green);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+/* ===== Pedidos: formulario de líneas y diseño de lista/galería ===== */
+.order-form{width:min(760px,100%)}
+.order-line-cols,.order-line-editor{display:grid;grid-template-columns:minmax(0,1.6fr) 82px 128px minmax(0,1fr) 34px;gap:6px;align-items:center}
+.order-line-cols{margin-bottom:6px;padding:0 2px;color:var(--muted);font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.order-line-cols span:nth-child(2),.order-line-cols span:nth-child(3),.order-line-cols span:nth-child(4){text-align:right}
+.order-line-editor [data-f=qty],.order-line-editor [data-f=price]{text-align:right}
+.order-line-sub{min-width:0;text-align:right;color:var(--green);font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order-total-row{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.order-total-row label{color:var(--accent-soft);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.order-total-row .order-input{width:220px;padding:10px 13px;font-size:17px;font-weight:900;text-align:right;color:var(--green);font-variant-numeric:tabular-nums}
+.order-lines-box .order-preview{margin-top:8px;padding:0;border:0;background:none;color:var(--muted);font-size:11.5px;text-align:right}
+.order-link-btn{padding:0;border:0;background:none;color:var(--accent-soft);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+@media(max-width:720px){
+  .order-line-cols{display:none}
+  .order-line-editor{grid-template-columns:1fr 1fr}
+  .order-line-editor [data-f=name]{grid-column:1/-1}
+  .order-line-editor .order-line-sub{text-align:left}
+  .order-total-row .order-input{flex:1;width:auto}
+}
+.orders-wrap{display:grid;gap:12px}
+.orders-wrap.is-gallery{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.oc{position:relative;display:grid;gap:10px 22px;min-width:0;padding:14px 16px 12px 22px;border:1.5px solid var(--tag);border-radius:16px;background:linear-gradient(155deg,rgba(255,255,255,.04),rgba(0,0,0,.26));box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .16s}
+@supports(background:color-mix(in srgb,red 10%,transparent)){
+.oc{background:linear-gradient(155deg,color-mix(in srgb,var(--tag) 9%,transparent),rgba(0,0,0,.26));box-shadow:0 0 0 3px color-mix(in srgb,var(--tag) 13%,transparent),0 10px 26px rgba(0,0,0,.22)}
+}
+.oc:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 5px 5px 0;background:var(--tag)}
+.oc:hover{transform:translateY(-2px)}
+.oc.is-done{opacity:.8}
+.is-list .oc{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "main side" "foot foot"}
+.is-list .oc.oc-solo{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "main" "foot"}
+.is-gallery .oc{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "main" "side" "foot";align-content:start}
+.oc-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.oc-tag{padding:4px 11px;border:1px solid var(--tag);border-radius:999px;color:var(--tag);background:rgba(0,0,0,.34);font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.oc-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.oc-main{grid-area:main;min-width:0;display:grid;gap:9px;align-content:start}
+.oc-side{grid-area:side;min-width:0;display:grid;gap:10px;align-content:start}
+.oc-title{margin:0;font-size:16px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.oc-notes{margin:0;color:#d9cfdc;font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.is-gallery .oc-notes{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.oc-meta{grid-area:foot;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px}
+.oc-lines{display:grid;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.26);overflow:hidden}
+.ocl-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 82px 94px;gap:8px;align-items:baseline;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.ocl-row+.ocl-row{border-top:1px solid rgba(255,255,255,.05)}
+.ocl-h{background:rgba(255,255,255,.04);color:var(--muted);font-size:9.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.ocl-name{min-width:0;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocl-qty,.ocl-price,.ocl-sub{text-align:right}
+.ocl-qty{color:var(--accent-soft);font-weight:800}
+.ocl-price{color:#d8cddd}
+.ocl-sub{color:var(--green);font-weight:850}
+.ocl-h span{color:inherit;font-weight:900}
+.ocl-more{padding:5px 10px;border-top:1px solid rgba(255,255,255,.05);color:var(--muted);font-size:10.5px}
+.ocl-foot{display:flex;justify-content:space-between;padding:6px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.ocl-foot b{color:var(--green);font-variant-numeric:tabular-nums}
+.oc-members{display:grid;gap:6px}
+.oc-members-h{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.oc-members-h span:last-child{color:var(--green)}
+.ocm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ocm{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);font-size:11.5px}
+.ocm-av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(229,25,46,.3);font-size:10px;font-weight:900}
+.ocm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+.ocm b{color:var(--green);font-size:11px;font-variant-numeric:tabular-nums}
+.ocm-list .ocl-more{grid-column:1/-1;border:0;padding:2px 4px}
+@media(max-width:900px){
+  .is-list .oc{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "main" "side" "foot"}
+}
+@media(max-width:560px){
+  .ocl-row{grid-template-columns:minmax(0,1fr) 36px 70px 80px;gap:6px;padding:6px 8px}
+  .ocm-list{grid-template-columns:1fr}
+  .oc{padding:13px 13px 11px 18px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -1142,18 +1213,19 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
     <h2 class="gm-modal-title" id="order-form-title">Nuevo pedido</h2>
     <label class="order-field"><span>Título</span><input class="order-input" id="order-title" maxlength="80" placeholder="Ej: 20 Glocks para el viernes" autocomplete="off"></label>
     <div class="order-field">
-      <span>Detalle de ventas (Tipo · Cantidad · Valor)</span>
+      <span>Detalle de la venta</span>
       <div class="order-lines-box">
         <div class="order-lines-head">
-          <span>Líneas de venta</span>
+          <span>Qué se vendió · Cantidad · Precio</span>
           <button type="button" class="btn secondary" id="order-add-line" style="min-height:32px;padding:6px 11px;font-size:10.5px">＋ Agregar línea</button>
         </div>
+        <div class="order-line-cols" aria-hidden="true"><span>Producto</span><span>Cant.</span><span>Precio c/u</span><span>Subtotal</span><span></span></div>
         <div class="order-lines-list" id="order-lines-list"></div>
+        <div class="order-total-row"><label for="order-amount">Total</label><input class="order-input" id="order-amount" type="text" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
         <div class="order-preview" id="order-lines-preview" aria-live="polite"></div>
       </div>
     </div>
-    <label class="order-field"><span>Notas adicionales (opcional)</span><textarea class="order-input" id="order-desc" rows="3" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
-    <label class="order-field"><span>Monto total</span><input class="order-input" id="order-amount" type="text" inputmode="numeric" placeholder="Ej: 1.200.000" autocomplete="off"></label>
+    <label class="order-field"><span>Notas (opcional)</span><textarea class="order-input" id="order-desc" rows="3" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
     <div class="order-split" id="order-split"></div>
     <div class="order-field"><span>Miembros que participaron<em class="order-members-count" id="order-members-count">0</em></span><input class="order-input order-members-search" id="order-members-search" type="search" placeholder="Buscar miembro de Discord…" autocomplete="off"><div class="order-members-list" id="order-members-list"></div></div>
     <div class="order-field"><span>Etiqueta</span><div class="order-tag-picker"><label class="order-tag-option" style="--tag:#43d17b"><input type="radio" name="order-tag" value="no_urgente"><span>No urgente</span></label><label class="order-tag-option" style="--tag:#f5be58"><input type="radio" name="order-tag" value="moderada"><span>Urgencia moderada</span></label><label class="order-tag-option" style="--tag:#ff4d5e"><input type="radio" name="order-tag" value="urgente"><span>Urgente</span></label><label class="order-tag-option" style="--tag:#60a5fa"><input type="radio" name="order-tag" value="realizado"><span>REALIZADO</span></label></div></div>
@@ -2340,12 +2412,33 @@ function split(amount,count){
 function moneyBoxes(s){
   return `<div class="order-money-grid"><div class="om total"><span>Total</span><strong>${money(s.total)}</strong></div><div class="om org"><span>Organización ${ORG_PERCENT}%</span><strong>${money(s.org)}</strong></div><div class="om mem"><span>Miembros ${100-ORG_PERCENT}%</span><strong>${money(s.pool)}</strong></div></div>`;
 }
-function moneyHtml(o){
+const emptyLine=()=>({name:'',qty:'1',price:''});
+const lineQty=l=>Math.max(1,parseAmount(l.qty)||1);
+const linePrice=l=>parseAmount(l.price);
+const lineSub=l=>linePrice(l)*lineQty(l);
+const sumLines=ls=>(ls||[]).reduce((t,l)=>t+lineSub(l),0);
+const initial=name=>(String(name||'?').trim()[0]||'?').toUpperCase();
+function linesHtml(o){
+  const lines=Array.isArray(o.lines)?o.lines:[];
+  if(!lines.length)return '';
+  const max=view==='gallery'?4:12;
+  const rows=lines.slice(0,max).map(l=>`<div class="ocl-row"><span class="ocl-name" title="${esc(l.name)}">${esc(l.name)}</span><span class="ocl-qty">×${esc(l.qty)}</span><span class="ocl-price">${l.price?money(l.price):'—'}</span><span class="ocl-sub">${l.price?money(l.price*l.qty):'—'}</span></div>`).join('');
+  const rest=lines.length-Math.min(lines.length,max);
+  const more=rest>0?`<div class="ocl-more">+${rest} línea${rest>1?'s':''} más</div>`:'';
+  const sum=sumLines(lines);
+  const foot=sum>0&&sum!==Number(o.amount||0)?`<div class="ocl-foot"><span>Suma de líneas</span><b>${money(sum)}</b></div>`:'';
+  return `<div class="oc-lines"><div class="ocl-row ocl-h"><span>Producto</span><span class="ocl-qty">Cant.</span><span class="ocl-price">Precio</span><span class="ocl-sub">Subtotal</span></div>${rows}${more}${foot}</div>`;
+}
+function sideHtml(o){
   const members=Array.isArray(o.members)?o.members:[];
   const s=split(o.amount,members.length);
   if(!s.total&&!members.length)return '';
-  const chips=members.map(m=>`<span class="order-member-chip">${esc(m.name)}${s.each?` <b>${money(s.each)}</b>`:''}</span>`).join('');
-  return `<div class="order-money">${s.total?moneyBoxes(s):''}${members.length?`<div class="order-members"><span class="order-members-label">Miembros (${members.length})${s.each?` · ${money(s.each)} c/u`:''}</span><div class="order-chips">${chips}</div></div>`:''}</div>`;
+  const max=view==='gallery'?6:12;
+  const rows=members.slice(0,max).map(m=>`<div class="ocm" title="${esc(m.name)}"><span class="ocm-av">${esc(initial(m.name))}</span><span class="ocm-name">${esc(m.name)}</span>${s.each?`<b>${money(s.each)}</b>`:''}</div>`).join('');
+  const rest=members.length-Math.min(members.length,max);
+  const more=rest>0?`<div class="ocl-more">+${rest} más</div>`:'';
+  const block=members.length?`<div class="oc-members"><div class="oc-members-h"><span>Miembros (${members.length})</span>${s.each?`<span>${money(s.each)} c/u</span>`:''}</div><div class="ocm-list">${rows}${more}</div></div>`:'';
+  return `<div class="oc-side">${s.total?moneyBoxes(s):''}${block}</div>`;
 }
 let formMembers=new Map();
 function pickerMembers(){
@@ -2385,10 +2478,11 @@ function card(o){
   const isDone=o.tag==='realizado';
   const isBusy=busyIds.has(o.id);
   const edited=o.updatedAt&&o.updatedAt!==o.createdAt?` · Editado por ${esc(o.updatedBy?.name||'—')} (${fmt(o.updatedAt)})`:'';
-  const doneBtn=canManage()?`<button class="order-icon-btn done-btn${isDone?' is-active':''}" type="button" data-toggle-done="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="${isDone?'Marcar como no urgente':'Marcar como realizado'}" title="${isDone?'Reabrir (No urgente)':'Marcar como REALIZADO'}">${isDone?'↺':'✓ REALIZADO'}</button>`:'';
+  const doneBtn=canManage()?`<button class="order-icon-btn done-btn${isDone?' is-active':''}" type="button" data-toggle-done="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="${isDone?'Marcar como no urgente':'Marcar como realizado'}" title="${isDone?'Reabrir (No urgente)':'Marcar como REALIZADO'}">${isDone?'↺ Reabrir':'✓ REALIZADO'}</button>`:'';
   const copyBtn=`<button class="order-icon-btn" type="button" data-copy-order="${esc(o.id)}" aria-label="Copiar pedido" title="Copiar pedido">⧉</button>`;
   const manageBtns=canManage()?`<button class="order-icon-btn" type="button" data-edit="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="Editar pedido" title="Editar">✎</button><button class="order-icon-btn danger" type="button" data-delete="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="Borrar pedido" title="Borrar">🗑</button>`:'';
-  return `<article class="order-card${isDone?' is-done':''}" style="--tag:${t.color}"><span class="order-tag" title="${esc(t.label)}">${esc(t.label)}</span><div class="order-actions">${doneBtn}${copyBtn}${manageBtns}</div><div class="order-body"><h3 class="order-title">${esc(o.title)}</h3>${o.description?`<p class="order-desc">${esc(o.description)}</p>`:''}${moneyHtml(o)}<div class="order-meta">Creado por ${esc(o.createdBy?.name||'—')} · ${fmt(o.createdAt)}${edited}</div></div></article>`;
+  const side=sideHtml(o);
+  return `<article class="oc${isDone?' is-done':''}${side?'':' oc-solo'}" style="--tag:${t.color}"><div class="oc-head"><span class="oc-tag" title="${esc(t.label)}">${esc(t.label)}</span><div class="oc-actions">${doneBtn}${copyBtn}${manageBtns}</div></div><div class="oc-main"><h3 class="oc-title">${esc(o.title)}</h3>${o.description?`<p class="oc-notes">${esc(o.description)}</p>`:''}${linesHtml(o)}</div>${side}<div class="oc-meta">Creado por ${esc(o.createdBy?.name||'—')} · ${fmt(o.createdAt)}${edited}</div></article>`;
 }
 
 function render(){
@@ -2414,7 +2508,7 @@ function render(){
     return;
   }
   const q=norm($('orders-search').value);
-  const shown=orders.filter(o=>(filter==='all'||(filter==='pending'&&o.tag!=='realizado')||o.tag===filter)&&(!q||norm(`${o.title} ${o.description} ${o.createdBy?.name||''} ${(o.members||[]).map(m=>m.name).join(' ')}`).includes(q)))
+  const shown=orders.filter(o=>(filter==='all'||(filter==='pending'&&o.tag!=='realizado')||o.tag===filter)&&(!q||norm(`${o.title} ${o.description} ${o.createdBy?.name||''} ${(o.members||[]).map(m=>m.name).join(' ')} ${(o.lines||[]).map(l=>l.name).join(' ')}`).includes(q)))
     .sort((a,b)=>(WEIGHT[a.tag]-WEIGHT[b.tag])||String(b.createdAt).localeCompare(String(a.createdAt)));
   wrap.innerHTML=shown.length?shown.map(card).join(''):orders.length?empty('Sin resultados','Probá con otra etiqueta o búsqueda.'):empty('Todavía no hay pedidos',manage?'Creá el primero con el botón ＋ Nuevo pedido.':'No hay pedidos publicados todavía.');
 }
@@ -2488,6 +2582,21 @@ async function fetchOrders(silent = false) {
 }
 
 function formStatus(message,isError){const st=$('order-form-status');st.textContent=message||'';st.classList.toggle('error',Boolean(isError));st.classList.toggle('show',Boolean(message));}
+let formLines=[emptyLine()],manualTotal=false;
+const lineSubText=l=>linePrice(l)?money(lineSub(l)):'—';
+function renderLineEditors(){
+  $('order-lines-list').innerHTML=formLines.map((l,i)=>`<div class="order-line-editor" data-line="${i}"><input class="order-input" data-f="name" list="sale-types-datalist" maxlength="40" placeholder="Qué se vendió (ej: Glocks)" value="${esc(l.name)}" autocomplete="off" aria-label="Producto de la línea ${i+1}"><input class="order-input" data-f="qty" inputmode="numeric" placeholder="Cant." value="${esc(l.qty)}" autocomplete="off" aria-label="Cantidad de la línea ${i+1}"><input class="order-input" data-f="price" inputmode="numeric" placeholder="$ c/u" value="${esc(l.price)}" autocomplete="off" aria-label="Precio de la línea ${i+1}"><div class="order-line-sub" data-sub>${lineSubText(l)}</div><button type="button" class="order-line-remove" data-remove aria-label="Quitar la línea ${i+1}">✕</button></div>`).join('');
+}
+function refreshLinesUi(){
+  $('order-lines-list').querySelectorAll('.order-line-editor').forEach((row,i)=>{const l=formLines[i];if(l)row.querySelector('[data-sub]').textContent=lineSubText(l);});
+  const sum=sumLines(formLines);
+  if(!manualTotal&&sum>0)$('order-amount').value=money(sum).slice(1);
+  const amount=parseAmount($('order-amount').value);
+  $('order-lines-preview').innerHTML=sum>0
+    ?(manualTotal&&amount!==sum?`Total escrito a mano: ignora las líneas (suman <b>${money(sum)}</b>). <button type="button" class="order-link-btn" data-use-sum>Usar la suma de líneas</button>`:'Total calculado con las líneas.')
+    :'Escribí el total directamente o completá cantidad y precio en cada línea.';
+  updateSplit();
+}
 function openForm(order){
   ensureTagPicker();
   editingId=order?order.id:null;
@@ -2497,7 +2606,10 @@ function openForm(order){
   formMembers=new Map((order?.members||[]).map(m=>[String(m.id),m.name]));
   $('order-amount').value=order&&order.amount?money(order.amount).slice(1):'';
   $('order-members-search').value='';
-  renderMembersPicker();updateSplit();
+  formLines=(order?.lines||[]).map(l=>({name:l.name,qty:String(l.qty||1),price:l.price?String(l.price):''}));
+  if(!formLines.length)formLines=[emptyLine()];
+  manualTotal=Boolean(order&&order.amount&&sumLines(formLines)!==order.amount);
+  renderMembersPicker();renderLineEditors();refreshLinesUi();
   if(!discordMembers.length&&loggedIn())refreshDiscordMembers().then(renderMembersPicker).catch(()=>{});
   formStatus('');
   const b=$('order-modal-backdrop');b.classList.add('open');b.setAttribute('aria-hidden','false');$('order-title').focus();
@@ -2521,7 +2633,12 @@ async function save(event){
   const title=$('order-title').value.trim().slice(0,80),description=$('order-desc').value.trim().slice(0,1000),tag=document.querySelector('input[name="order-tag"]:checked')?.value;
   if(!title)return formStatus('Escribí un título.',true);
   if(!tag)return formStatus('Elegí una etiqueta.',true);
-  const amount=parseAmount($('order-amount').value);
+  const used=formLines.filter(l=>l.name.trim()||linePrice(l));
+  const missing=formLines.findIndex(l=>!l.name.trim()&&linePrice(l));
+  if(missing>=0)return formStatus(`Falta qué se vendió en la línea ${missing+1}.`,true);
+  const lines=used.map(l=>({name:l.name.trim().slice(0,40),qty:lineQty(l),price:linePrice(l)}));
+  let amount=parseAmount($('order-amount').value);
+  if(!amount&&sumLines(used)>0)amount=sumLines(used);
   const members=[...formMembers].map(([id,name])=>({id,name}));
   const editing=editingId;
   const url=editing?`${apiBase()}/api/orders/${encodeURIComponent(editing)}`:`${apiBase()}/api/orders`;
@@ -2530,7 +2647,7 @@ async function save(event){
     const res=await fetch(url,{
       method,
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
-      body:JSON.stringify({title,description,tag,amount,members})
+      body:JSON.stringify({title,description,tag,amount,members,lines})
     });
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
@@ -2554,7 +2671,7 @@ async function toggleDone(id){
   busyIds.add(id);
   render();
   try{
-    const updated=await patchOrder(id,{title:order.title,description:order.description,tag:nextTag,amount:order.amount||0,members:order.members||[]});
+    const updated=await patchOrder(id,{title:order.title,description:order.description,tag:nextTag,amount:order.amount||0,members:order.members||[],lines:order.lines||[]});
     if(updated)orders=orders.map(o=>o.id===id?updated:o);
     flashStatus('status-orders',nextTag==='realizado'?`✓ "${order.title}" marcado como REALIZADO.`:`✓ "${order.title}" vuelto a No urgente.`);
   }catch(err){
@@ -2571,6 +2688,7 @@ function copySingleOrder(id){
   const label=TAGS[o.tag]?.label||o.tag;
   const sp=split(o.amount,(o.members||[]).length);
   const out=[`📋 **${o.title}** · \`${label}\``];
+  (o.lines||[]).forEach(l=>out.push(`• ${l.name} ×${l.qty}${l.price?` · ${money(l.price)} c/u = ${money(l.price*l.qty)}`:''}`));
   if(sp.total)out.push(`💰 Total: ${money(sp.total)} · Organización ${ORG_PERCENT}%: ${money(sp.org)} · Miembros ${100-ORG_PERCENT}%: ${money(sp.pool)}`);
   if((o.members||[]).length)out.push(`👥 ${o.members.map(m=>m.name).join(', ')}${sp.each?` → ${money(sp.each)} c/u`:''}`);
   if(o.description)out.push(o.description);
@@ -2621,7 +2739,11 @@ async function remove(id){
   $('order-form').addEventListener('submit',save);
   $('order-form').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('order-form').requestSubmit();});
   $('order-form-close').addEventListener('click',closeForm);
-  $('order-amount').addEventListener('input',updateSplit);
+  $('order-amount').addEventListener('input',()=>{manualTotal=/\d/.test($('order-amount').value);refreshLinesUi();});
+  $('order-lines-list').addEventListener('input',e=>{const row=e.target.closest('[data-line]');const f=e.target.dataset.f;const l=row&&formLines[Number(row.dataset.line)];if(!l||!f)return;l[f]=e.target.value;refreshLinesUi();});
+  $('order-lines-list').addEventListener('click',e=>{const rm=e.target.closest('[data-remove]');if(!rm)return;formLines.splice(Number(rm.closest('[data-line]').dataset.line),1);if(!formLines.length)formLines.push(emptyLine());renderLineEditors();refreshLinesUi();});
+  $('order-add-line').addEventListener('click',()=>{if(formLines.length>=12)return formStatus('Máximo 12 líneas por pedido.',true);formStatus('');formLines.push(emptyLine());renderLineEditors();refreshLinesUi();const names=$('order-lines-list').querySelectorAll('[data-f="name"]');names[names.length-1].focus();});
+  $('order-lines-preview').addEventListener('click',e=>{if(e.target.closest('[data-use-sum]')){manualTotal=false;refreshLinesUi();}});
   $('order-members-search').addEventListener('input',renderMembersPicker);
   $('order-members-list').addEventListener('change',e=>{const c=e.target.closest('input[type=checkbox]');if(!c)return;if(c.checked)formMembers.set(c.value,c.dataset.name);else formMembers.delete(c.value);$('order-members-count').textContent=String(formMembers.size);updateSplit();});
   $('order-cancel').addEventListener('click',closeForm);
