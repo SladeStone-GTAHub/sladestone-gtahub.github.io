@@ -589,6 +589,33 @@ function parseOrderMembers(value) {
     .slice(0, ORDER_MAX_MEMBERS);
 }
 
+const ORDER_MAX_LINES = 12;
+
+function cleanOrderLines(value) {
+  if (!Array.isArray(value)) return [];
+
+  const result = [];
+
+  for (const item of value) {
+    const source = Array.isArray(item) ? { name: item[0], qty: item[1], price: item[2] } : item;
+    const name = String(source?.name ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
+    if (!name) continue;
+
+    const qty = Math.round(Number(source?.qty));
+    const price = Math.round(Number(source?.price));
+
+    result.push({
+      name,
+      qty: Number.isFinite(qty) && qty > 0 ? Math.min(qty, 999999) : 1,
+      price: Number.isFinite(price) && price > 0 ? Math.min(price, ORDER_MAX_AMOUNT) : 0
+    });
+
+    if (result.length >= ORDER_MAX_LINES) break;
+  }
+
+  return result;
+}
+
 function cleanOrderPayload(body, existing = null) {
   const has = key => body && Object.prototype.hasOwnProperty.call(body, key);
   const titleSource = has('title') ? body.title : existing?.title;
@@ -614,10 +641,11 @@ function cleanOrderPayload(body, existing = null) {
   }
 
   const members = has('members') ? cleanOrderMembers(body.members) : (existing?.members || []);
+  const lines = has('lines') ? cleanOrderLines(body.lines) : (existing?.lines || []);
 
   return {
     ok: true,
-    value: { title, description, tag, amount: Math.round(amount), members }
+    value: { title, description, tag, amount: Math.round(amount), members, lines }
   };
 }
 
@@ -626,6 +654,7 @@ function formatOrderDiscordContent(order) {
   const escapeMd = value => String(value).replace(/([\\*_~`|])/g, '\\$1');
   const money = orderMoney(order);
   const members = Array.isArray(order.members) ? order.members : [];
+  const orderLines = Array.isArray(order.lines) ? order.lines : [];
 
   const jsonPayload = JSON.stringify({
     __bm_order: 1,
@@ -635,6 +664,7 @@ function formatOrderDiscordContent(order) {
     tag: order.tag,
     amount: money.amount,
     members: members.map(member => [member.id, member.name]),
+    lines: orderLines.map(line => [line.name, line.qty, line.price]),
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     createdBy: order.createdBy,
@@ -643,6 +673,10 @@ function formatOrderDiscordContent(order) {
 
   const fence = `\`\`\`json\n${jsonPayload}\n\`\`\``;
   const lines = [`📋 **${escapeMd(order.title)}** · \`${label}\``];
+
+  for (const line of orderLines) {
+    lines.push(`• ${escapeMd(line.name)} ×${line.qty}${line.price ? ` · ${formatOrderMoney(line.price)} c/u = **${formatOrderMoney(line.price * line.qty)}**` : ''}`);
+  }
 
   if (money.amount > 0) {
     lines.push(`💰 **Total:** ${formatOrderMoney(money.amount)} · 🏢 **Organización ${ORDER_ORG_PERCENT}%:** ${formatOrderMoney(money.org)} · 👥 **Miembros ${100 - ORDER_ORG_PERCENT}%:** ${formatOrderMoney(money.pool)}`);
@@ -781,6 +815,7 @@ function parseOrderFromMessage(message) {
       tag,
       amount: Math.max(0, Math.round(Number(parsed.amount) || 0)),
       members: parseOrderMembers(parsed.members),
+      lines: cleanOrderLines(parsed.lines),
       createdAt: parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: parsed.updatedAt || parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
       createdBy: parsed.createdBy || { id: '', name: 'Miembro' },
@@ -939,6 +974,7 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
     tag: cleaned.value.tag,
     amount: cleaned.value.amount,
     members: cleaned.value.members,
+    lines: cleaned.value.lines,
     createdAt: now,
     updatedAt: now,
     createdBy: actor,
