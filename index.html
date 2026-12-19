@@ -837,6 +837,8 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
 .order-members-empty{padding:16px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:560px){.order-money-grid{grid-template-columns:1fr}}
 
+.order-member-row.is-on{background:rgba(124,245,155,.07)}
+.omr-share{min-width:84px;text-align:right;color:var(--green);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -2283,7 +2285,7 @@ function ensureTagPicker(){
   picker.innerHTML=KEYS.map(k=>`<label class="order-tag-option" style="--tag:${TAGS[k].color}"><input type="radio" name="order-tag" value="${k}"><span>${esc(TAGS[k].label)}</span></label>`).join('');
 }
 
-const ORG_PERCENT=60;
+const ORG_PERCENT=40;
 const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-AR');
 const parseAmount=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,12);return d?Number(d):0;};
 function split(amount,count){
@@ -2318,11 +2320,21 @@ function renderMembersPicker(){
     box.innerHTML=`<div class="order-members-empty">${discordMembers.length?'Sin resultados.':loggedIn()?'Cargando la lista de miembros de Discord…':'Iniciá sesión para ver los miembros.'}</div>`;
     return;
   }
-  box.innerHTML=rows.map(m=>`<label class="order-member-row"><input type="checkbox" value="${esc(m.id)}" data-name="${esc(m.name)}"${formMembers.has(m.id)?' checked':''}><span class="omr-dot ${esc(m.status)}"></span><span class="omr-name">${esc(m.name)}</span><span class="omr-rank">${esc(m.rank)}</span></label>`).join('');
+  box.innerHTML=rows.map(m=>`<label class="order-member-row"><input type="checkbox" value="${esc(m.id)}" data-name="${esc(m.name)}"${formMembers.has(m.id)?' checked':''}><span class="omr-dot ${esc(m.status)}"></span><span class="omr-name">${esc(m.name)}</span><span class="omr-rank">${esc(m.rank)}</span><span class="omr-share"></span></label>`).join('');
+  updateShares();
+}
+function updateShares(){
+  const s=split(parseAmount($('order-amount').value),formMembers.size);
+  $('order-members-list').querySelectorAll('.order-member-row').forEach(row=>{
+    const on=row.querySelector('input').checked;
+    row.classList.toggle('is-on',on);
+    row.querySelector('.omr-share').textContent=on&&s.total?money(s.each):'';
+  });
 }
 function updateSplit(){
+  updateShares();
   const s=split(parseAmount($('order-amount').value),formMembers.size);
-  $('order-split').innerHTML=moneyBoxes(s)+`<div class="order-split-note">${formMembers.size?`Cada miembro (${formMembers.size}) recibe ${money(s.each)}.`:'Elegí a los miembros para ver cuánto recibe cada uno.'}</div>`;
+  $('order-split').innerHTML=moneyBoxes(s)+`<div class="order-split-note">${formMembers.size?`Cada miembro (${formMembers.size}) recibe ${money(s.each)} (${100-ORG_PERCENT}% ÷ ${formMembers.size}).`:'Elegí a los miembros para ver cuánto recibe cada uno.'}</div>`;
 }
 
 function card(o){
