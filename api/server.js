@@ -537,12 +537,72 @@ app.get('/api/images', async (req, res) => {
 
 // ===== PEDIDOS COMPARTIDOS POR WEBHOOK + CANAL DE DISCORD =====
 
-function cleanOrderPayload(body) {
-  const title = typeof body?.title === 'string' ? body.title.trim().slice(0, 80) : '';
-  const description = typeof body?.description === 'string'
-    ? body.description.trim().slice(0, 1000)
-    : '';
-  const tag = typeof body?.tag === 'string' ? body.tag.trim() : 'no_urgente';
+const ORDER_ORG_PERCENT = 60;
+const ORDER_MAX_AMOUNT = 999999999999;
+const ORDER_MAX_MEMBERS = 12;
+const ORDER_TOO_LONG_ERROR = 'El pedido es demasiado largo para guardarlo en Discord. Acortá la descripción o quitá miembros.';
+
+function formatOrderMoney(value) {
+  return `$${Math.round(Number(value) || 0).toLocaleString('es-AR')}`;
+}
+
+function orderMoney(order) {
+  const amount = Math.max(0, Math.round(Number(order.amount) || 0));
+  const org = Math.round((amount * ORDER_ORG_PERCENT) / 100);
+  const pool = amount - org;
+  const count = Array.isArray(order.members) ? order.members.length : 0;
+  const each = count ? Math.floor(pool / count) : 0;
+
+  return { amount, org, pool, count, each };
+}
+
+function cleanMemberName(value) {
+  return String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 24) || 'Miembro';
+}
+
+function cleanOrderMembers(value) {
+  if (!Array.isArray(value)) return [];
+
+  const seen = new Set();
+  const members = [];
+
+  for (const item of value) {
+    const id = String(item?.id ?? '').trim();
+    if (!/^\d{15,22}$/.test(id) || seen.has(id)) continue;
+
+    const guildMember = activeGuild?.members?.cache?.get(id);
+    if (guildMember?.user?.bot) continue;
+
+    seen.add(id);
+    members.push({ id, name: cleanMemberName(guildMember?.displayName || item?.name) });
+
+    if (members.length >= ORDER_MAX_MEMBERS) break;
+  }
+
+  return members;
+}
+
+function parseOrderMembers(value) {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map(item => (Array.isArray(item) ? { id: item[0], name: item[1] } : item))
+    .map(item => ({ id: String(item?.id ?? '').trim(), name: cleanMemberName(item?.name) }))
+    .filter(item => /^\d{15,22}$/.test(item.id))
+    .slice(0, ORDER_MAX_MEMBERS);
+}
+
+function cleanOrderPayload(body, existing = null) {
+  const has = key => body && Object.prototype.hasOwnProperty.call(body, key);
+  const titleSource = has('title') ? body.title : existing?.title;
+  const descriptionSource = has('description') ? body.description : existing?.description;
+  const tagSource = has('tag') ? body.tag : (existing?.tag ?? 'no_urgente');
+  const amountSource = has('amount') ? body.amount : (existing?.amount ?? 0);
+
+  const title = typeof titleSource === 'string' ? titleSource.trim().slice(0, 80) : '';
+  const description = typeof descriptionSource === 'string' ? descriptionSource.trim().slice(0, 1000) : '';
+  const tag = typeof tagSource === 'string' ? tagSource.trim() : 'no_urgente';
+  const amount = amountSource === '' || amountSource === null ? 0 : Number(amountSource);
 
   if (!title) {
     return { ok: false, error: 'El título es obligatorio.' };
@@ -552,33 +612,59 @@ function cleanOrderPayload(body) {
     return { ok: false, error: 'La etiqueta seleccionada no es válida.' };
   }
 
+  if (!Number.isFinite(amount) || amount < 0 || amount > ORDER_MAX_AMOUNT) {
+    return { ok: false, error: 'El monto no es válido.' };
+  }
+
+  const members = has('members') ? cleanOrderMembers(body.members) : (existing?.members || []);
+
   return {
     ok: true,
-    value: { title, description, tag }
+    value: { title, description, tag, amount: Math.round(amount), members }
   };
 }
 
 function formatOrderDiscordContent(order) {
   const label = TAG_LABELS[order.tag] || 'No urgente';
-  const safeTitle = order.title.replace(/([\\*_~`|])/g, '\\$1');
-  const descBlock = order.description ? `\n${order.description}` : '';
+  const escapeMd = value => String(value).replace(/([\\*_~`|])/g, '\\$1');
+  const money = orderMoney(order);
+  const members = Array.isArray(order.members) ? order.members : [];
+
   const jsonPayload = JSON.stringify({
     __bm_order: 1,
     id: order.id,
     title: order.title,
     description: order.description,
     tag: order.tag,
+    amount: money.amount,
+    members: members.map(member => [member.id, member.name]),
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     createdBy: order.createdBy,
     updatedBy: order.updatedBy
   });
+  const fence = `\`\`\`json\n${jsonPayload}\n\`\`\``;
+  const lines = [`📋 **${escapeMd(order.title)}** · \`${label}\``];
 
-  return [
-    `📋 **${safeTitle}** · \`${label}\`${descBlock}`,
-    `-# Creado por ${order.createdBy?.name || 'Miembro'}`,
-    `\`\`\`json\n${jsonPayload}\n\`\`\``
-  ].join('\n').slice(0, 1990);
+  if (money.amount > 0) {
+    lines.push(`💰 **Total:** ${formatOrderMoney(money.amount)} · 🏢 **Organización ${ORDER_ORG_PERCENT}%:** ${formatOrderMoney(money.org)} · 👥 **Miembros ${100 - ORDER_ORG_PERCENT}%:** ${formatOrderMoney(money.pool)}`);
+  }
+
+  if (members.length) {
+    lines.push(`👥 ${members.map(member => escapeMd(member.name)).join(', ')}${money.each ? ` → **${formatOrderMoney(money.each)}** c/u` : ''}`);
+  }
+
+  if (order.description) lines.push(order.description);
+  lines.push(`-# Creado por ${order.createdBy?.name || 'Miembro'}`);
+
+  // El bloque JSON nunca se recorta: si no entra en el límite de Discord, se rechaza el pedido.
+  const room = 1990 - fence.length - 1;
+  if (room < 160) return null;
+
+  let head = lines.join('\n');
+  if (head.length > room) head = `${head.slice(0, room - 1)}…`;
+
+  return `${head}\n${fence}`;
 }
 
 function parseOrderFromMessage(message) {
@@ -599,6 +685,8 @@ function parseOrderFromMessage(message) {
       title: String(parsed.title).slice(0, 80),
       description: String(parsed.description || '').slice(0, 1000),
       tag,
+      amount: Math.max(0, Math.round(Number(parsed.amount) || 0)),
+      members: parseOrderMembers(parsed.members),
       createdAt: parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: parsed.updatedAt || parsed.createdAt || message.createdAt?.toISOString() || new Date().toISOString(),
       createdBy: parsed.createdBy || { id: '', name: 'Miembro' },
@@ -729,11 +817,18 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
     title: cleaned.value.title,
     description: cleaned.value.description,
     tag: cleaned.value.tag,
+    amount: cleaned.value.amount,
+    members: cleaned.value.members,
     createdAt: now,
     updatedAt: now,
     createdBy: actor,
     updatedBy: actor
   };
+
+  const discordContent = formatOrderDiscordContent(order);
+  if (!discordContent) {
+    return res.status(400).json({ error: ORDER_TOO_LONG_ERROR });
+  }
 
   try {
     const url = new URL(ORDERS_WEBHOOK_URL);
@@ -743,7 +838,7 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: formatOrderDiscordContent(order),
+        content: discordContent,
         username: 'Blood Moon · Pedidos',
         allowed_mentions: { parse: [] }
       })
@@ -774,17 +869,17 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
   const auth = await ordersGuard(req, res, true);
   if (!auth) return;
 
-  const cleaned = cleanOrderPayload(req.body);
-  if (!cleaned.ok) {
-    return res.status(400).json({ error: cleaned.error });
-  }
-
   try {
     const { channel, orders } = await fetchAllOrdersFromChannel();
     const existing = orders.find(item => item.id === req.params.id);
 
     if (!existing) {
       return res.status(404).json({ error: 'No se encontró el pedido en Discord.' });
+    }
+
+    const cleaned = cleanOrderPayload(req.body, existing);
+    if (!cleaned.ok) {
+      return res.status(400).json({ error: cleaned.error });
     }
 
     const message = await channel.messages.fetch(existing.messageId).catch(() => null);
@@ -794,9 +889,7 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
 
     const updated = {
       id: existing.id,
-      title: cleaned.value.title,
-      description: cleaned.value.description,
-      tag: cleaned.value.tag,
+      ...cleaned.value,
       createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),
       createdBy: existing.createdBy,
@@ -806,8 +899,13 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
       }
     };
 
+    const content = formatOrderDiscordContent(updated);
+    if (!content) {
+      return res.status(400).json({ error: ORDER_TOO_LONG_ERROR });
+    }
+
     await message.edit({
-      content: formatOrderDiscordContent(updated),
+      content,
       allowedMentions: { parse: [] }
     });
 
