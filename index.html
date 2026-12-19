@@ -808,6 +808,32 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
 }
 @media(max-width:560px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+.order-lines{margin-top:8px;display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.28)}
+.order-line-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px}
+.order-line-left{color:#e9e0eb;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.order-line-left b{color:var(--accent-soft);font-variant-numeric:tabular-nums;margin-right:4px}
+.order-line-val{color:var(--green);font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order-line-total{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:900;color:#fff}
+.order-line-total strong{color:var(--green);font-variant-numeric:tabular-nums}
+.order-lines-box{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.24)}
+.order-lines-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.order-lines-list{display:grid;gap:8px}
+.order-line-editor{display:grid;grid-template-columns:minmax(0,1.6fr) 82px 128px minmax(0,1fr) 34px;gap:6px;align-items:center}
+.order-line-editor .order-input{padding:8px 10px;font-size:12.5px;min-width:0}
+.order-line-remove{width:34px;height:36px;border:1px solid rgba(255,77,94,.38);border-radius:9px;background:rgba(229,25,46,.14);color:#ffb4bc;font-size:14px;font-weight:900}
+.order-line-remove:hover{background:rgba(229,25,46,.28);color:#fff}
+.order-preview{margin-top:10px;padding:10px 12px;border:1px dashed rgba(255,255,255,.16);border-radius:10px;background:rgba(0,0,0,.32);font-size:12px;line-height:1.5}
+.order-preview-title{font-weight:900;text-transform:uppercase;color:#fff;letter-spacing:.04em}
+.order-preview-row{display:flex;justify-content:space-between;gap:10px;color:#dfd6e4;margin-top:2px}
+.order-preview-row span:last-child{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.order-preview-total{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-weight:900;color:var(--accent-soft)}
+.order-preview-total strong{color:var(--green);font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+  .order-line-editor{grid-template-columns:1fr 1fr}
+  .order-line-editor .order-line-remove{grid-column:1/-1;width:100%}
+}
+
 /* ===== Pedidos: monto y reparto ===== */
 .order-money{margin-top:8px;display:grid;gap:8px}
 .order-money-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1115,7 +1141,18 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
     <button type="button" class="gm-modal-close" id="order-form-close" aria-label="Cerrar">×</button>
     <h2 class="gm-modal-title" id="order-form-title">Nuevo pedido</h2>
     <label class="order-field"><span>Título</span><input class="order-input" id="order-title" maxlength="80" placeholder="Ej: 20 Glocks para el viernes" autocomplete="off"></label>
-    <label class="order-field"><span>Descripción</span><textarea class="order-input" id="order-desc" rows="5" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
+    <div class="order-field">
+      <span>Detalle de ventas (Tipo · Cantidad · Valor)</span>
+      <div class="order-lines-box">
+        <div class="order-lines-head">
+          <span>Líneas de venta</span>
+          <button type="button" class="btn secondary" id="order-add-line" style="min-height:32px;padding:6px 11px;font-size:10.5px">＋ Agregar línea</button>
+        </div>
+        <div class="order-lines-list" id="order-lines-list"></div>
+        <div class="order-preview" id="order-lines-preview" aria-live="polite"></div>
+      </div>
+    </div>
+    <label class="order-field"><span>Notas adicionales (opcional)</span><textarea class="order-input" id="order-desc" rows="3" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
     <label class="order-field"><span>Monto total</span><input class="order-input" id="order-amount" type="text" inputmode="numeric" placeholder="Ej: 1.200.000" autocomplete="off"></label>
     <div class="order-split" id="order-split"></div>
     <div class="order-field"><span>Miembros que participaron<em class="order-members-count" id="order-members-count">0</em></span><input class="order-input order-members-search" id="order-members-search" type="search" placeholder="Buscar miembro de Discord…" autocomplete="off"><div class="order-members-list" id="order-members-list"></div></div>
@@ -1125,6 +1162,12 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
   </form>
 </div>
 
+<datalist id="sale-types-datalist">
+  <option value="cargadores"></option><option value="glocks"></option><option value="vintage"></option>
+  <option value="pcp"></option><option value="fentanilo"></option><option value="heroína"></option>
+  <option value="galletitas"></option><option value="bongs"></option><option value="éxtasis"></option>
+  <option value="planos"></option><option value="tussi"></option>
+</datalist>
 <div class="gm-modal-backdrop" id="gm-modal-backdrop" aria-hidden="true">
   <div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gm-modal-title" id="gm-modal-content"></div>
 </div>
