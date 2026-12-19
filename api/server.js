@@ -18,10 +18,8 @@ const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
 const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
-const ORDERS_WEBHOOK_URL = (
-  process.env.ORDERS_WEBHOOK_URL ||
-  'https://discord.com/api/webhooks/1582623283986174102/T0nytLF6MYbKPA_pWco9zn0TI78Jz14VGOeII6ohqA5fts_jsmAbcvTlLaitgoW7QFcO'
-).trim();
+// Configurá el webhook regenerado en Railway → Variables.
+const ORDERS_WEBHOOK_URL = (process.env.ORDERS_WEBHOOK_URL || '').trim();
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://sladestone-gtahub.github.io/').replace(/\/?$/, '/');
 const OAUTH_REDIRECT_URI = process.env.OAUTH_REDIRECT_URI || 'https://sladestone-gtahubgithubio-production.up.railway.app/auth/callback';
@@ -534,7 +532,6 @@ app.get('/api/images', async (req, res) => {
     });
   }
 });
-
 // ===== PEDIDOS COMPARTIDOS POR WEBHOOK + CANAL DE DISCORD =====
 
 const ORDER_ORG_PERCENT = 40;
@@ -643,6 +640,7 @@ function formatOrderDiscordContent(order) {
     createdBy: order.createdBy,
     updatedBy: order.updatedBy
   });
+
   const fence = `\`\`\`json\n${jsonPayload}\n\`\`\``;
   const lines = [`📋 **${escapeMd(order.title)}** · \`${label}\``];
 
@@ -667,16 +665,112 @@ function formatOrderDiscordContent(order) {
   return `${head}\n${fence}`;
 }
 
+// ===== EDICIÓN Y ELIMINACIÓN MEDIANTE EL WEBHOOK =====
+
+function getOrdersWebhookCredentials() {
+  if (!ORDERS_WEBHOOK_URL) {
+    throw new Error('No está configurado el webhook de pedidos.');
+  }
+
+  let webhookUrl;
+
+  try {
+    webhookUrl = new URL(ORDERS_WEBHOOK_URL);
+  } catch {
+    throw new Error('La URL del webhook de pedidos no es válida.');
+  }
+
+  if (
+    webhookUrl.protocol !== 'https:' ||
+    webhookUrl.hostname !== 'discord.com'
+  ) {
+    throw new Error('La URL del webhook de pedidos no es válida.');
+  }
+
+  const match = webhookUrl.pathname.match(
+    /^\/api\/webhooks\/(\d+)\/([^/]+)\/?$/
+  );
+
+  if (!match) {
+    throw new Error('La URL del webhook de pedidos no es válida.');
+  }
+
+  return {
+    id: match[1],
+    token: match[2]
+  };
+}
+
+function getWebhookMessageUrl(messageId) {
+  if (!/^\d{15,22}$/.test(String(messageId))) {
+    throw new Error('El ID del mensaje no es válido.');
+  }
+
+  const { id, token } = getOrdersWebhookCredentials();
+
+  return `https://discord.com/api/v10/webhooks/${id}/${token}/messages/${messageId}`;
+}
+
+async function editOrderWebhookMessage(messageId, content) {
+  const response = await fetch(getWebhookMessageUrl(messageId), {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      content,
+      allowed_mentions: {
+        parse: []
+      }
+    })
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+
+    const error = new Error(
+      `Discord no pudo editar el pedido (${response.status}): ${details.slice(0, 300)}`
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return response.json();
+}
+
+async function deleteOrderWebhookMessage(messageId) {
+  const response = await fetch(getWebhookMessageUrl(messageId), {
+    method: 'DELETE'
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+
+    const error = new Error(
+      `Discord no pudo eliminar el pedido (${response.status}): ${details.slice(0, 300)}`
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return true;
+}
+
 function parseOrderFromMessage(message) {
   const raw = String(message.content || '');
   const match = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+
   if (!match) return null;
 
   try {
     const parsed = JSON.parse(match[1]);
+
     if (!parsed || parsed.__bm_order !== 1 || !parsed.id || !parsed.title) {
       return null;
     }
+
     const tag = VALID_TAGS.has(parsed.tag) ? parsed.tag : 'no_urgente';
 
     return {
@@ -709,6 +803,7 @@ async function resolveOrdersChannel() {
   }
 
   const webhookUrlObj = new URL(ORDERS_WEBHOOK_URL);
+
   const webhookResponse = await fetch(webhookUrlObj.toString(), {
     method: 'GET',
     headers: { Accept: 'application/json' }
@@ -719,17 +814,23 @@ async function resolveOrdersChannel() {
   }
 
   const webhookInfo = await webhookResponse.json();
+
   if (!webhookInfo?.channel_id) {
     throw new Error('El webhook no devolvió un channel_id válido.');
   }
 
   const channel = await client.channels.fetch(String(webhookInfo.channel_id));
+
   if (!channel || !channel.isTextBased() || !channel.messages) {
     throw new Error('No se pudo acceder al canal del webhook desde el bot.');
   }
 
   const perms = channel.permissionsFor(client.user);
-  if (!perms?.has(PermissionFlagsBits.ViewChannel) || !perms?.has(PermissionFlagsBits.ReadMessageHistory)) {
+
+  if (
+    !perms?.has(PermissionFlagsBits.ViewChannel) ||
+    !perms?.has(PermissionFlagsBits.ReadMessageHistory)
+  ) {
     throw new Error('Al bot le faltan permisos Ver canal o Leer historial en el canal de pedidos.');
   }
 
@@ -741,8 +842,12 @@ async function fetchAllOrdersFromChannel() {
   const channel = await resolveOrdersChannel();
   const messages = await channel.messages.fetch({ limit: 100 });
   const orders = [];
+  const { id: ordersWebhookId } = getOrdersWebhookCredentials();
 
   for (const msg of messages.values()) {
+    // Solo procesa los mensajes creados por el webhook de pedidos configurado.
+    if (msg.webhookId !== ordersWebhookId) continue;
+
     const order = parseOrderFromMessage(msg);
     if (order) orders.push(order);
   }
@@ -754,35 +859,48 @@ async function ordersGuard(req, res, requireManager = false) {
   res.set('Cache-Control', 'private, no-store');
 
   if (!ready || !activeGuild) {
-    res.status(503).json({ error: 'El bot todavía no está conectado al servidor de Blood Moon.' });
+    res.status(503).json({
+      error: 'El bot todavía no está conectado al servidor de Blood Moon.'
+    });
+
     return null;
   }
 
   if (!client.options.intents.has(GatewayIntentBits.MessageContent)) {
-    res.status(503).json({ error: 'Message Content Intent debe estar activado para leer los pedidos.' });
+    res.status(503).json({
+      error: 'Message Content Intent debe estar activado para leer los pedidos.'
+    });
+
     return null;
   }
 
   const access = await authorizePanelRequest(req);
+
   if (!access.ok) {
     res.status(access.status).json({ error: access.error });
     return null;
   }
 
   const manage = canManageOrders(access.member);
+
   if (requireManager && !manage) {
-    res.status(403).json({ error: 'Tu rango no tiene permiso para modificar pedidos.' });
+    res.status(403).json({
+      error: 'Tu rango no tiene permiso para modificar pedidos.'
+    });
+
     return null;
   }
 
   return { member: access.member, canManage: manage };
 }
+
 app.get('/api/orders', async (req, res) => {
   const auth = await ordersGuard(req, res, false);
   if (!auth) return;
 
   try {
     const { orders } = await fetchAllOrdersFromChannel();
+
     return res.json({
       ok: true,
       canManageOrders: auth.canManage,
@@ -790,6 +908,7 @@ app.get('/api/orders', async (req, res) => {
     });
   } catch (error) {
     console.error('Error leyendo pedidos desde Discord:', error);
+
     return res.status(502).json({
       error: error.message || 'No se pudieron leer los pedidos desde Discord.'
     });
@@ -801,11 +920,13 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
   if (!auth) return;
 
   const cleaned = cleanOrderPayload(req.body);
+
   if (!cleaned.ok) {
     return res.status(400).json({ error: cleaned.error });
   }
 
   const now = new Date().toISOString();
+
   const actor = {
     id: auth.member.id,
     name: auth.member.displayName || auth.member.user.username
@@ -825,6 +946,7 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
   };
 
   const discordContent = formatOrderDiscordContent(order);
+
   if (!discordContent) {
     return res.status(400).json({ error: ORDER_TOO_LONG_ERROR });
   }
@@ -848,6 +970,7 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
     }
 
     const createdMsg = await response.json();
+
     if (createdMsg?.channel_id) {
       ordersChannelIdCache = String(createdMsg.channel_id);
     }
@@ -858,6 +981,7 @@ app.post('/api/orders', express.json({ limit: '16kb' }), async (req, res) => {
     });
   } catch (error) {
     console.error('Error subiendo pedido por webhook:', error);
+
     return res.status(502).json({
       error: error.message || 'No se pudo enviar el pedido al webhook de Discord.'
     });
@@ -869,21 +993,19 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
   if (!auth) return;
 
   try {
-    const { channel, orders } = await fetchAllOrdersFromChannel();
+    const { orders } = await fetchAllOrdersFromChannel();
     const existing = orders.find(item => item.id === req.params.id);
 
     if (!existing) {
-      return res.status(404).json({ error: 'No se encontró el pedido en Discord.' });
+      return res.status(404).json({
+        error: 'No se encontró el pedido en Discord.'
+      });
     }
 
     const cleaned = cleanOrderPayload(req.body, existing);
+
     if (!cleaned.ok) {
       return res.status(400).json({ error: cleaned.error });
-    }
-
-    const message = await channel.messages.fetch(existing.messageId).catch(() => null);
-    if (!message) {
-      return res.status(404).json({ error: 'El mensaje del pedido ya no existe en Discord.' });
     }
 
     const updated = {
@@ -899,14 +1021,13 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
     };
 
     const content = formatOrderDiscordContent(updated);
+
     if (!content) {
       return res.status(400).json({ error: ORDER_TOO_LONG_ERROR });
     }
 
-    await message.edit({
-      content,
-      allowedMentions: { parse: [] }
-    });
+    // El pedido lo creó un webhook: se edita usando el token de ese webhook.
+    await editOrderWebhookMessage(existing.messageId, content);
 
     return res.json({
       ok: true,
@@ -914,6 +1035,7 @@ app.patch('/api/orders/:id', express.json({ limit: '16kb' }), async (req, res) =
     });
   } catch (error) {
     console.error('Error editando pedido en Discord:', error);
+
     return res.status(502).json({
       error: error.message || 'No se pudo editar el pedido en Discord.'
     });
@@ -925,17 +1047,17 @@ app.delete('/api/orders/:id', async (req, res) => {
   if (!auth) return;
 
   try {
-    const { channel, orders } = await fetchAllOrdersFromChannel();
+    const { orders } = await fetchAllOrdersFromChannel();
     const existing = orders.find(item => item.id === req.params.id);
 
     if (!existing) {
-      return res.status(404).json({ error: 'No se encontró el pedido en Discord.' });
+      return res.status(404).json({
+        error: 'No se encontró el pedido en Discord.'
+      });
     }
 
-    const message = await channel.messages.fetch(existing.messageId).catch(() => null);
-    if (message) {
-      await message.delete();
-    }
+    // El pedido lo creó un webhook: se elimina usando el token de ese webhook.
+    await deleteOrderWebhookMessage(existing.messageId);
 
     return res.json({
       ok: true,
@@ -943,12 +1065,12 @@ app.delete('/api/orders/:id', async (req, res) => {
     });
   } catch (error) {
     console.error('Error borrando pedido en Discord:', error);
+
     return res.status(502).json({
       error: error.message || 'No se pudo borrar el pedido de Discord.'
     });
   }
 });
-
 // ===== LOGIN CON DISCORD =====
 
 app.get('/auth/discord', (_req, res) => {
@@ -1137,6 +1259,7 @@ async function deliver(parts) {
 
     if (sent > 0 || !WEBHOOK_URL) throw error;
   }
+
   for (const part of parts) {
     const response = await fetch(WEBHOOK_URL, {
       method: 'POST',
@@ -1166,8 +1289,11 @@ app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
   }
 
   const access = await authorizePanelRequest(req);
+
   if (!access.ok) {
-    return res.status(access.status).json({ error: access.error });
+    return res.status(access.status).json({
+      error: access.error
+    });
   }
 
   const now = Date.now();
@@ -1185,8 +1311,11 @@ app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
     : (typeof req.body?.message === 'string' ? req.body.message : '');
 
   const content = rawText.replace(/\r\n/g, '\n').trim();
+
   if (!content) {
-    return res.status(400).json({ error: 'El reporte no puede estar vacío.' });
+    return res.status(400).json({
+      error: 'El reporte no puede estar vacío.'
+    });
   }
 
   const actorName = access.member.displayName || access.member.user.username;
@@ -1195,14 +1324,21 @@ app.post('/api/webhook', express.json({ limit: '32kb' }), async (req, res) => {
   try {
     await deliver(parts);
     lastWebhookSend.set(access.member.id, Date.now());
-    return res.json({ ok: true, chunks: parts.length });
+
+    return res.json({
+      ok: true,
+      chunks: parts.length
+    });
   } catch (error) {
     console.error('Error enviando reporte a Discord:', error);
+
     return res.status(502).json({
       error: error.message || 'No se pudo enviar el reporte a Discord.'
     });
   }
 });
+
+// ===== CONEXIÓN CON DISCORD =====
 
 client.once(Events.ClientReady, async readyClient => {
   ready = true;
@@ -1219,15 +1355,21 @@ client.once(Events.ClientReady, async readyClient => {
 });
 
 client.on(Events.GuildMemberAdd, member => {
-  if (member.guild?.id === GUILD_ID) syncMembers();
+  if (member.guild?.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.GuildMemberRemove, member => {
-  if (member.guild?.id === GUILD_ID) syncMembers();
+  if (member.guild?.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.GuildMemberUpdate, (_oldMember, newMember) => {
-  if (newMember.guild?.id === GUILD_ID) syncMembers();
+  if (newMember.guild?.id === GUILD_ID) {
+    syncMembers();
+  }
 });
 
 client.on(Events.PresenceUpdate, (_oldPresence, newPresence) => {
