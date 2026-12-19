@@ -2376,27 +2376,72 @@ function render(){
   wrap.innerHTML=shown.length?shown.map(card).join(''):orders.length?empty('Sin resultados','Probá con otra etiqueta o búsqueda.'):empty('Todavía no hay pedidos',manage?'Creá el primero con el botón ＋ Nuevo pedido.':'No hay pedidos publicados todavía.');
 }
 
-async function fetchOrders(silent=false){
-  if(!loggedIn()){serverCanManage=null;orders=[];render();return;}
-  loadingOrders=true;
-  if(!silent)render();
-  try{
-    const res=await fetch(`${apiBase()}/api/orders`,{
-      method:'GET',
-      cache:'no-store',
-      headers:{'Accept':'application/json','Authorization':`Bearer ${authToken}`}
-    });
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
-    orders=Array.isArray(data.orders)?data.orders:[];
-    if(typeof data.canManageOrders==='boolean')serverCanManage=data.canManageOrders;
-    render();
-  }catch(err){
-    render();
-    if(!silent)flashStatus('status-orders',err.message||'No se pudieron cargar los pedidos.',true);
-  }finally{
-    loadingOrders=false;
-  }
+async function fetchOrders(silent = false) {
+    if (!loggedIn()) {
+        serverCanManage = null;
+        orders = [];
+        loadingOrders = false;
+        render();
+        return;
+    }
+
+    loadingOrders = true;
+
+    if (!silent) {
+        render();
+    }
+
+    const controller = new AbortController();
+
+    // Evita que el panel quede cargando indefinidamente.
+    const timeoutId = setTimeout(() => {
+        controller.abort();
+    }, 15000);
+
+    try {
+        const res = await fetch(`${apiBase()}/api/orders`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller.signal,
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+            }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            throw new Error(data.error || `Error ${res.status}`);
+        }
+
+        orders = Array.isArray(data.orders)
+            ? data.orders
+            : [];
+
+        if (typeof data.canManageOrders === 'boolean') {
+            serverCanManage = data.canManageOrders;
+        }
+
+    } catch (err) {
+        const message = err.name === 'AbortError'
+            ? 'La API tardó demasiado en responder. Revisá Railway.'
+            : err.message || 'No se pudieron cargar los pedidos.';
+
+        if (!silent) {
+            flashStatus('status-orders', message, true);
+        }
+
+        console.error('Error cargando pedidos:', err);
+
+    } finally {
+        clearTimeout(timeoutId);
+
+        // Primero termina la carga y después actualiza la pantalla.
+        loadingOrders = false;
+
+        render();
+    }
 }
 
 function formStatus(message,isError){const st=$('order-form-status');st.textContent=message||'';st.classList.toggle('error',Boolean(isError));st.classList.toggle('show',Boolean(message));}
