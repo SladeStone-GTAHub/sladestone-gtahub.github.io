@@ -808,6 +808,35 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
 }
 @media(max-width:560px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ===== Pedidos: monto y reparto ===== */
+.order-money{margin-top:8px;display:grid;gap:8px}
+.order-money-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.om{min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.26)}
+.om span{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om strong{display:block;margin-top:2px;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.om.total strong{color:#fff}
+.om.org{border-color:rgba(229,25,46,.38)}.om.org strong{color:#ff9aa2}
+.om.mem{border-color:rgba(124,245,155,.32)}.om.mem strong{color:var(--green)}
+.order-members{display:grid;gap:5px}
+.order-members-label{color:var(--muted);font-size:9.5px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.order-chips{display:flex;flex-wrap:wrap;gap:5px}
+.order-member-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(255,255,255,.05);font-size:10.5px;font-weight:750}
+.order-member-chip b{color:var(--green);font-variant-numeric:tabular-nums}
+.order-split{margin-top:10px}
+.order-split-note{margin-top:7px;color:var(--muted);font-size:11px}
+.order-members-count{margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(229,25,46,.22);color:#fff;font-style:normal;letter-spacing:0}
+.order-members-search{margin-bottom:8px;padding:9px 12px;font-size:13px}
+.order-members-list{max-height:190px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.22)}
+.order-member-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.order-member-row:hover{background:rgba(255,255,255,.06)}
+.order-member-row input{accent-color:var(--accent);width:15px;height:15px;flex:none}
+.omr-dot{width:7px;height:7px;border-radius:50%;background:#766c7b;flex:none}
+.omr-dot.online{background:#43d17b}.omr-dot.idle{background:#f0b94c}.omr-dot.dnd{background:#f05b68}
+.omr-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+.omr-rank{color:var(--muted);font-size:9.5px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.order-members-empty{padding:16px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:560px){.order-money-grid{grid-template-columns:1fr}}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -1085,6 +1114,9 @@ body.expanded-mode .orders-wrap.is-gallery{grid-template-columns:repeat(4,minmax
     <h2 class="gm-modal-title" id="order-form-title">Nuevo pedido</h2>
     <label class="order-field"><span>Título</span><input class="order-input" id="order-title" maxlength="80" placeholder="Ej: 20 Glocks para el viernes" autocomplete="off"></label>
     <label class="order-field"><span>Descripción</span><textarea class="order-input" id="order-desc" rows="5" maxlength="1000" placeholder="Detalles, cantidades, quién lo pide…"></textarea></label>
+    <label class="order-field"><span>Monto total</span><input class="order-input" id="order-amount" type="text" inputmode="numeric" placeholder="Ej: 1.200.000" autocomplete="off"></label>
+    <div class="order-split" id="order-split"></div>
+    <div class="order-field"><span>Miembros que participaron<em class="order-members-count" id="order-members-count">0</em></span><input class="order-input order-members-search" id="order-members-search" type="search" placeholder="Buscar miembro de Discord…" autocomplete="off"><div class="order-members-list" id="order-members-list"></div></div>
     <div class="order-field"><span>Etiqueta</span><div class="order-tag-picker"><label class="order-tag-option" style="--tag:#43d17b"><input type="radio" name="order-tag" value="no_urgente"><span>No urgente</span></label><label class="order-tag-option" style="--tag:#f5be58"><input type="radio" name="order-tag" value="moderada"><span>Urgencia moderada</span></label><label class="order-tag-option" style="--tag:#ff4d5e"><input type="radio" name="order-tag" value="urgente"><span>Urgente</span></label><label class="order-tag-option" style="--tag:#60a5fa"><input type="radio" name="order-tag" value="realizado"><span>REALIZADO</span></label></div></div>
     <div class="status" id="order-form-status" role="alert"></div>
     <div class="actions"><button class="btn primary" type="submit">Guardar pedido</button><button class="btn" type="button" id="order-cancel">Cancelar</button></div>
@@ -2240,13 +2272,57 @@ const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const fmt=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)+' UTC';};
 const empty=(t,m)=>`<div class="gm-empty"><strong>${esc(t)}</strong>${esc(m)}</div>`;
 const loggedIn=()=>Boolean(authToken&&currentUser);
-const canManage=()=>loggedIn()&&[currentUser.rankRoleId,...(currentUser.roleIds||currentUser.roles||[])].filter(Boolean).map(String).some(id=>MANAGER_ROLE_IDS.includes(id));
+let serverCanManage=null;
+const roleCanManage=()=>[currentUser.rankRoleId,...(currentUser.roleIds||currentUser.roles||[])].filter(Boolean).map(String).some(id=>MANAGER_ROLE_IDS.includes(id));
+const canManage=()=>loggedIn()&&(serverCanManage!==null?serverCanManage:roleCanManage());
 const apiBase=()=>DISCORD_API_BASE.replace(/\/+$/,'');
 
 function ensureTagPicker(){
   const picker=document.querySelector('#order-form .order-tag-picker');
   if(!picker)return;
   picker.innerHTML=KEYS.map(k=>`<label class="order-tag-option" style="--tag:${TAGS[k].color}"><input type="radio" name="order-tag" value="${k}"><span>${esc(TAGS[k].label)}</span></label>`).join('');
+}
+
+const ORG_PERCENT=60;
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-AR');
+const parseAmount=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,12);return d?Number(d):0;};
+function split(amount,count){
+  const total=Math.max(0,Math.round(Number(amount)||0));
+  const org=Math.round(total*ORG_PERCENT/100);
+  const pool=total-org;
+  return {total,org,pool,each:count?Math.floor(pool/count):0};
+}
+function moneyBoxes(s){
+  return `<div class="order-money-grid"><div class="om total"><span>Total</span><strong>${money(s.total)}</strong></div><div class="om org"><span>Organización ${ORG_PERCENT}%</span><strong>${money(s.org)}</strong></div><div class="om mem"><span>Miembros ${100-ORG_PERCENT}%</span><strong>${money(s.pool)}</strong></div></div>`;
+}
+function moneyHtml(o){
+  const members=Array.isArray(o.members)?o.members:[];
+  const s=split(o.amount,members.length);
+  if(!s.total&&!members.length)return '';
+  const chips=members.map(m=>`<span class="order-member-chip">${esc(m.name)}${s.each?` <b>${money(s.each)}</b>`:''}</span>`).join('');
+  return `<div class="order-money">${s.total?moneyBoxes(s):''}${members.length?`<div class="order-members"><span class="order-members-label">Miembros (${members.length})${s.each?` · ${money(s.each)} c/u`:''}</span><div class="order-chips">${chips}</div></div>`:''}</div>`;
+}
+let formMembers=new Map();
+function pickerMembers(){
+  const q=norm($('order-members-search').value);
+  const rankIdx=r=>{const i=RANK_ORDER.indexOf(r);return i<0?99:i;};
+  const list=discordMembers.filter(m=>m&&m.id).map(m=>({id:String(m.id),name:m.displayName||m.globalName||m.username||'Miembro',rank:m.rank||'SIN RANGO',status:m.status||'offline'}));
+  formMembers.forEach((name,id)=>{if(!list.some(x=>x.id===id))list.push({id,name,rank:'FUERA DE LA LISTA',status:'offline'});});
+  return list.filter(m=>!q||norm(`${m.name} ${m.rank}`).includes(q)).sort((a,b)=>(rankIdx(a.rank)-rankIdx(b.rank))||a.name.localeCompare(b.name,'es'));
+}
+function renderMembersPicker(){
+  const box=$('order-members-list');
+  $('order-members-count').textContent=String(formMembers.size);
+  const rows=pickerMembers();
+  if(!rows.length){
+    box.innerHTML=`<div class="order-members-empty">${discordMembers.length?'Sin resultados.':loggedIn()?'Cargando la lista de miembros de Discord…':'Iniciá sesión para ver los miembros.'}</div>`;
+    return;
+  }
+  box.innerHTML=rows.map(m=>`<label class="order-member-row"><input type="checkbox" value="${esc(m.id)}" data-name="${esc(m.name)}"${formMembers.has(m.id)?' checked':''}><span class="omr-dot ${esc(m.status)}"></span><span class="omr-name">${esc(m.name)}</span><span class="omr-rank">${esc(m.rank)}</span></label>`).join('');
+}
+function updateSplit(){
+  const s=split(parseAmount($('order-amount').value),formMembers.size);
+  $('order-split').innerHTML=moneyBoxes(s)+`<div class="order-split-note">${formMembers.size?`Cada miembro (${formMembers.size}) recibe ${money(s.each)}.`:'Elegí a los miembros para ver cuánto recibe cada uno.'}</div>`;
 }
 
 function card(o){
@@ -2257,7 +2333,7 @@ function card(o){
   const doneBtn=canManage()?`<button class="order-icon-btn done-btn${isDone?' is-active':''}" type="button" data-toggle-done="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="${isDone?'Marcar como no urgente':'Marcar como realizado'}" title="${isDone?'Reabrir (No urgente)':'Marcar como REALIZADO'}">${isDone?'↺':'✓ REALIZADO'}</button>`:'';
   const copyBtn=`<button class="order-icon-btn" type="button" data-copy-order="${esc(o.id)}" aria-label="Copiar pedido" title="Copiar pedido">⧉</button>`;
   const manageBtns=canManage()?`<button class="order-icon-btn" type="button" data-edit="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="Editar pedido" title="Editar">✎</button><button class="order-icon-btn danger" type="button" data-delete="${esc(o.id)}" ${isBusy?'disabled':''} aria-label="Borrar pedido" title="Borrar">🗑</button>`:'';
-  return `<article class="order-card${isDone?' is-done':''}" style="--tag:${t.color}"><span class="order-tag" title="${esc(t.label)}">${esc(t.label)}</span><div class="order-actions">${doneBtn}${copyBtn}${manageBtns}</div><div class="order-body"><h3 class="order-title">${esc(o.title)}</h3>${o.description?`<p class="order-desc">${esc(o.description)}</p>`:''}<div class="order-meta">Creado por ${esc(o.createdBy?.name||'—')} · ${fmt(o.createdAt)}${edited}</div></div></article>`;
+  return `<article class="order-card${isDone?' is-done':''}" style="--tag:${t.color}"><span class="order-tag" title="${esc(t.label)}">${esc(t.label)}</span><div class="order-actions">${doneBtn}${copyBtn}${manageBtns}</div><div class="order-body"><h3 class="order-title">${esc(o.title)}</h3>${o.description?`<p class="order-desc">${esc(o.description)}</p>`:''}${moneyHtml(o)}<div class="order-meta">Creado por ${esc(o.createdBy?.name||'—')} · ${fmt(o.createdAt)}${edited}</div></div></article>`;
 }
 
 function render(){
@@ -2283,13 +2359,13 @@ function render(){
     return;
   }
   const q=norm($('orders-search').value);
-  const shown=orders.filter(o=>(filter==='all'||(filter==='pending'&&o.tag!=='realizado')||o.tag===filter)&&(!q||norm(`${o.title} ${o.description} ${o.createdBy?.name||''}`).includes(q)))
+  const shown=orders.filter(o=>(filter==='all'||(filter==='pending'&&o.tag!=='realizado')||o.tag===filter)&&(!q||norm(`${o.title} ${o.description} ${o.createdBy?.name||''} ${(o.members||[]).map(m=>m.name).join(' ')}`).includes(q)))
     .sort((a,b)=>(WEIGHT[a.tag]-WEIGHT[b.tag])||String(b.createdAt).localeCompare(String(a.createdAt)));
   wrap.innerHTML=shown.length?shown.map(card).join(''):orders.length?empty('Sin resultados','Probá con otra etiqueta o búsqueda.'):empty('Todavía no hay pedidos',manage?'Creá el primero con el botón ＋ Nuevo pedido.':'No hay pedidos publicados todavía.');
 }
 
 async function fetchOrders(silent=false){
-  if(!loggedIn()){orders=[];render();return;}
+  if(!loggedIn()){serverCanManage=null;orders=[];render();return;}
   loadingOrders=true;
   if(!silent)render();
   try{
@@ -2301,6 +2377,7 @@ async function fetchOrders(silent=false){
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
     orders=Array.isArray(data.orders)?data.orders:[];
+    if(typeof data.canManageOrders==='boolean')serverCanManage=data.canManageOrders;
     render();
   }catch(err){
     render();
@@ -2317,6 +2394,11 @@ function openForm(order){
   $('order-form-title').textContent=order?'Editar pedido':'Nuevo pedido';
   $('order-title').value=order?order.title:'';$('order-desc').value=order?order.description:'';
   document.querySelectorAll('input[name="order-tag"]').forEach(r=>{r.checked=r.value===(order?order.tag:'no_urgente');});
+  formMembers=new Map((order?.members||[]).map(m=>[String(m.id),m.name]));
+  $('order-amount').value=order&&order.amount?money(order.amount).slice(1):'';
+  $('order-members-search').value='';
+  renderMembersPicker();updateSplit();
+  if(!discordMembers.length&&loggedIn())refreshDiscordMembers().then(renderMembersPicker).catch(()=>{});
   formStatus('');
   const b=$('order-modal-backdrop');b.classList.add('open');b.setAttribute('aria-hidden','false');$('order-title').focus();
 }
@@ -2339,6 +2421,8 @@ async function save(event){
   const title=$('order-title').value.trim().slice(0,80),description=$('order-desc').value.trim().slice(0,1000),tag=document.querySelector('input[name="order-tag"]:checked')?.value;
   if(!title)return formStatus('Escribí un título.',true);
   if(!tag)return formStatus('Elegí una etiqueta.',true);
+  const amount=parseAmount($('order-amount').value);
+  const members=[...formMembers].map(([id,name])=>({id,name}));
   const editing=editingId;
   const url=editing?`${apiBase()}/api/orders/${encodeURIComponent(editing)}`:`${apiBase()}/api/orders`;
   const method=editing?'PATCH':'POST';
@@ -2346,7 +2430,7 @@ async function save(event){
     const res=await fetch(url,{
       method,
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
-      body:JSON.stringify({title,description,tag})
+      body:JSON.stringify({title,description,tag,amount,members})
     });
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
@@ -2370,7 +2454,7 @@ async function toggleDone(id){
   busyIds.add(id);
   render();
   try{
-    const updated=await patchOrder(id,{tag:nextTag});
+    const updated=await patchOrder(id,{title:order.title,description:order.description,tag:nextTag,amount:order.amount||0,members:order.members||[]});
     if(updated)orders=orders.map(o=>o.id===id?updated:o);
     flashStatus('status-orders',nextTag==='realizado'?`✓ "${order.title}" marcado como REALIZADO.`:`✓ "${order.title}" vuelto a No urgente.`);
   }catch(err){
@@ -2385,7 +2469,12 @@ function copySingleOrder(id){
   const o=orders.find(item=>item.id===id);
   if(!o)return;
   const label=TAGS[o.tag]?.label||o.tag;
-  const txt=`📋 **${o.title}** · \`${label}\`${o.description?`\n${o.description}`:''}`;
+  const sp=split(o.amount,(o.members||[]).length);
+  const out=[`📋 **${o.title}** · \`${label}\``];
+  if(sp.total)out.push(`💰 Total: ${money(sp.total)} · Organización ${ORG_PERCENT}%: ${money(sp.org)} · Miembros ${100-ORG_PERCENT}%: ${money(sp.pool)}`);
+  if((o.members||[]).length)out.push(`👥 ${o.members.map(m=>m.name).join(', ')}${sp.each?` → ${money(sp.each)} c/u`:''}`);
+  if(o.description)out.push(o.description);
+  const txt=out.join('\n');
   copyText(txt,'status-orders','✓ Pedido copiado al portapapeles.');
 }
 
@@ -2432,10 +2521,14 @@ async function remove(id){
   $('order-form').addEventListener('submit',save);
   $('order-form').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('order-form').requestSubmit();});
   $('order-form-close').addEventListener('click',closeForm);
+  $('order-amount').addEventListener('input',updateSplit);
+  $('order-members-search').addEventListener('input',renderMembersPicker);
+  $('order-members-list').addEventListener('change',e=>{const c=e.target.closest('input[type=checkbox]');if(!c)return;if(c.checked)formMembers.set(c.value,c.dataset.name);else formMembers.delete(c.value);$('order-members-count').textContent=String(formMembers.size);updateSplit();});
   $('order-cancel').addEventListener('click',closeForm);
   $('order-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='order-modal-backdrop')closeForm();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('order-modal-backdrop').classList.contains('open'))closeForm();});
   setInterval(()=>{
+    if(!loggedIn())serverCanManage=null;
     const access=`${loggedIn()}|${canManage()}`;
     if(access!==lastAccess){
       lastAccess=access;
